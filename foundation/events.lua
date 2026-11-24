@@ -1,0 +1,48 @@
+local Events = {}
+
+local names = {
+	ProblemsChanged = "GModMenu.ProblemsChanged",
+	GamemodesChanged = "GModMenu.GamemodesChanged",
+	GamemodeChanged = "GModMenu.GamemodeChanged",
+	LanguagesChanged = "GModMenu.LanguagesChanged",
+	LanguageChanged = "GModMenu.LanguageChanged",
+	GamesChanged = "GModMenu.GamesChanged",
+	KinectChanged = "GModMenu.KinectChanged",
+	NewsChanged = "GModMenu.NewsChanged",
+	InGameChanged = "GModMenu.InGameChanged",
+	ServerFavoriteChanged = "GModMenu.ServerFavoriteChanged",
+	ScreenResized = "GModMenu.ScreenResized",
+	PageChanged = "GModMenu.PageChanged"
+}
+
+local listeners = {}
+
+local function ResolveName( key )
+
+	local name = names[ key ]
+	if ( !name ) then error( "GModMenuEvents: unknown event " .. tostring( key ) ) end
+	return name
+
+end
+
+function Events.Listen( key, identifier, callback )
+
+	local name = ResolveName( key )
+	listeners[ name ] = listeners[ name ] or {}
+	listeners[ name ][ identifier ] = callback
+
+end
+
+function Events.Broadcast( key, ... )
+
+	local name = ResolveName( key )
+	local group = listeners[ name ]
+	if ( !group ) then return end
+
+	for identifier, callback in pairs( group ) do callback( ... ) end
+
+end
+
+Events.Names = names
+
+GModMenuEvents = Events

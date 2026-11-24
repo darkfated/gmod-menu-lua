@@ -1,0 +1,164 @@
+local LEGEND = {}
+
+function LEGEND:Init()
+
+	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self.CaptionText = ""
+	self.IconName = nil
+
+end
+
+function LEGEND:Paint( w, h )
+
+	local t = GModMenuTheme
+
+	if ( self.IconName ) then
+		local mat = GModMenuAssets.GetIcon( self.IconName )
+		if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+			surface.SetDrawColor( 255, 255, 255, 255 )
+			surface.SetMaterial( mat )
+			surface.DrawTexturedRect( t.Spacing.S, math.floor( ( h - t.Icons.FlagWidth ) / 2 ), t.Icons.FlagWidth, t.Icons.FlagWidth )
+		end
+	end
+
+	draw.SimpleText( self.CaptionText, t.Fonts.Body, t.Spacing.S * 2 + t.Icons.FlagWidth, h / 2, t.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+end
+
+vgui.Register( "GModMenuGameLegend", LEGEND, "EditablePanel" )
+
+local ROW = {}
+
+function ROW:Init()
+
+	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self:SetMouseInputEnabled( true )
+	self.Game = nil
+
+end
+
+function ROW:Paint( w, h )
+
+	local game = self.Game
+	if ( !game ) then return end
+
+	local t = GModMenuTheme
+	local enabled = game.owned && game.installed
+	local color = enabled and t.Colors.Paper or t.Colors.RowDisabled
+
+	if ( self.Hovered && enabled ) then
+		draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.PopupHover )
+	end
+
+	local y = math.floor( ( h - t.Icons.FlagWidth ) / 2 )
+
+	if ( game.installed ) then
+		draw.RoundedBox( t.Border, t.Spacing.S, y, t.Icons.FlagWidth, t.Icons.FlagWidth, t.Colors.Paper )
+		if ( game.mounted ) then draw.RoundedBox( t.Border, t.Spacing.S + t.Spacing.XS, y + t.Spacing.XS, t.Spacing.M, t.Spacing.M, t.Colors.Check ) end
+	else
+		local icon = game.owned and "notinstalled" or "notowned"
+		local mat = GModMenuAssets.GetIcon( icon )
+		if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+			surface.SetDrawColor( 255, 255, 255, 255 )
+			surface.SetMaterial( mat )
+			surface.DrawTexturedRect( t.Spacing.S, y, t.Icons.FlagWidth, t.Icons.FlagWidth )
+		end
+	end
+
+	local gameIcon = GModMenuAssets.GetGameIcon( game.folder )
+	if ( GModMenuAssets.IsMaterialReady( gameIcon ) ) then
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetMaterial( gameIcon )
+		surface.DrawTexturedRect( t.Spacing.S * 2 + t.Icons.FlagWidth, y, t.Icons.FlagWidth, t.Icons.FlagWidth )
+	end
+
+	local textX = t.Spacing.S * 2 + t.Spacing.S + t.Icons.FlagWidth * 2
+	draw.SimpleText( GModMenuLayout.TruncateText( game.title or "", t.Fonts.Body, w - textX - t.Spacing.S ), t.Fonts.Body, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+end
+
+function ROW:OnCursorEntered()
+	self:SetCursor( "hand" )
+end
+
+function ROW:OnCursorExited()
+	self:SetCursor( "arrow" )
+end
+
+function ROW:OnMousePressed( mouse )
+
+	if ( mouse != MOUSE_LEFT || !self.Game ) then return end
+
+	if ( self.Game.installed ) then GModMenuGameCatalog.SetMounted( self.Game, !self.Game.mounted ) end
+
+	return true
+
+end
+
+vgui.Register( "GModMenuGameRow", ROW, "EditablePanel" )
+
+local PANEL = {}
+
+function PANEL:Init()
+
+	self:SetWide( GModMenuTheme.Popups.GamesWidth )
+	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
+	self.Scroll.Paint = function() end
+
+	self:RefreshContent()
+
+end
+
+function PANEL:RefreshContent()
+
+	self.Scroll:Clear()
+
+	local t = GModMenuTheme
+	local list = GModMenuStore.Games
+	local head = t.Popups.CompactRowHeight * 2 + t.Spacing.S * 2 + t.Spacing.S + t.Border
+	local contentHeight = head + #list * t.Popups.CompactRowHeight + math.max( 0, #list - 1 ) * t.Spacing.S
+
+	self:ApplyContentHeight( math.min( contentHeight, ScrH() * t.Popups.GamesMaxHeightRatio ) )
+
+	local x, y, w, h = self:GetContentBounds()
+	self.Scroll:SetPos( x, y )
+	self.Scroll:SetSize( w, h )
+
+	local notOwned = vgui.Create( "GModMenuGameLegend", self.Scroll )
+	notOwned.CaptionText = language.GetPhrase( "game_not_owned" )
+	notOwned.IconName = "notowned"
+	notOwned:Dock( TOP )
+	notOwned:DockMargin( 0, 0, 0, t.Spacing.S )
+	self.Scroll:AddItem( notOwned )
+
+	local notInstalled = vgui.Create( "GModMenuGameLegend", self.Scroll )
+	notInstalled.CaptionText = language.GetPhrase( "game_not_installed" )
+	notInstalled.IconName = "notinstalled"
+	notInstalled:Dock( TOP )
+	notInstalled:DockMargin( 0, 0, 0, t.Spacing.S )
+	self.Scroll:AddItem( notInstalled )
+
+	local line = vgui.Create( "EditablePanel", self.Scroll )
+	line:SetTall( t.Border )
+	line:Dock( TOP )
+	line:DockMargin( 0, 0, 0, t.Spacing.S )
+	line.Paint = function( _, lw, lh )
+		surface.SetDrawColor( GModMenuTheme.Colors.Divider )
+		surface.DrawRect( 0, 0, lw, lh )
+	end
+	self.Scroll:AddItem( line )
+
+	for id, game in ipairs( list ) do
+		local row = vgui.Create( "GModMenuGameRow", self.Scroll )
+		row:Dock( TOP )
+		row:DockMargin( 0, 0, 0, id < #list and t.Spacing.S or 0 )
+		row.Game = game
+		self.Scroll:AddItem( row )
+	end
+
+	self:UpdatePosition()
+
+end
+
+vgui.Register( "GModMenuGameCatalogPopup", PANEL, "PopupPanel" )
+

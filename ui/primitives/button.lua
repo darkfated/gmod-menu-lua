@@ -1,0 +1,243 @@
+local PANEL = {}
+
+function PANEL:Init()
+
+	self:SetMouseInputEnabled( true )
+	self:SetKeyboardInputEnabled( true )
+	self:SetTall( GModMenuTheme.Nav.ButtonHeight )
+
+	self.Icon = nil
+	self.IconWidth = GModMenuTheme.Icons.Medium
+	self.IconHeight = GModMenuTheme.Icons.Medium
+	self.Text = ""
+	self.TextKey = ""
+	self.HideText = false
+	self.TextWidth = 0
+	self.PopupStyle = false
+	self.IconOnly = false
+	self.BadgeCount = 0
+	self.BadgeSeverity = 0
+	self.Active = false
+
+end
+
+function PANEL:UsePopupStyle( value )
+
+	self.PopupStyle = value and true or false
+	self:InvalidateLayout()
+
+end
+
+function PANEL:UseIconOnly( value )
+
+	self.IconOnly = value and true or false
+	if ( self.IconOnly ) then self.HideText = true end
+	self:InvalidateLayout()
+
+end
+
+function PANEL:HasIconTexture()
+
+	return GModMenuAssets.IsMaterialReady( self.Icon )
+
+end
+
+function PANEL:GetPaddingX()
+
+	return self.PopupStyle and GModMenuTheme.Spacing.S or GModMenuTheme.Nav.ButtonPadX
+
+end
+
+function PANEL:BindLocalizationKey( key )
+
+	self.TextKey = key or ""
+	GModMenuLocalization.BindTarget( self, self.TextKey )
+
+end
+
+function PANEL:SetButtonText( text )
+
+	self.Text = text or ""
+	self.TextKey = ""
+	self:PerformLayout()
+
+end
+
+function PANEL:ApplyLocalizedText()
+
+	if ( !self.TextKey || self.TextKey == "" ) then return end
+
+	self.Text = language.GetPhrase( self.TextKey )
+	self:PerformLayout()
+
+end
+
+function PANEL:SetIconByName( name, size )
+
+	self.Icon = GModMenuAssets.GetIcon( name )
+	self.IconWidth = size or GModMenuTheme.Icons.Medium
+	self.IconHeight = self.IconWidth
+	self:PerformLayout()
+
+end
+
+function PANEL:SetIconMaterialAsset( mat, w, h )
+
+	self.Icon = mat
+	self.IconWidth = w or GModMenuTheme.Icons.Medium
+	self.IconHeight = h or self.IconWidth
+	self:PerformLayout()
+
+end
+
+function PANEL:SetProblemBadge( count, severity )
+
+	self.BadgeCount = count or 0
+	self.BadgeSeverity = severity or 0
+
+end
+
+function PANEL:PerformLayout()
+
+	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, GModMenuTheme.Fonts.Body )
+
+end
+
+function PANEL:GetContentWidth()
+
+	local t = GModMenuTheme
+	local iconW = self:HasIconTexture() and self.IconWidth or 0
+	if ( self.IconOnly ) then return iconW end
+
+	local pad = self:GetPaddingX()
+	if ( self.HideText || self.Text == "" ) then return iconW + pad * 2 end
+
+	local gap = iconW > 0 and t.Nav.TextGap or 0
+	return iconW + gap + self.TextWidth + pad * 2
+
+end
+
+function PANEL:MeasureContentForWidth( w )
+
+	local t = GModMenuTheme
+	local text = self.HideText and "" or self.Text
+	local iconW = self:HasIconTexture() and self.IconWidth or 0
+	local gap = iconW > 0 and t.Nav.TextGap or 0
+	local pad = self:GetPaddingX()
+	local textW = 0
+
+	if ( text != "" ) then
+		local maxW = math.max( 0, w - iconW - gap - pad * 2 )
+		textW = GModMenuLayout.MeasureTextWidth( text, t.Fonts.Body )
+
+		if ( textW > maxW ) then
+			text = GModMenuLayout.TruncateText( text, t.Fonts.Body, maxW )
+			textW = GModMenuLayout.MeasureTextWidth( text, t.Fonts.Body )
+		end
+	end
+
+	local totalW = iconW
+	if ( text != "" ) then totalW = totalW + gap + textW end
+
+	return text, totalW, iconW, gap
+
+end
+
+function PANEL:Paint( w, h )
+
+	local t = GModMenuTheme
+
+	if ( !self.IconOnly ) then
+		if ( self.PopupStyle ) then
+			local fill = t.Colors.PopupFill
+			if ( self.Active ) then fill = t.Colors.PopupActive end
+			if ( self.Hovered && !self.Active ) then fill = t.Colors.PopupHover end
+
+			draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.Divider )
+			draw.RoundedBox( t.Spacing.XS - t.Border, t.Border, t.Border, w - t.Border * 2, h - t.Border * 2, fill )
+		else
+			local fill = t.Colors.Paper
+			if ( self.Active ) then fill = t.Colors.Accent end
+			if ( self.Hovered && !self.Active ) then fill = t.Colors.White end
+
+			draw.RoundedBox( t.Radius, 0, t.Border, w, h - t.Border, t.Colors.Shadow )
+			draw.RoundedBox( t.Radius, 0, 0, w, h, fill )
+		end
+	end
+
+	local text, totalW, iconW, gap = self:MeasureContentForWidth( w )
+	local startX = math.floor( ( w - totalW ) / 2 )
+
+	if ( iconW > 0 ) then
+		local iconColor = t.Colors.White
+		if ( self.IconOnly ) then
+			iconColor = t.Colors.Paper
+			if ( self.Hovered && self:IsEnabled() ) then iconColor = t.Colors.White end
+			if ( !self:IsEnabled() ) then iconColor = t.Colors.RowDisabled end
+		end
+
+		surface.SetDrawColor( iconColor )
+		surface.SetMaterial( self.Icon )
+		surface.DrawTexturedRect( startX, math.floor( ( h - self.IconHeight ) / 2 ), self.IconWidth, self.IconHeight )
+	end
+
+	if ( text != "" ) then
+		local ink
+		if ( self.PopupStyle ) then
+			ink = t.Colors.Paper
+			if ( self.Active ) then ink = t.Colors.Accent end
+			if ( self.Hovered && !self.Active ) then ink = t.Colors.White end
+			if ( !self:IsEnabled() ) then ink = t.Colors.RowDisabled end
+		else
+			ink = self.Active and t.Colors.BadgeText or t.Colors.Ink
+		end
+		draw.SimpleText( text, t.Fonts.Body, startX + iconW + gap, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	end
+
+	if ( self.BadgeCount > 0 ) then
+		local clipping = DisableClipping( true )
+		local color = t.Colors.Badge
+		if ( self.BadgeSeverity == 1 ) then color = t.Colors.Severity1 end
+		if ( self.BadgeSeverity == 2 ) then color = t.Colors.Severity2 end
+
+		local value = tostring( self.BadgeCount )
+		surface.SetFont( t.Fonts.Body )
+		local textW, textH = surface.GetTextSize( value )
+
+		local bw = GModMenuLayout.SnapEven( math.max( t.Spacing.S * 2 + t.Spacing.S, textW + t.Spacing.XS * 2 ) )
+		local bh = GModMenuLayout.SnapEven( textH + t.Spacing.XS * 2 )
+		local bx = -t.Spacing.S
+		local by = -t.Spacing.S - t.Border
+		local ink = self.BadgeSeverity == 2 and t.Colors.BadgeText or t.Colors.BadgeInk
+
+		draw.RoundedBox( t.Spacing.XS, bx, by, bw, bh, color )
+		draw.SimpleText( value, t.Fonts.Body, bx + bw / 2, by + bh / 2, ink, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
+		DisableClipping( clipping )
+	end
+
+end
+
+function PANEL:OnCursorEntered()
+	self:SetCursor( "hand" )
+	surface.PlaySound( "garrysmod/ui_hover.wav" )
+end
+
+function PANEL:OnCursorExited()
+	self:SetCursor( "arrow" )
+end
+
+function PANEL:OnMousePressed( mouse )
+
+	if ( mouse != MOUSE_LEFT ) then return end
+
+	surface.PlaySound( "garrysmod/ui_click.wav" )
+	if ( self.Action ) then self:Action() end
+
+end
+
+function PANEL:DoClick()
+	self:OnMousePressed( MOUSE_LEFT )
+end
+
+vgui.Register( "GModMenuButton", PANEL, "EditablePanel" )

@@ -1,0 +1,104 @@
+local ROW = {}
+
+function ROW:Init()
+
+	self:SetSize( GModMenuTheme.Popups.FlagCellWidth, GModMenuTheme.Popups.FlagCellHeight )
+	self:SetMouseInputEnabled( true )
+	self.Lang = ""
+
+end
+
+function ROW:Paint( w, h )
+
+	local t = GModMenuTheme
+	local selected = self.Lang == GModMenuStore.Language
+
+	if ( selected ) then
+		draw.RoundedBox( t.Spacing.S, 0, 0, w, h, t.Colors.PopupActive )
+	elseif ( self.Hovered ) then
+		draw.RoundedBox( t.Spacing.S, 0, 0, w, h, t.Colors.PopupHover )
+	end
+
+	local fx = math.floor( ( w - t.Icons.FlagWidth ) / 2 )
+	local fy = math.floor( ( h - t.Icons.FlagHeight ) / 2 )
+
+	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
+
+	local mat = GModMenuAssets.GetFlag( self.Lang )
+	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetMaterial( mat )
+		surface.DrawTexturedRect( fx, fy, t.Icons.FlagWidth, t.Icons.FlagHeight )
+	end
+
+end
+
+function ROW:OnCursorEntered()
+	self:SetCursor( "hand" )
+end
+
+function ROW:OnCursorExited()
+	self:SetCursor( "arrow" )
+end
+
+function ROW:OnMousePressed( mouse )
+
+	if ( mouse != MOUSE_LEFT || self.Lang == "" ) then return end
+
+	GModMenuLanguageCatalog.Select( self.Lang )
+	if ( IsValid( self.Popup ) ) then self.Popup:Close() end
+
+	return true
+
+end
+
+vgui.Register( "GModMenuLanguageRow", ROW, "EditablePanel" )
+
+local PANEL = {}
+
+function PANEL:Init()
+
+	self:SetWide( GModMenuTheme.Popups.Width )
+	self.Rows = {}
+	self:RefreshContent()
+
+end
+
+function PANEL:RefreshContent()
+
+	for id, row in ipairs( self.Rows ) do
+		if ( IsValid( row ) ) then row:Remove() end
+	end
+
+	self.Rows = {}
+
+	local t = GModMenuTheme
+	local list = GModMenuStore.Languages
+	local maxContentWidth = t.Popups.Width - self.ContentPadding * 2
+	local cols = math.max( 1, math.floor( ( maxContentWidth + t.Spacing.S ) / ( t.Popups.FlagCellWidth + t.Spacing.S ) ) )
+	local usedW = cols * t.Popups.FlagCellWidth + ( cols - 1 ) * t.Spacing.S
+
+	self:ApplyContentWidth( usedW )
+
+	local x, y = self:GetContentBounds()
+	local rows = math.max( 1, math.ceil( #list / cols ) )
+	local contentHeight = rows * t.Popups.FlagCellHeight + ( rows - 1 ) * t.Spacing.S
+
+	self:ApplyContentHeight( contentHeight )
+
+	x, y = self:GetContentBounds()
+
+	for id, lang in ipairs( list ) do
+		local cell = vgui.Create( "GModMenuLanguageRow", self )
+		cell:SetPos( x + ( ( id - 1 ) % cols ) * ( t.Popups.FlagCellWidth + t.Spacing.S ), y + math.floor( ( id - 1 ) / cols ) * ( t.Popups.FlagCellHeight + t.Spacing.S ) )
+		cell.Lang = lang
+		cell.Popup = self
+		table.insert( self.Rows, cell )
+	end
+
+	self:UpdatePosition()
+
+end
+
+vgui.Register( "GModMenuLanguageCatalogPopup", PANEL, "PopupPanel" )
+

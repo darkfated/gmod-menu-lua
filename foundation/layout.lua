@@ -1,0 +1,115 @@
+local Layout = {}
+
+local function SnapEven( value )
+	return math.floor( ( value or 0 ) / 2 ) * 2
+end
+
+local function IsCompactWidth()
+	return ScrW() <= 1180
+end
+
+local function IsTinyWidth()
+	return ScrW() <= 780
+end
+
+local function IsShortHeight()
+	return ScrH() <= 660
+end
+
+local function IsVeryShortHeight()
+	return ScrH() <= 500
+end
+
+function Layout.SnapEven( value )
+	return SnapEven( value )
+end
+
+function Layout.GetMetrics()
+
+	local screenWidth, screenHeight = ScrW(), ScrH()
+	local t = GModMenuTheme
+	local veryShortHeight = IsVeryShortHeight()
+	local shortHeight = IsShortHeight() or veryShortHeight
+	local tinyWidth = IsTinyWidth()
+	local compactWidth = IsCompactWidth() or shortHeight
+
+	local navHeight = veryShortHeight and 44 or shortHeight and 50 or t.Nav.Height
+
+	local sidePad = tinyWidth and 16 or SnapEven( math.Clamp( screenWidth * 0.04, t.Rail.XMin, t.Rail.XMax ) )
+	local railWidth = tinyWidth and SnapEven( math.Clamp( screenWidth * 0.42, 160, 230 ) ) or SnapEven( math.Clamp( screenWidth * 0.25, t.Rail.WidthMin, t.Rail.WidthMax ) )
+	railWidth = math.min( railWidth, math.max( 140, screenWidth - sidePad * 2 ) )
+
+	local railY = veryShortHeight and 16 or tinyWidth and 30 or SnapEven( math.Clamp( screenHeight * 0.075, t.Rail.YMin, t.Rail.YMax ) )
+	local brandHeight = 0
+	if ( !tinyWidth && !veryShortHeight ) then brandHeight = SnapEven( math.Clamp( screenHeight * 0.15, 80, t.Rail.LogoMaxHeight ) ) end
+
+	local itemHeight = veryShortHeight and 32 or shortHeight and 36 or t.Rail.ItemHeight
+	local groupGap = veryShortHeight and t.Spacing.S or t.Spacing.M
+
+	local newsY = veryShortHeight and 32 or tinyWidth and 42 or SnapEven( math.Clamp( screenHeight * 0.085, t.News.TopMin, t.News.TopMax ) )
+	local newsRight = tinyWidth and t.News.RightMin or SnapEven( math.Clamp( screenWidth * 0.04, t.News.RightMin, t.News.RightMax ) )
+	local newsWidth = tinyWidth and math.min( SnapEven( screenWidth - sidePad * 2 ), 300 ) or SnapEven( math.Clamp( screenWidth * 0.4, t.News.WidthMin, t.News.WidthMax ) )
+	newsWidth = math.min( newsWidth, math.max( 180, screenWidth - railWidth - sidePad - newsRight - t.Spacing.M ) )
+
+	local availableHeight = math.max( 90, screenHeight - navHeight - newsY - t.News.DotTop - t.News.DotSize - t.Spacing.M )
+	local newsHeight = SnapEven( newsWidth * 0.5 )
+	if ( newsHeight > availableHeight ) then
+		newsHeight = SnapEven( availableHeight )
+		newsWidth = newsHeight * 2
+	end
+
+	local newsX = screenWidth - newsRight - newsWidth
+	if ( !tinyWidth ) then newsX = math.max( newsX, sidePad + railWidth + t.Spacing.M ) end
+
+	return {
+		screenWidth = screenWidth,
+		screenHeight = screenHeight,
+		navHeight = navHeight,
+		sidePad = sidePad,
+		railX = sidePad,
+		railY = railY,
+		railWidth = railWidth,
+		brandHeight = brandHeight,
+		itemHeight = itemHeight,
+		groupGap = groupGap,
+		optionFont = t.Fonts.Tab,
+		newsX = math.max( 0, newsX ),
+		newsY = newsY,
+		newsWidth = newsWidth,
+		newsHeight = newsHeight,
+		compactWidth = compactWidth,
+		tinyWidth = tinyWidth,
+		shortHeight = shortHeight,
+		veryShortHeight = veryShortHeight
+	}
+
+end
+
+function Layout.GetFallbackPopupPosition( margin, height )
+
+	local metrics = Layout.GetMetrics()
+	return metrics.screenWidth - margin - GModMenuTheme.Spacing.M, metrics.screenHeight - metrics.navHeight - height - GModMenuTheme.Spacing.M
+
+end
+
+function Layout.MeasureTextWidth( text, font )
+	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	return surface.GetTextSize( text or "" )
+end
+
+function Layout.TruncateText( text, font, maxWidth )
+
+	text = text or ""
+	if ( Layout.MeasureTextWidth( text, font ) <= maxWidth ) then return text end
+
+	local ellipsis = "..."
+	local result = text
+	while ( #result > #ellipsis && Layout.MeasureTextWidth( result .. ellipsis, font ) > maxWidth ) do
+		result = result:sub( 1, -2 )
+	end
+
+	return result .. ellipsis
+
+end
+
+GModMenuLayout = Layout

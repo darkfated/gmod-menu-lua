@@ -1,0 +1,63 @@
+local function BindPanelMethod( event, identifier, role, method )
+
+	GModMenuEvents.Listen( event, identifier, function( ... )
+		local panel = GModMenuContext.Panel( role )
+		if ( IsValid( panel ) ) then panel[ method ]( panel, ... ) end
+	end )
+
+end
+
+local function BindRootMethod( event, identifier, method )
+
+	GModMenuEvents.Listen( event, identifier, function( ... )
+		local root = GModMenuContext.Panel( "Root" )
+		if ( IsValid( root ) ) then root[ method ]( root, ... ) end
+	end )
+
+end
+
+local function BindPopupMethod( event, identifier, popupName, method )
+
+	GModMenuEvents.Listen( event, identifier, function( ... )
+		local popup = GModMenuContext.GetPopup( popupName )
+		if ( IsValid( popup ) ) then popup[ method ]( popup, ... ) end
+	end )
+
+end
+
+local function BindPopupRefresh( event, identifier, popupName )
+	BindPopupMethod( event, identifier, popupName, "RefreshContent" )
+end
+
+BindRootMethod( "ScreenResized", "RootApplyScreenSize", "ApplyScreenSize" )
+
+GModMenuEvents.Listen( "LanguageChanged", "LocalizationApplyLanguage", function()
+	GModMenuLocalization.RefreshAllTargets()
+end )
+
+BindPanelMethod( "ProblemsChanged", "NavRefreshProblems", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "InGameChanged", "NavRefreshInGame", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "ServerFavoriteChanged", "NavRefreshFavorite", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "GamemodeChanged", "NavRefreshGamemode", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "LanguageChanged", "NavRefreshLanguage", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "KinectChanged", "NavRefreshKinect", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "PageChanged", "NavRelayoutForPage", "NavBar", "LayoutButtonGroups" )
+
+BindPanelMethod( "InGameChanged", "PageRefreshForInGame", "Page", "RefreshFromStore" )
+BindPanelMethod( "ScreenResized", "PageRelayout", "Page", "LayoutPage" )
+
+BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
+BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )
+
+BindPopupRefresh( "GamemodesChanged", "GamemodesPopupApplyData", "gamemodes" )
+BindPopupRefresh( "GamemodeChanged", "GamemodesPopupApplyActive", "gamemodes" )
+BindPopupRefresh( "GamesChanged", "GamesPopupApplyData", "games" )
+BindPopupRefresh( "LanguageChanged", "GamesPopupApplyLanguage", "games" )
+BindPopupRefresh( "LanguagesChanged", "LanguagesPopupApplyData", "languages" )
+BindPopupRefresh( "LanguageChanged", "LanguagesPopupApplyActive", "languages" )
+BindPopupRefresh( "KinectChanged", "KinectPopupApplyAvailability", "kinect" )
+BindPopupRefresh( "LanguageChanged", "KinectPopupApplyLanguage", "kinect" )
+
+GModMenuEvents.Listen( "ScreenResized", "PopupsUpdatePositions", function()
+	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )
+end )
