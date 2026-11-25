@@ -85,16 +85,12 @@ function ROW:Paint( w, h )
 	local iconX = w - iconInset - iconSize
 	local iconY = iconInset
 
-	if ( self.Selected ) then
-		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.CategoryActive )
-	elseif ( self.Hovered ) then
-		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.DropdownHoverFill )
-	end
+	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.MapRowFill )
 
 	DrawThumbnail( self, thumbInset, thumbInset, thumbW, thumbH )
 
 	local ink = ng.Text
-	if ( self.Selected ) then ink = ng.InputText end
+	if ( self.Selected ) then ink = ng.ButtonFill end
 	local textW = math.max( t.Spacing.M, iconX - textX - t.Spacing.S )
 	local label = GModMenuLayout.TruncateText( self.MapName, ng.MapLabelFont, textW )
 	draw.SimpleText( label, ng.MapLabelFont, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )

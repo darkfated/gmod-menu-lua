@@ -26,14 +26,12 @@ function ITEM:Paint( w, h )
 
 	local countFont = t.Fonts.Title
 	local badgeW = GModMenuLayout.SnapEven( math.max( ng.Row - ng.CategoryGap * 2, GModMenuLayout.MeasureTextWidth( tostring( self.Count ), countFont ) + ng.Pad ) )
-	local badgeH = ng.Row - ng.CategoryGap * 2
 	local badgeX = w - badgeW - ng.CategoryGap
 	local labelW = math.max( 0, badgeX - ng.HeaderInset * 2 )
 	local label = GModMenuLayout.TruncateText( name, t.Fonts.Title, labelW )
 
 	draw.SimpleText( label, t.Fonts.Title, ng.HeaderInset, h / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	draw.RoundedBox( ng.SmallRadius, badgeX, math.floor( ( h - badgeH ) / 2 ), badgeW, badgeH, ng.Panel )
-	draw.SimpleText( tostring( self.Count ), countFont, badgeX + badgeW / 2, h / 2, ng.Count, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( tostring( self.Count ), countFont, badgeX + badgeW / 2, h / 2, ng.InputBorder, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 
 end
 

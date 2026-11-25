@@ -215,6 +215,7 @@ function PANEL:Init()
 	self.SearchText = ""
 
 	self.MapFrame = vgui.Create( "GModMenuCard", self )
+	self.MapFrame:SetFrameless( true )
 	self.Categories = vgui.Create( "GModMenuMapCategoryList", self )
 	self.Grid = vgui.Create( "GModMenuMapGrid", self )
 	self.Controls = vgui.Create( "GModMenuNewGameControls", self )

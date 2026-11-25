@@ -34,7 +34,11 @@ function PANEL:Paint( w, h )
 	local t = GModMenuTheme
 	local ng = t.NewGame
 
-	if ( !self.Frameless ) then
+	if ( self.Frameless ) then
+		if ( self.HeaderHeight <= 0 ) then return end
+		draw.RoundedBox( ng.PanelRadius, 0, ng.SmallRadius, w, self.HeaderHeight - ng.SmallRadius, ng.Shadow )
+		draw.RoundedBox( ng.PanelRadius, 0, 0, w, self.HeaderHeight, ng.Panel )
+	else
 		draw.RoundedBox( ng.PanelRadius, 0, ng.SmallRadius, w, h - ng.SmallRadius, ng.Shadow )
 		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Panel )
 	end
@@ -44,11 +48,9 @@ function PANEL:Paint( w, h )
 	local badgeFont = t.Fonts.Title
 	local badgeX = w
 	local badgeW = 0
-	local badgeH = ng.Row
-	local badgeY = math.floor( ( self.HeaderHeight - badgeH ) / 2 )
 
 	if ( self.HeaderBadge != "" ) then
-		badgeW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( self.HeaderBadge, badgeFont ) + ng.CategoryGap * 2 )
+		badgeW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( self.HeaderBadge, badgeFont ) )
 		badgeX = w - badgeW - ng.HeaderInset
 	end
 
@@ -58,8 +60,7 @@ function PANEL:Paint( w, h )
 
 	if ( self.HeaderBadge == "" ) then return end
 
-	draw.RoundedBox( ng.SmallRadius, badgeX, badgeY, badgeW, badgeH, ng.Category )
-	draw.SimpleText( self.HeaderBadge, badgeFont, badgeX + badgeW / 2, badgeY + badgeH / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( self.HeaderBadge, badgeFont, badgeX, self.HeaderHeight / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
