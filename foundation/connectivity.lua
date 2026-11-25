@@ -30,6 +30,7 @@ local function BindPopupRefresh( event, identifier, popupName )
 end
 
 BindRootMethod( "ScreenResized", "RootApplyScreenSize", "ApplyScreenSize" )
+BindRootMethod( "PageChanged", "RootRefreshVersionBadge", "RefreshVersionBadge" )
 
 GModMenuEvents.Listen( "LanguageChanged", "LocalizationApplyLanguage", function()
 	GModMenuLocalization.RefreshAllTargets()

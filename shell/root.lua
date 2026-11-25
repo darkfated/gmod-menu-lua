@@ -87,8 +87,12 @@ function PANEL:RefreshVersionBadge()
 	local branch = GModMenuStore.Branch
 	local version = GModMenuStore.Version
 	local text = version
+	local onMain = GModMenuPages.GetActiveName() == "main"
 
-	if ( branch != "" && branch != "unknown" ) then
+	self.VersionBadge:SetVisible( onMain )
+	self.VersionBadge:SetMouseInputEnabled( onMain )
+
+	if ( branch != "" && branch != "unknown" && onMain ) then
 		text = "You are on the " .. branch .. " branch. Click here to find out more. ( " .. version .. " )"
 	end
 
