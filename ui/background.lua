@@ -3,6 +3,8 @@ local Backdrop = {}
 local spareMaterial = nil
 local gradientMaterial = nil
 
+local IN_GAME_FILL_ALPHA = 120
+
 local function AcquireMaterial( path )
 
 	if ( spareMaterial ) then
@@ -68,7 +70,10 @@ end
 
 function Backdrop.Draw()
 
-	surface.SetDrawColor( 18, 18, 20, 255 )
+	local alpha = 255
+	if ( IsInGame() ) then alpha = IN_GAME_FILL_ALPHA end
+
+	surface.SetDrawColor( 18, 18, 20, alpha )
 	surface.DrawRect( 0, 0, ScrW(), ScrH() )
 
 	if ( CanAnimate() ) then
