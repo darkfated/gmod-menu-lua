@@ -248,6 +248,7 @@ end
 function PANEL:RefreshFromStore()
 
 	self.Categories:Refresh()
+	self.Categories:RefreshGamemodes()
 	self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
 	self.Controls:RefreshPlayers()
 	self.Controls:RefreshOptions()

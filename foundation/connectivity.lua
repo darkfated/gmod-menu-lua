@@ -61,6 +61,7 @@ BindPanelMethod( "MapsChanged", "PageRefreshMaps", "Page", "RefreshFromStore" )
 BindPanelMethod( "MapChanged", "PageRefreshMapSelection", "Page", "RefreshSelection" )
 BindPanelMethod( "ServerSettingsChanged", "PageRefreshSettings", "Page", "RefreshServerSettings" )
 BindPanelMethod( "GamemodeChanged", "PageReloadNewGame", "Page", "RefreshGamemode" )
+BindPanelMethod( "GamemodesChanged", "PageReloadNewGameList", "Page", "RefreshGamemode" )
 
 BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
 BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )

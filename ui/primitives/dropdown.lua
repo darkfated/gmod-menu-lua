@@ -1,5 +1,18 @@
 local ITEM = {}
 
+local function DrawIcon( material, x, y )
+
+	if ( !GModMenuAssets.IsMaterialReady( material ) ) then return false end
+
+	local t = GModMenuTheme
+	local size = t.Icons.Gamemode
+	surface.SetDrawColor( t.Colors.White )
+	surface.SetMaterial( material )
+	surface.DrawTexturedRect( x, y - size / 2, size, size )
+	return true
+
+end
+
 function ITEM:Init()
 
 	local t = GModMenuTheme
@@ -7,6 +20,7 @@ function ITEM:Init()
 	self:SetMouseInputEnabled( true )
 	self:SetTall( t.Popups.RowHeight )
 	self.RowText = ""
+	self.Icon = nil
 	self.Value = nil
 	self.Selected = false
 	self.List = nil
@@ -15,6 +29,10 @@ end
 
 function ITEM:SetRowText( text )
 	self.RowText = text or ""
+end
+
+function ITEM:SetIcon( material )
+	self.Icon = material
 end
 
 function ITEM:Paint( w, h )
@@ -28,7 +46,12 @@ function ITEM:Paint( w, h )
 	if ( self.Hovered && !self.Selected ) then ink = t.Colors.Ink end
 
 	if ( fill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, fill ) end
-	draw.SimpleText( self.RowText, t.Fonts.Control, t.Spacing.S * 2, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+	local textX = t.Spacing.S * 2
+	if ( DrawIcon( self.Icon, t.Spacing.S, h / 2 ) ) then textX = textX + t.Icons.Gamemode end
+
+	local text = GModMenuLayout.TruncateText( self.RowText, t.Fonts.Control, math.max( 0, w - textX - t.Spacing.S ) )
+	draw.SimpleText( text, t.Fonts.Control, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -57,12 +80,17 @@ function LABEL:Init()
 	self:SetMouseInputEnabled( true )
 	self:SetTall( GModMenuTheme.NewGame.DropdownHeight )
 	self.LabelText = ""
+	self.Icon = nil
 	self.Dropdown = nil
 
 end
 
 function LABEL:SetRowText( text )
 	self.LabelText = text or ""
+end
+
+function LABEL:SetIcon( material )
+	self.Icon = material
 end
 
 function LABEL:Paint( w, h )
@@ -76,9 +104,13 @@ function LABEL:Paint( w, h )
 	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, ng.DropdownBorder )
 	draw.RoundedBox( ng.InputRadius, inset, inset, w - inset * 2, h - inset * 2, fill )
 
-	draw.SimpleText( self.LabelText, t.NewGame.ControlFont, t.NewGame.DropdownRowPadX, h / 2, t.NewGame.InputText, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	local textX = ng.DropdownRowPadX
+	if ( DrawIcon( self.Icon, textX, h / 2 ) ) then textX = textX + t.Icons.Gamemode + t.Spacing.S end
 
-	local caretX = w - t.NewGame.DropdownRowPadX
+	local text = GModMenuLayout.TruncateText( self.LabelText, ng.ControlFont, math.max( 0, w - textX - ng.DropdownRowPadX - ng.SmallRadius ) )
+	draw.SimpleText( text, ng.ControlFont, textX, h / 2, ng.InputText, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+	local caretX = w - ng.DropdownRowPadX
 	local caretY = h / 2
 	surface.SetDrawColor( t.NewGame.InputText )
 	surface.DrawPoly( {
@@ -147,11 +179,13 @@ function PANEL:RefreshLabel()
 	for id, option in ipairs( self.Options ) do
 		if ( option.value == self.Selected ) then
 			self.Label:SetRowText( language.GetPhrase( option.text or tostring( option.value ) ) )
+			self.Label:SetIcon( option.icon )
 			return
 		end
 	end
 
 	self.Label:SetRowText( "" )
+	self.Label:SetIcon( nil )
 
 end
 
@@ -178,6 +212,7 @@ function PANEL:BuildList()
 	for id, option in ipairs( self.Options ) do
 		local item = vgui.Create( "GModMenuDropdownItem", host )
 		item:SetRowText( language.GetPhrase( option.text or tostring( option.value ) ) )
+		item:SetIcon( option.icon )
 		item.Value = option.value
 		item.Selected = option.value == self.Selected
 		item.List = list

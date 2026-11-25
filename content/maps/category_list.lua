@@ -53,6 +53,21 @@ end
 
 vgui.Register( "GModMenuMapCategoryItem", ITEM, "EditablePanel" )
 
+local function GamemodeOptions()
+
+	local options = {}
+	for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
+		table.insert( options, {
+			value = gamemode.name,
+			text = gamemode.title or gamemode.name,
+			icon = GModMenuAssets.GetGamemodeIcon( gamemode.name )
+		} )
+	end
+	table.sort( options, function( a, b ) return tostring( a.text ) < tostring( b.text ) end )
+	return options
+
+end
+
 local function CategoryOrder( name )
 
 	if ( name == "Favourites" ) then return "1" end
@@ -80,6 +95,11 @@ function PANEL:Init()
 		if ( self.OnSearch ) then self.OnSearch( self.Search:GetValue() ) end
 	end
 
+	self.Gamemode = vgui.Create( "GModMenuDropdown", self )
+	self.Gamemode.OnSelect = function( value )
+		GModMenuGamemodeCatalog.Select( value )
+	end
+
 	self.Back = vgui.Create( "GModMenuButton", self )
 	self.Back:UsePopupStyle( true )
 	self.Back:SetFont( GModMenuTheme.Fonts.Title )
@@ -88,6 +108,8 @@ function PANEL:Init()
 	self.Back.Action = function()
 		GModMenuPages.Show( "main" )
 	end
+
+	self:RefreshGamemodes()
 
 end
 
@@ -99,7 +121,8 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:SetSize( w, h )
 
 	local backY = h - ng.ButtonHeight
-	local searchY = backY - ng.CategoryGap - ng.SearchHeight
+	local gamemodeY = backY - ng.CategoryGap - ng.DropdownHeight
+	local searchY = gamemodeY - ng.CategoryGap - ng.SearchHeight
 
 	self.Scroll:SetPos( 0, 0 )
 	self.Scroll:SetSize( w, math.max( 0, searchY - ng.CategoryGap ) )
@@ -107,10 +130,22 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Search:SetPos( 0, searchY )
 	self.Search:SetSize( w, ng.SearchHeight )
 
+	self.Gamemode:SetPos( 0, gamemodeY )
+	self.Gamemode:SetSize( w, ng.DropdownHeight )
+
 	self.Back:SetPos( 0, backY )
 	self.Back:SetSize( w, ng.ButtonHeight )
 
 	self:Refresh()
+
+end
+
+function PANEL:RefreshGamemodes()
+
+	if ( !IsValid( self.Gamemode ) ) then return end
+
+	self.Gamemode:SetOptions( GamemodeOptions() )
+	self.Gamemode:SetSelected( GModMenuStore.Gamemode )
 
 end
 
