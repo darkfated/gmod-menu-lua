@@ -155,23 +155,17 @@ function CATEGORY:Paint( w, h )
 	local t = GModMenuTheme
 	local rowH = math.min( self.RowHeight, h )
 
-	if ( self.Hovered ) then
-		draw.RoundedBox( t.Spacing.S, 0, 0, w, rowH, t.Colors.TabHover )
-	elseif ( self.Active ) then
-		draw.RoundedBox( t.Spacing.S, 0, 0, w, rowH, t.Colors.Active )
-	end
-
 	local inset = t.Rail.ItemInset + self.Depth * t.Spacing.M
 	local textW = math.max( t.Spacing.M, w - inset - t.Rail.ItemInset )
 	local arrowX = w - t.Rail.ItemInset - t.Spacing.S
 
 	if ( self:HasSubCategories() ) then
 		textW = math.max( t.Spacing.M, textW - t.Icons.Medium )
-		DrawArrow( arrowX, rowH / 2, self.Expanded, self.Hovered && t.Colors.White || t.Colors.Muted )
+		DrawArrow( arrowX, rowH / 2, self.Expanded, self.Hovered && t.Colors.Accent || t.Colors.Muted )
 	end
 
 	local text = GModMenuLayout.TruncateText( self.Text, self.Font, textW )
-	local color = self.Hovered && t.Colors.White || self.Active && t.Colors.Accent || t.Colors.Paper
+	local color = ( self.Hovered || self.Active ) && t.Colors.Accent || t.Colors.Paper
 
 	draw.TextShadow( {
 		text = text,
