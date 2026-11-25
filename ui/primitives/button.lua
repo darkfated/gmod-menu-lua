@@ -173,7 +173,7 @@ function PANEL:Paint( w, h )
 			if ( self.Active ) then fill = t.Colors.PopupActive end
 			if ( self.Hovered && !self.Active ) then fill = t.Colors.PopupHover end
 
-			draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.Divider )
+			draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.PopupBorder )
 			draw.RoundedBox( t.PopupRowRadius, t.Border, t.Border, w - t.Border * 2, h - t.Border * 2, fill )
 		else
 			local fill = t.Colors.Paper
@@ -190,6 +190,7 @@ function PANEL:Paint( w, h )
 
 	if ( iconW > 0 ) then
 		local iconColor = t.Colors.White
+		if ( self.PopupStyle ) then iconColor = t.Colors.PopupIcon end
 		if ( self.IconOnly ) then
 			iconColor = t.Colors.Paper
 			if ( self.Hovered && self:IsEnabled() ) then iconColor = t.Colors.White end
@@ -206,10 +207,10 @@ function PANEL:Paint( w, h )
 		if ( self.PrimaryStyle ) then
 			ink = t.NewGame.ButtonText
 		elseif ( self.PopupStyle ) then
-			ink = t.Colors.Paper
+			ink = t.Colors.PopupText
 			if ( self.Active ) then ink = t.Colors.Accent end
-			if ( self.Hovered && !self.Active ) then ink = t.Colors.White end
-			if ( !self:IsEnabled() ) then ink = t.Colors.RowDisabled end
+			if ( self.Hovered && !self.Active ) then ink = t.Colors.Ink end
+			if ( !self:IsEnabled() ) then ink = t.Colors.PopupDisabled end
 		else
 			ink = self.Active and t.Colors.BadgeText or t.Colors.Ink
 		end

@@ -21,10 +21,11 @@ function ITEM:Paint( w, h )
 
 	local t = GModMenuTheme
 	local fill = self.Selected && t.Colors.PopupActive || nil
-	if ( self.Hovered ) then fill = t.Colors.PopupHover end
+	if ( self.Hovered && !self.Selected ) then fill = t.Colors.PopupHover end
 
-	local ink = t.Colors.Paper
-	if ( self.Selected ) then ink = t.Colors.Accent elseif ( self.Hovered ) then ink = t.Colors.White end
+	local ink = t.Colors.PopupText
+	if ( self.Selected ) then ink = t.Colors.Accent end
+	if ( self.Hovered && !self.Selected ) then ink = t.Colors.Ink end
 
 	if ( fill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, fill ) end
 	draw.SimpleText( self.RowText, t.Fonts.Control, t.Spacing.S * 2, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )

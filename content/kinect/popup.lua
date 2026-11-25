@@ -21,17 +21,21 @@ function CONTROL:Paint( w, h )
 	local x = t.Spacing.S
 	local y = math.floor( ( h - size ) / 2 )
 
-	if ( self.Hovered ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover ) end
+	local rowFill = self.Checked && t.Colors.PopupActive || nil
+	if ( self.Hovered && !self.Checked ) then rowFill = t.Colors.PopupHover end
+	if ( rowFill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, rowFill ) end
 
 	if ( self.Radio ) then
-		draw.RoundedBox( size / 2, x, y, size, size, t.Colors.Paper )
+		draw.RoundedBox( size / 2, x, y, size, size, t.Colors.PopupBorder )
+		draw.RoundedBox( size / 2 - t.Border, x + t.Border, y + t.Border, size - t.Border * 2, size - t.Border * 2, t.Colors.PopupFill )
 		if ( self.Checked ) then draw.RoundedBox( size / 2 - t.Spacing.XS, x + t.Spacing.XS, y + t.Spacing.XS, size - t.Spacing.XS * 2, size - t.Spacing.XS * 2, t.Colors.Check ) end
 	else
-		draw.RoundedBox( t.Border, x, y, size, size, t.Colors.Paper )
+		draw.RoundedBox( t.Border, x, y, size, size, t.Colors.PopupBorder )
+		draw.RoundedBox( t.Border, x + t.Border, y + t.Border, size - t.Border * 2, size - t.Border * 2, t.Colors.PopupFill )
 		if ( self.Checked ) then draw.RoundedBox( t.Border, x + t.Spacing.XS, y + t.Spacing.XS, size - t.Spacing.XS * 2, size - t.Spacing.XS * 2, t.Colors.Check ) end
 	end
 
-	local color = self.Checked and t.Colors.White or t.Colors.Paper
+	local color = self.Checked and t.Colors.Ink or t.Colors.PopupText
 	draw.SimpleText( GModMenuLayout.TruncateText( self.TextValue, t.Fonts.Control, w - t.Spacing.S * 4 - size ), t.Fonts.Control, t.Spacing.S * 2 + size, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
@@ -90,7 +94,7 @@ function PANEL:AddSectionLabel( text, x, y, w )
 	label:SetPos( x, y )
 	label:SetSize( w, GModMenuTheme.Popups.SectionHeight )
 	label.Paint = function( _, lw, lh )
-		draw.SimpleText( text, GModMenuTheme.Fonts.Control, 0, lh / 2, GModMenuTheme.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( text, GModMenuTheme.Fonts.Control, 0, lh / 2, GModMenuTheme.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 	end
 	table.insert( self.OptionControls, label )
 

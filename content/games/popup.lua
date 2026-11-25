@@ -14,14 +14,15 @@ function LEGEND:Paint( w, h )
 
 	if ( self.IconName ) then
 		local mat = GModMenuAssets.GetIcon( self.IconName )
+		local iconY = math.floor( ( h - t.Icons.FlagWidth ) / 2 )
 		if ( GModMenuAssets.IsMaterialReady( mat ) ) then
 			surface.SetDrawColor( 255, 255, 255, 255 )
 			surface.SetMaterial( mat )
-			surface.DrawTexturedRect( t.Spacing.S, math.floor( ( h - t.Icons.FlagWidth ) / 2 ), t.Icons.FlagWidth, t.Icons.FlagWidth )
+			surface.DrawTexturedRect( t.Spacing.S, iconY, t.Icons.FlagWidth, t.Icons.FlagWidth )
 		end
 	end
 
-	draw.SimpleText( self.CaptionText, t.Fonts.Control, t.Spacing.S * 2 + t.Icons.FlagWidth, h / 2, t.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( self.CaptionText, t.Fonts.Control, t.Spacing.S * 2 + t.Icons.FlagWidth, h / 2, t.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -44,16 +45,19 @@ function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
 	local enabled = game.owned && game.installed
-	local color = enabled and t.Colors.Paper or t.Colors.RowDisabled
+	local color = enabled and t.Colors.PopupText or t.Colors.PopupDisabled
+	if ( self.Hovered && enabled && !game.mounted ) then color = t.Colors.Ink end
+	if ( enabled && game.mounted ) then color = t.Colors.Accent end
 
-	if ( self.Hovered && enabled ) then
+	if ( self.Hovered && enabled && !game.mounted ) then
 		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover )
 	end
 
 	local y = math.floor( ( h - t.Icons.FlagWidth ) / 2 )
 
 	if ( game.installed ) then
-		draw.RoundedBox( t.Border, t.Spacing.S, y, t.Icons.FlagWidth, t.Icons.FlagWidth, t.Colors.Paper )
+		draw.RoundedBox( t.Border, t.Spacing.S, y, t.Icons.FlagWidth, t.Icons.FlagWidth, t.Colors.PopupBorder )
+		draw.RoundedBox( t.Border, t.Spacing.S + t.Border, y + t.Border, t.Icons.FlagWidth - t.Border * 2, t.Icons.FlagWidth - t.Border * 2, t.Colors.PopupFill )
 		if ( game.mounted ) then draw.RoundedBox( t.Border, t.Spacing.S + t.Spacing.XS, y + t.Spacing.XS, t.Spacing.M, t.Spacing.M, t.Colors.Check ) end
 	else
 		local icon = game.owned and "notinstalled" or "notowned"
@@ -143,7 +147,7 @@ function PANEL:RefreshContent()
 	line:Dock( TOP )
 	line:DockMargin( 0, 0, 0, t.Spacing.S )
 	line.Paint = function( _, lw, lh )
-		surface.SetDrawColor( GModMenuTheme.Colors.Divider )
+		surface.SetDrawColor( GModMenuTheme.Colors.PopupBorder )
 		surface.DrawRect( 0, 0, lw, lh )
 	end
 	self.Scroll:AddItem( line )
