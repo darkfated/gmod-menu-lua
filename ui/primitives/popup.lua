@@ -48,10 +48,9 @@ function POPUP:UpdatePosition()
 
 	if ( IsValid( self.AnchorButton ) && IsValid( self.AnchorOrigin ) ) then
 		local buttonX, buttonY = self.AnchorButton:LocalToScreen( 0, 0 )
-		local buttonW, buttonH = self.AnchorButton:GetSize()
 
-		local x = buttonX + buttonW / 2 - w / 2
-		local y = buttonY + buttonH + t.Popups.AnchorGap
+		local x = buttonX - w - t.Popups.AnchorGap
+		local y = buttonY
 
 		self:SetPos(
 			math.Clamp( x, margin, math.max( margin, ScrW() - w - margin ) ),

@@ -37,7 +37,7 @@ local function WrapText( text, font, maxWidth )
 
 end
 
-local function DotsWidth( count, current )
+local function DotsWidth( count )
 
 	local t = GModMenuTheme
 	if ( count <= 0 ) then return 0 end
@@ -47,7 +47,7 @@ local function DotsWidth( count, current )
 	local width = 0
 
 	for i = 1, count do
-		width = width + ( i - 1 == current and ds + dg or ds ) + dg
+		width = width + ds + dg
 	end
 
 	return width - dg
@@ -83,7 +83,7 @@ local function PaintOverlay( overlay, w, h )
 
 	if ( item ) then
 		local textX = pad
-		local dotReserve = math.min( DotsWidth( #self.Items, self.Current ), GModMenuLayout.SnapEven( w * 0.4 ) )
+		local dotReserve = math.min( DotsWidth( #self.Items ), GModMenuLayout.SnapEven( w * 0.4 ) )
 		local maxTextW = math.max( 0, w - pad - textX - dotReserve )
 		local title = GModMenuLayout.TruncateText( PlainText( item.Title ), t.News.CaptionFont, maxTextW )
 		local summary = WrapText( PlainText( item.SummaryHtml or item.Summary ), t.Fonts.Body, maxTextW )
@@ -126,7 +126,7 @@ local function PaintOverlay( overlay, w, h )
 	local x = w - pad
 
 	for i = #self.Items, 1, -1 do
-		local dw = i - 1 == self.Current and ds + dg or ds
+		local dw = ds
 		local color = t.Colors.NewsDot
 
 		if ( GModMenuNewsFeed.IsNew( self.Items[ i ] ) ) then color = t.Colors.NewsDotNew end
@@ -243,12 +243,11 @@ function BANNER:OnMousePressed( mouse )
 	local ds = t.News.DotSize
 	local dg = t.News.DotGap
 	local pad = t.News.CaptionPad
-	local maxDot = ds + dg
 	local x = self:GetWide() - pad
 
-	if ( my >= self:GetTall() - pad - maxDot - t.Spacing.XS && my <= self:GetTall() - pad + t.Spacing.XS ) then
+	if ( my >= self:GetTall() - pad - ds - t.Spacing.XS && my <= self:GetTall() - pad + t.Spacing.XS ) then
 		for i = #self.Items, 1, -1 do
-			local dw = i - 1 == self.Current and maxDot or ds
+			local dw = ds
 			local y = self:GetTall() - pad - dw
 			x = x - dw
 			if ( mx >= x && mx <= x + dw && my >= y - t.Spacing.XS && my <= y + dw + t.Spacing.XS ) then
@@ -272,36 +271,27 @@ function PANEL:Init()
 
 	self:SetMouseInputEnabled( true )
 	self.BannerHeight = 1
-	self.DockHeight = 1
 
 	self.Banner = vgui.Create( "GModMenuNewsBanner", self )
 	self.Banner:SetZPos( 1 )
 
-	self.IconRow = vgui.Create( "GModMenuNewsDock", self )
-	self.IconRow:SetZPos( 0 )
-
 end
 
-function PANEL:ApplyFrame( x, y, w, bannerH, dockH )
+function PANEL:ApplyFrame( x, y, w, bannerH )
 
 	self.BannerHeight = math.max( 1, bannerH )
-	self.DockHeight = math.max( 1, dockH )
 
 	self:SetPos( x, y )
-	self:SetSize( w, self.BannerHeight + self.DockHeight )
+	self:SetSize( w, self.BannerHeight )
 
 	self.Banner:SetPos( 0, 0 )
 	self.Banner:SetSize( w, self.BannerHeight )
-
-	local overlap = GModMenuTheme.Spacing.S
-	self.IconRow:ApplyFrame( 0, self.BannerHeight - overlap, w, self.DockHeight + overlap )
 
 end
 
 function PANEL:RefreshFromStore()
 
 	self.Banner:RefreshFromStore()
-	self.IconRow:RefreshFromStore()
 
 end
 

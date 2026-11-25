@@ -21,6 +21,7 @@ function PANEL:AddSpacer()
 	local spacer = vgui.Create( "EditablePanel", self )
 	spacer:SetMouseInputEnabled( false )
 	spacer.Spacer = true
+	spacer.Follows = self.Items[ #self.Items ]
 	table.insert( self.Items, spacer )
 	return spacer
 
@@ -44,6 +45,7 @@ function PANEL:LayoutMenu()
 	if ( y > 0 ) then y = y + m.groupGap end
 
 	for id, item in ipairs( self.Items ) do
+		if ( item.Spacer ) then item:SetVisible( !item.Follows || item.Follows:IsVisible() ) end
 		if ( item:IsVisible() ) then
 			if ( item.Spacer ) then
 				item:SetPos( 0, y )

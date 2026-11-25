@@ -61,6 +61,7 @@ Theme.Radius = 8
 Theme.Border = 2
 Theme.PopupRowRadius = Theme.Radius - Theme.Border
 Theme.ScrollGap = Theme.Spacing.S
+Theme.ProblemsLimit = 99
 
 Theme.Colors = {
 	White = Color( 255, 255, 255, 255 ),
@@ -70,6 +71,7 @@ Theme.Colors = {
 	Accent = Color( 35, 135, 237, 255 ),
 	Card = Color( 16, 18, 22, 248 ),
 	Caption = Color( 0, 0, 0, 168 ),
+	ActionShadow = Color( 0, 0, 0, 100 ),
 	Badge = Color( 217, 217, 217, 255 ),
 	Severity1 = Color( 255, 200, 0, 255 ),
 	Severity2 = Color( 255, 64, 0, 255 ),
@@ -169,7 +171,8 @@ Theme.News = {
 	DotGap = 6,
 	CaptionPad = 12,
 	CaptionFont = Theme.Fonts.Tab,
-	DockHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M
+	ActionsWidth = Theme.Nav.ButtonHeight + Theme.Spacing.M * 2,
+	ActionsGap = 0
 }
 
 local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.5 )

@@ -31,7 +31,7 @@ include( "ui/primitives/category.lua" )
 include( "ui/primitives/popup.lua" )
 
 include( "ui/widgets/version_badge.lua" )
-include( "ui/widgets/news_dock.lua" )
+include( "ui/widgets/actions_panel.lua" )
 include( "ui/widgets/side_menu.lua" )
 
 include( "content/news/panel.lua" )

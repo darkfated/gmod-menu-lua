@@ -34,7 +34,8 @@ function Layout.GetMetrics()
 	local compactWidth = IsCompactWidth() or shortHeight
 
 	local bottomInset = t.Nav.SafeBottom
-	local dockHeight = SnapEven( t.News.DockHeight )
+	local actionsWidth = SnapEven( t.News.ActionsWidth )
+	local actionsGap = t.News.ActionsGap
 
 	local sidePad = tinyWidth and 16 or SnapEven( math.Clamp( screenWidth * 0.04, t.Rail.XMin, t.Rail.XMax ) )
 	local railWidth = tinyWidth and SnapEven( math.Clamp( screenWidth * 0.42, 160, 230 ) ) or SnapEven( math.Clamp( screenWidth * 0.25, t.Rail.WidthMin, t.Rail.WidthMax ) )
@@ -45,28 +46,28 @@ function Layout.GetMetrics()
 	if ( !tinyWidth && !veryShortHeight ) then brandHeight = SnapEven( math.Clamp( screenHeight * 0.15, 80, t.Rail.LogoMaxHeight ) ) end
 
 	local itemHeight = veryShortHeight and 32 or shortHeight and 36 or t.Rail.ItemHeight
-	local groupGap = veryShortHeight and t.Spacing.S or t.Spacing.M
+	local groupGap = veryShortHeight and t.Spacing.M or t.Spacing.M * 2
 
 	local newsY = veryShortHeight and 32 or tinyWidth and 42 or SnapEven( math.Clamp( screenHeight * 0.085, t.News.TopMin, t.News.TopMax ) )
 	local newsRight = tinyWidth and t.News.RightMin or SnapEven( math.Clamp( screenWidth * 0.04, t.News.RightMin, t.News.RightMax ) )
 	local newsWidth = tinyWidth and math.min( SnapEven( screenWidth - sidePad * 2 ), 300 ) or SnapEven( math.Clamp( screenWidth * 0.4, t.News.WidthMin, t.News.WidthMax ) )
-	newsWidth = math.min( newsWidth, math.max( 180, screenWidth - railWidth - sidePad - newsRight - t.Spacing.M ) )
+	newsWidth = math.min( newsWidth, math.max( 180, screenWidth - railWidth - sidePad - newsRight - actionsWidth - actionsGap - t.Spacing.M ) )
 
 	local availableHeight = math.max( 90, screenHeight - bottomInset - newsY - t.Spacing.M )
 	local bannerHeight = SnapEven( newsWidth * 0.5 )
-	if ( bannerHeight + dockHeight > availableHeight ) then
-		bannerHeight = SnapEven( math.max( t.Rail.ItemHeight * 2, availableHeight - dockHeight ) )
+	if ( bannerHeight > availableHeight ) then
+		bannerHeight = SnapEven( math.max( t.Rail.ItemHeight * 2, availableHeight ) )
 		newsWidth = math.min( newsWidth, bannerHeight * 2 )
 	end
 
-	local newsX = screenWidth - newsRight - newsWidth
+	local newsX = screenWidth - newsRight - actionsWidth - actionsGap - newsWidth
 	if ( !tinyWidth ) then newsX = math.max( newsX, sidePad + railWidth + t.Spacing.M ) end
+	local actionsX = screenWidth - newsRight - actionsWidth
 
 	return {
 		screenWidth = screenWidth,
 		screenHeight = screenHeight,
 		bottomInset = bottomInset,
-		dockHeight = dockHeight,
 		sidePad = sidePad,
 		railX = sidePad,
 		railY = railY,
@@ -78,9 +79,12 @@ function Layout.GetMetrics()
 		newsX = math.max( 0, newsX ),
 		newsY = newsY,
 		newsWidth = newsWidth,
-		newsHeight = bannerHeight + dockHeight,
+		newsHeight = bannerHeight,
 		newsBannerHeight = bannerHeight,
-		newsDockHeight = dockHeight,
+		actionsX = math.max( 0, actionsX ),
+		actionsY = newsY,
+		actionsWidth = actionsWidth,
+		actionsHeight = bannerHeight,
 		compactWidth = compactWidth,
 		tinyWidth = tinyWidth,
 		shortHeight = shortHeight,

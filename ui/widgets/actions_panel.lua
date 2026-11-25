@@ -81,43 +81,49 @@ function ICON:OnMousePressed( mouse )
 
 end
 
-vgui.Register( "GModMenuNewsDockIcon", ICON, "EditablePanel" )
+vgui.Register( "GModMenuActionsIcon", ICON, "EditablePanel" )
 
-local DOCK = {}
+local PANEL = {}
 
-function DOCK:Init()
+function PANEL:Init()
 
 	self:SetMouseInputEnabled( true )
 	self.Icons = {}
 	self.PopupAnchors = {}
 
+	self.News = self:AddIcon()
+	self.News:SetIcon( GModMenuAssets.GetMaterial( "icon16/date.png" ), 16, 16, GModMenuTheme.Colors.White )
+	self.News.Action = function() self:ToggleNews() end
+
+	self.Settings = self:AddIcon()
+	self.Settings.Action = function() self:TogglePopup( "languages" ) end
+
 	self.Gamemode = self:AddIcon()
 	self.Gamemode.Action = function() self:TogglePopup( "gamemodes" ) end
-	self.Language = self:AddIcon()
-	self.Language.Action = function() self:TogglePopup( "languages" ) end
+
 	self.Problems = self:AddIcon()
 	self.Problems.Action = function() OpenProblemsPanel() end
 
 	self.PopupAnchors.gamemodes = self.Gamemode
-	self.PopupAnchors.languages = self.Language
+	self.PopupAnchors.languages = self.Settings
 
 	self:RefreshFromStore()
 
 end
 
-function DOCK:AddIcon()
+function PANEL:AddIcon()
 
-	local icon = vgui.Create( "GModMenuNewsDockIcon", self )
+	local icon = vgui.Create( "GModMenuActionsIcon", self )
 	table.insert( self.Icons, icon )
 	return icon
 
 end
 
-function DOCK:GetPopupAnchor( name )
+function PANEL:GetPopupAnchor( name )
 	return self.PopupAnchors[ name ]
 end
 
-function DOCK:TogglePopup( name )
+function PANEL:TogglePopup( name )
 
 	local popup = GModMenuContext.GetPopup( name )
 	if ( !IsValid( popup ) ) then return end
@@ -127,23 +133,34 @@ function DOCK:TogglePopup( name )
 
 end
 
-function DOCK:RefreshFromStore()
+function PANEL:ToggleNews()
+
+	local news = GModMenuContext.Panel( "News" )
+	if ( !IsValid( news ) ) then return end
+
+	news:SetVisible( !news:IsVisible() )
+	self:RefreshFromStore()
+
+end
+
+function PANEL:RefreshFromStore()
 
 	local t = GModMenuTheme
 
 	self.Gamemode:SetIcon( GModMenuAssets.GetGamemodeIcon( GModMenuStore.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
-	self.Language:SetIcon( GModMenuAssets.GetFlag( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
+	self.Settings:SetIcon( GModMenuAssets.GetFlag( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
 	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
 
-	local count = GModMenuStore.ProblemCount or 0
-	self.Problems:SetValueText( count > 0 and tostring( count ) or "" )
+	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount or 0 ) )
+	local limit = t.ProblemsLimit
+	self.Problems:SetValueText( count > limit and ( tostring( limit ) .. "+" ) or ( count > 0 and tostring( count ) or "" ) )
 	self.Problems:SetValueColor( GModMenuStore.ProblemSeverity == 2 and t.Colors.Severity2 or GModMenuStore.ProblemSeverity == 1 and t.Colors.Severity1 or t.NewGame.InputBorder )
 
 	self:LayoutIcons()
 
 end
 
-function DOCK:ApplyFrame( x, y, w, h )
+function PANEL:ApplyFrame( x, y, w, h )
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
@@ -151,41 +168,24 @@ function DOCK:ApplyFrame( x, y, w, h )
 
 end
 
-function DOCK:LayoutIcons()
+function PANEL:LayoutIcons()
 
-	local t = GModMenuTheme
-	local cell = t.Nav.ButtonHeight
-	local gap = t.Spacing.M
-	local problemW = cell
+	local w = self:GetWide()
+	local h = self:GetTall()
+	local cellH = math.max( 1, math.floor( h / #self.Icons ) )
 
-	if ( self.Problems.ValueText != "" ) then
-		problemW = cell + t.Spacing.S + GModMenuLayout.MeasureTextWidth( self.Problems.ValueText, self.Problems.Font )
+	for id, icon in ipairs( self.Icons ) do
+		icon:SetPos( 0, ( id - 1 ) * cellH )
+		icon:SetSize( w, id == #self.Icons and h - ( id - 1 ) * cellH or cellH )
 	end
 
-	local total = cell + gap + cell + gap + problemW
-	local x = math.max( 0, math.floor( ( self:GetWide() - total ) / 2 ) )
-	local contentH = math.max( 0, self:GetTall() - t.Spacing.S )
-	local y = t.Spacing.S + math.floor( ( contentH - cell ) / 2 )
-
-	self.Gamemode:SetPos( x, y )
-	self.Gamemode:SetSize( cell, cell )
-	x = x + cell + gap
-
-	self.Language:SetPos( x, y )
-	self.Language:SetSize( cell, cell )
-	x = x + cell + gap
-
-	self.Problems:SetPos( x, y )
-	self.Problems:SetSize( problemW, cell )
-
 end
 
-function DOCK:Paint( w, h )
+function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
-	local ng = t.NewGame
-	draw.RoundedBox( 6, 0, 0, w, h, ng.MapRowFill )
+	draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.ActionShadow )
 
 end
 
-vgui.Register( "GModMenuNewsDock", DOCK, "EditablePanel" )
+vgui.Register( "GModMenuActionsPanel", PANEL, "EditablePanel" )

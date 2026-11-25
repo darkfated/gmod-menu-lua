@@ -38,9 +38,9 @@ end )
 
 BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocalization" )
 
-BindPanelMethod( "ProblemsChanged", "DockRefreshProblems", "NewsDock", "RefreshFromStore" )
-BindPanelMethod( "GamemodeChanged", "DockRefreshGamemode", "NewsDock", "RefreshFromStore" )
-BindPanelMethod( "LanguageChanged", "DockRefreshLanguage", "NewsDock", "RefreshFromStore" )
+BindPanelMethod( "ProblemsChanged", "ActionsRefreshProblems", "Actions", "RefreshFromStore" )
+BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
+BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
 BindPanelMethod( "ServerFavoriteChanged", "PageRefreshFavoriteState", "Page", "RefreshFromStore" )
 
 GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )

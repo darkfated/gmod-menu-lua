@@ -4,14 +4,15 @@ function PANEL:Init()
 
 	self.Menu = vgui.Create( "GModMenuSideMenu", self )
 	self.News = vgui.Create( "GModMenuNewsPanel", self )
+	self.Actions = vgui.Create( "GModMenuActionsPanel", self )
 
 	GModMenuContext.BindPanel( "SideMenu", self.Menu )
 	GModMenuContext.BindPanel( "News", self.News )
-	GModMenuContext.BindPanel( "NewsDock", self.News.IconRow )
+	GModMenuContext.BindPanel( "Actions", self.Actions )
 
 	GModMenuContext.ForEachPopup( function( popup, name )
-		local anchor = self.News.IconRow:GetPopupAnchor( name )
-		popup:BindAnchorButton( IsValid( anchor ) and anchor or self.News.IconRow, self.News.IconRow )
+		local anchor = self.Actions:GetPopupAnchor( name )
+		popup:BindAnchorButton( IsValid( anchor ) and anchor or self.Actions, self.Actions )
 	end )
 
 	self.Menu:AddMenuItem( "resume_game", function()
@@ -54,6 +55,7 @@ function PANEL:RefreshFromStore()
 	end
 
 	self.Menu:LayoutMenu()
+	self.Actions:RefreshFromStore()
 	self:LayoutPage()
 
 end
@@ -63,7 +65,8 @@ function PANEL:LayoutPage()
 	local m = GModMenuLayout.GetMetrics()
 
 	self.Menu:ApplyFrame( m.railX, m.railY, m.railWidth, math.max( 120, m.screenHeight - m.bottomInset - m.railY - GModMenuTheme.Spacing.M ) )
-	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsBannerHeight, m.newsDockHeight )
+	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsHeight )
+	self.Actions:ApplyFrame( m.actionsX, m.actionsY, m.actionsWidth, m.actionsHeight )
 
 end
 

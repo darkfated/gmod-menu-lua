@@ -165,7 +165,7 @@ function CATEGORY:Paint( w, h )
 	end
 
 	local text = GModMenuLayout.TruncateText( self.Text, self.Font, textW )
-	local color = ( self.Hovered || self.Active ) && t.Colors.Accent || t.Colors.Paper
+	local color = self.Hovered && t.Colors.Accent || t.Colors.Paper
 
 	draw.TextShadow( {
 		text = text,
