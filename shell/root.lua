@@ -21,10 +21,6 @@ function PANEL:Init()
 	GModMenuContext.BindPanel( "Root", self )
 	GModMenuContext.BindPanel( "PageHost", self.PageHost )
 
-	self.NavBar = vgui.Create( "GModMenuNavBar", self )
-	self.NavBar:SetZPos( 10 )
-	GModMenuContext.BindPanel( "NavBar", self.NavBar )
-
 	self.VersionBadge = vgui.Create( "GModMenuVersionBadge", self )
 	GModMenuContext.BindPanel( "VersionBadge", self.VersionBadge )
 	self.VersionBadge:SetVersionText( GModMenuStore.Version )
@@ -38,7 +34,6 @@ function PANEL:Init()
 
 	for name, popup in pairs( self.Popups ) do
 		GModMenuContext.BindPopup( name, popup )
-		popup:BindAnchorButton( self.NavBar.PopupAnchors[ name ] )
 	end
 
 	GModMenuPages.BindContainer( self.PageHost )
@@ -110,12 +105,8 @@ function PANEL:LayoutRoot()
 	self.PageHost:SetSize( m.screenWidth, m.screenHeight )
 	GModMenuPages.LayoutActive()
 
-	self.NavBar:ApplyFrame( 0, m.screenHeight - m.navHeight, m.screenWidth, m.navHeight )
-
 	self.VersionBadge:PerformLayout()
 	self.VersionBadge:SetPos( m.screenWidth - self.VersionBadge:GetWide() - t.Version.Right, m.veryShortHeight and t.Spacing.XS or t.Version.Top )
-
-	self.NavBar:LayoutButtonGroups()
 
 end
 

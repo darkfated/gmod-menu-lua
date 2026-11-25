@@ -38,13 +38,22 @@ end )
 
 BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocalization" )
 
-BindPanelMethod( "ProblemsChanged", "NavRefreshProblems", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "InGameChanged", "NavRefreshInGame", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "ServerFavoriteChanged", "NavRefreshFavorite", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "GamemodeChanged", "NavRefreshGamemode", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "LanguageChanged", "NavRefreshLanguage", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "KinectChanged", "NavRefreshKinect", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "PageChanged", "NavRefreshForPage", "NavBar", "RefreshFromStore" )
+BindPanelMethod( "ProblemsChanged", "DockRefreshProblems", "NewsDock", "RefreshFromStore" )
+BindPanelMethod( "GamemodeChanged", "DockRefreshGamemode", "NewsDock", "RefreshFromStore" )
+BindPanelMethod( "LanguageChanged", "DockRefreshLanguage", "NewsDock", "RefreshFromStore" )
+BindPanelMethod( "ServerFavoriteChanged", "PageRefreshFavoriteState", "Page", "RefreshFromStore" )
+
+GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
+	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuBackdrop.ShowMap( map ) end
+end )
+
+GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
+	if ( name == "newgame" ) then
+		GModMenuBackdrop.ShowMap( GModMenuStore.Map )
+	else
+		GModMenuBackdrop.ClearMapOverride()
+	end
+end )
 
 BindPanelMethod( "InGameChanged", "PageRefreshForInGame", "Page", "RefreshFromStore" )
 BindPanelMethod( "ScreenResized", "PageRelayout", "Page", "LayoutPage" )

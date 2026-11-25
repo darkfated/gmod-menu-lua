@@ -15,16 +15,14 @@ Theme.Spacing = {
 }
 
 Theme.Nav = {
-	Height = 56,
+	SafeBottom = 16,
 	Edge = 12,
-	Gap = 4,
 	ButtonHeight = 40,
 	ButtonPadX = 12,
 	TextGap = 6
 }
 
 Theme.Icons = {
-	Large = 26,
 	Medium = 20,
 	Small = 18,
 	Gamemode = 22,
@@ -70,7 +68,6 @@ Theme.Colors = {
 	Paper = Color( 240, 242, 244, 255 ),
 	Muted = Color( 150, 156, 164, 255 ),
 	Accent = Color( 35, 135, 237, 255 ),
-	NavBar = Color( 10, 12, 14, 180 ),
 	Card = Color( 16, 18, 22, 248 ),
 	Caption = Color( 0, 0, 0, 168 ),
 	Badge = Color( 217, 217, 217, 255 ),
@@ -171,8 +168,9 @@ Theme.News = {
 	RightMax = 56,
 	DotSize = 12,
 	DotGap = 6,
-	DotTop = 6,
-	CaptionPad = 12
+	CaptionPad = 12,
+	CaptionFont = Theme.Fonts.Tab,
+	DockHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M
 }
 
 Theme.Version = {

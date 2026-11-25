@@ -33,7 +33,8 @@ function Layout.GetMetrics()
 	local tinyWidth = IsTinyWidth()
 	local compactWidth = IsCompactWidth() or shortHeight
 
-	local navHeight = veryShortHeight and 44 or shortHeight and 50 or t.Nav.Height
+	local bottomInset = t.Nav.SafeBottom
+	local dockHeight = SnapEven( t.News.DockHeight )
 
 	local sidePad = tinyWidth and 16 or SnapEven( math.Clamp( screenWidth * 0.04, t.Rail.XMin, t.Rail.XMax ) )
 	local railWidth = tinyWidth and SnapEven( math.Clamp( screenWidth * 0.42, 160, 230 ) ) or SnapEven( math.Clamp( screenWidth * 0.25, t.Rail.WidthMin, t.Rail.WidthMax ) )
@@ -51,11 +52,11 @@ function Layout.GetMetrics()
 	local newsWidth = tinyWidth and math.min( SnapEven( screenWidth - sidePad * 2 ), 300 ) or SnapEven( math.Clamp( screenWidth * 0.4, t.News.WidthMin, t.News.WidthMax ) )
 	newsWidth = math.min( newsWidth, math.max( 180, screenWidth - railWidth - sidePad - newsRight - t.Spacing.M ) )
 
-	local availableHeight = math.max( 90, screenHeight - navHeight - newsY - t.News.DotTop - t.News.DotSize - t.Spacing.M )
-	local newsHeight = SnapEven( newsWidth * 0.5 )
-	if ( newsHeight > availableHeight ) then
-		newsHeight = SnapEven( availableHeight )
-		newsWidth = newsHeight * 2
+	local availableHeight = math.max( 90, screenHeight - bottomInset - newsY - t.Spacing.M )
+	local bannerHeight = SnapEven( newsWidth * 0.5 )
+	if ( bannerHeight + dockHeight > availableHeight ) then
+		bannerHeight = SnapEven( math.max( t.Rail.ItemHeight * 2, availableHeight - dockHeight ) )
+		newsWidth = math.min( newsWidth, bannerHeight * 2 )
 	end
 
 	local newsX = screenWidth - newsRight - newsWidth
@@ -64,7 +65,8 @@ function Layout.GetMetrics()
 	return {
 		screenWidth = screenWidth,
 		screenHeight = screenHeight,
-		navHeight = navHeight,
+		bottomInset = bottomInset,
+		dockHeight = dockHeight,
 		sidePad = sidePad,
 		railX = sidePad,
 		railY = railY,
@@ -76,7 +78,9 @@ function Layout.GetMetrics()
 		newsX = math.max( 0, newsX ),
 		newsY = newsY,
 		newsWidth = newsWidth,
-		newsHeight = newsHeight,
+		newsHeight = bannerHeight + dockHeight,
+		newsBannerHeight = bannerHeight,
+		newsDockHeight = dockHeight,
 		compactWidth = compactWidth,
 		tinyWidth = tinyWidth,
 		shortHeight = shortHeight,
@@ -91,7 +95,7 @@ function Layout.GetNewGameMetrics()
 	local t = GModMenuTheme.NewGame
 
 	local top = t.Edge
-	local height = math.max( 160, SnapEven( m.screenHeight - m.navHeight - t.Edge * 2 ) )
+	local height = math.max( 160, SnapEven( m.screenHeight - m.bottomInset - t.Edge ) )
 	local settingsW = t.SettingsWidth
 	local categoryW = t.CategoryWidth
 	local pad = t.Pad
@@ -146,7 +150,7 @@ end
 function Layout.GetFallbackPopupPosition( margin, height )
 
 	local metrics = Layout.GetMetrics()
-	return metrics.screenWidth - margin - GModMenuTheme.Spacing.M, metrics.screenHeight - metrics.navHeight - height - GModMenuTheme.Spacing.M
+	return metrics.screenWidth - margin - GModMenuTheme.Spacing.M, metrics.screenHeight - metrics.bottomInset - height - GModMenuTheme.Spacing.M
 
 end
 

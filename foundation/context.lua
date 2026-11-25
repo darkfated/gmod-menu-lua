@@ -8,6 +8,7 @@ local pageRoles = {
 	Page = true,
 	SideMenu = true,
 	News = true,
+	NewsDock = true,
 	MapCategories = true,
 	MapGrid = true,
 	NewGameControls = true

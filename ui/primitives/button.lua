@@ -11,6 +11,7 @@ function PANEL:Init()
 	self.IconHeight = GModMenuTheme.Icons.Medium
 	self.Text = ""
 	self.TextKey = ""
+	self.Font = nil
 	self.HideText = false
 	self.TextWidth = 0
 	self.PopupStyle = false
@@ -36,9 +37,16 @@ function PANEL:UsePrimaryStyle( value )
 
 end
 
+function PANEL:SetFont( font )
+
+	self.Font = font
+	self:InvalidateLayout()
+
+end
+
 function PANEL:GetTextFont()
 
-	return self.PrimaryStyle && GModMenuTheme.NewGame.ButtonFont || GModMenuTheme.Fonts.Body
+	return self.Font || ( self.PrimaryStyle && GModMenuTheme.NewGame.ButtonFont ) || GModMenuTheme.Fonts.Body
 
 end
 

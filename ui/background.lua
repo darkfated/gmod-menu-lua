@@ -27,6 +27,42 @@ local function ReleaseMaterial( materialAsset )
 
 end
 
+local function GetAspectRatio( materialAsset )
+
+	local ok, matW, matH = pcall( function() return materialAsset:Width(), materialAsset:Height() end )
+	if ( ok && matW && matH && matW > 0 && matH > 0 ) then return matW / matH end
+
+	local realW = materialAsset:GetInt( "$realwidth" )
+	local realH = materialAsset:GetInt( "$realheight" )
+	if ( realW > 0 && realH > 0 ) then return realW / realH end
+
+	return 1.777
+
+end
+
+local function CreateState( materialAsset, imageName, lifetime )
+
+	local state = {
+		AspectRatio = GetAspectRatio( materialAsset ),
+		Size = 1,
+		Angle = 0,
+		AngleVelocity = -( 5 / 30 ),
+		SizeVelocity = 0.3 / 30,
+		Alpha = 255,
+		StartTime = CurTime(),
+		Lifetime = lifetime,
+		MaterialAsset = materialAsset,
+		ImageName = imageName
+	}
+
+	if ( state.AspectRatio < ScrW() / ScrH() ) then
+		state.Size = state.Size + ( ScrW() / ScrH() ) - state.AspectRatio
+	end
+
+	return state
+
+end
+
 local function CanAnimate()
 	return !IsInGame()
 end
@@ -65,6 +101,7 @@ function Backdrop.Advance()
 
 	if ( Backdrop.Active ) then AdvanceState( Backdrop.Active, false ) end
 	if ( Backdrop.Outgoing ) then AdvanceState( Backdrop.Outgoing, true ) end
+	if ( Backdrop.MapOverride ) then AdvanceState( Backdrop.MapOverride, true ) end
 
 end
 
@@ -77,8 +114,12 @@ function Backdrop.Draw()
 	surface.DrawRect( 0, 0, ScrW(), ScrH() )
 
 	if ( CanAnimate() ) then
-		if ( Backdrop.Active ) then RenderState( Backdrop.Active ) end
-		if ( Backdrop.Outgoing ) then RenderState( Backdrop.Outgoing ) end
+		if ( Backdrop.MapOverride ) then
+			RenderState( Backdrop.MapOverride )
+		else
+			if ( Backdrop.Active ) then RenderState( Backdrop.Active ) end
+			if ( Backdrop.Outgoing ) then RenderState( Backdrop.Outgoing ) end
+		end
 	end
 
 	if ( !gradientMaterial ) then gradientMaterial = Material( "gmod_menu_lua/gradient.png", "nocull smooth" ) end
@@ -128,25 +169,35 @@ function Backdrop.SwitchTo( gamemode )
 	Backdrop.Outgoing = Backdrop.Active
 	if ( Backdrop.Outgoing ) then Backdrop.Outgoing.AlphaFadeSpeed = 255 end
 
-	local height = materialAsset:GetInt( "$realheight" )
-	local aspectRatio = height > 0 and materialAsset:GetInt( "$realwidth" ) / height or 1.777
+	Backdrop.Active = CreateState( materialAsset, imageName, 30 )
 
-	Backdrop.Active = {
-		AspectRatio = aspectRatio,
-		Size = 1,
-		Angle = 0,
-		AngleVelocity = -( 5 / 30 ),
-		SizeVelocity = 0.3 / 30,
-		Alpha = 255,
-		StartTime = CurTime(),
-		Lifetime = 30,
-		MaterialAsset = materialAsset,
-		ImageName = imageName
-	}
+end
 
-	if ( Backdrop.Active.AspectRatio < ScrW() / ScrH() ) then
-		Backdrop.Active.Size = Backdrop.Active.Size + ( ScrW() / ScrH() ) - Backdrop.Active.AspectRatio
+function Backdrop.ShowMap( mapName )
+
+	mapName = string.Trim( mapName or "" )
+	if ( mapName == "" ) then return end
+	if ( Backdrop.MapOverride && Backdrop.MapOverride.MapName == mapName ) then return end
+
+	Backdrop.ClearMapOverride()
+
+	local materialAsset = AcquireMaterial( "maps/thumb/" .. mapName .. ".png" )
+	if ( materialAsset:IsError() ) then
+		ReleaseMaterial( materialAsset )
+		return
 	end
+
+	Backdrop.MapOverride = CreateState( materialAsset, mapName, math.huge )
+	Backdrop.MapOverride.MapName = mapName
+
+end
+
+function Backdrop.ClearMapOverride()
+
+	if ( !Backdrop.MapOverride ) then return end
+
+	ReleaseMaterial( Backdrop.MapOverride.MaterialAsset )
+	Backdrop.MapOverride = nil
 
 end
 

@@ -8,6 +8,7 @@ function POPUP:Init()
 	self:SetZPos( 900 )
 
 	self.AnchorButton = nil
+	self.AnchorOrigin = nil
 	self.ContentPadding = GModMenuTheme.Spacing.S
 
 end
@@ -31,9 +32,10 @@ function POPUP:ApplyContentWidth( contentWidth )
 
 end
 
-function POPUP:BindAnchorButton( button )
+function POPUP:BindAnchorButton( button, origin )
 
 	self.AnchorButton = button
+	self.AnchorOrigin = origin or button
 	self:UpdatePosition()
 
 end
@@ -41,16 +43,15 @@ end
 function POPUP:UpdatePosition()
 
 	local t = GModMenuTheme
-	local navBar = GModMenuContext.Panel( "NavBar" )
 	local w, h = self:GetSize()
 	local margin = t.Spacing.M
 
-	if ( IsValid( self.AnchorButton ) && IsValid( navBar ) ) then
-		local navX, navY = navBar:GetPos()
-		local buttonX, buttonY = self.AnchorButton:GetPos()
+	if ( IsValid( self.AnchorButton ) && IsValid( self.AnchorOrigin ) ) then
+		local buttonX, buttonY = self.AnchorButton:LocalToScreen( 0, 0 )
+		local buttonW, buttonH = self.AnchorButton:GetSize()
 
-		local x = navX + buttonX + self.AnchorButton:GetWide() - w
-		local y = navY + buttonY - h - t.Popups.AnchorGap
+		local x = buttonX + buttonW / 2 - w / 2
+		local y = buttonY + buttonH + t.Popups.AnchorGap
 
 		self:SetPos(
 			math.Clamp( x, margin, math.max( margin, ScrW() - w - margin ) ),

@@ -80,6 +80,15 @@ function PANEL:Init()
 		if ( self.OnSearch ) then self.OnSearch( self.Search:GetValue() ) end
 	end
 
+	self.Back = vgui.Create( "GModMenuButton", self )
+	self.Back:UsePopupStyle( true )
+	self.Back:SetFont( GModMenuTheme.Fonts.Title )
+	self.Back:BindLocalizationKey( "back_to_main_menu" )
+	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
+	self.Back.Action = function()
+		GModMenuPages.Show( "main" )
+	end
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
@@ -89,11 +98,17 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:SetPos( x, y )
 	self:SetSize( w, h )
 
-	self.Scroll:SetPos( 0, 0 )
-	self.Scroll:SetSize( w, math.max( 0, h - ng.SearchHeight - ng.CategoryGap ) )
+	local backY = h - ng.ButtonHeight
+	local searchY = backY - ng.CategoryGap - ng.SearchHeight
 
-	self.Search:SetPos( 0, h - ng.SearchHeight )
+	self.Scroll:SetPos( 0, 0 )
+	self.Scroll:SetSize( w, math.max( 0, searchY - ng.CategoryGap ) )
+
+	self.Search:SetPos( 0, searchY )
 	self.Search:SetSize( w, ng.SearchHeight )
+
+	self.Back:SetPos( 0, backY )
+	self.Back:SetSize( w, ng.ButtonHeight )
 
 	self:Refresh()
 
