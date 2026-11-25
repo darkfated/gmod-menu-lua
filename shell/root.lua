@@ -16,6 +16,12 @@ function PANEL:Init()
 	if ( gui.IsGameUIVisible ) then self.LastGameUIVisible = gui.IsGameUIVisible() end
 	self.NextStatePoll = 0
 
+	self.Background = vgui.Create( "GModMenuBackground", self )
+	self.Background:SetZPos( -30 )
+	self.Background:SetFill( GModMenuBackdrop.GetFill() )
+	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
+	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+
 	self.PageHost = vgui.Create( "EditablePanel", self )
 	self.PageHost:SetZPos( -10 )
 	GModMenuContext.BindPanel( "Root", self )
@@ -62,6 +68,9 @@ end
 function PANEL:RefreshAllData()
 
 	GModMenuBackdrop.ReloadSet()
+	self.Background:SetFill( GModMenuBackdrop.GetFill() )
+	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
+	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
 	GModMenuGamemodeCatalog.Load()
 	GModMenuLanguageCatalog.Load()
 	GModMenuGameCatalog.Load()
@@ -101,6 +110,9 @@ function PANEL:LayoutRoot()
 	local m = GModMenuLayout.GetMetrics()
 	local t = GModMenuTheme
 
+	self.Background:SetPos( 0, 0 )
+	self.Background:SetSize( m.screenWidth, m.screenHeight )
+
 	self.PageHost:SetPos( 0, 0 )
 	self.PageHost:SetSize( m.screenWidth, m.screenHeight )
 	GModMenuPages.LayoutActive()
@@ -116,7 +128,11 @@ end
 
 function PANEL:Think()
 
-	GModMenuBackdrop.Advance()
+	if ( GModMenuBackdrop.HasAnimationOwner( "root" ) ) then
+		GModMenuBackdrop.Advance()
+		self.Background:SetFill( GModMenuBackdrop.GetFill() )
+		self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+	end
 	self:PollEngineState()
 
 	local visible = true
@@ -153,12 +169,6 @@ function PANEL:PollEngineState()
 		self.LastIsFavorite = isFav
 		GModMenuStore.SetServerFavorite( canAdd, isFav )
 	end
-
-end
-
-function PANEL:Paint( w, h )
-
-	GModMenuBackdrop.Draw()
 
 end
 

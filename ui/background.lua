@@ -1,228 +1,162 @@
-local Backdrop = {}
+local PANEL = {}
 
-local spareMaterial = nil
-local gradientMaterial = nil
+local function MakeLayer( materialAsset, transform )
 
-local IN_GAME_FILL_ALPHA = 120
+	transform = transform or {}
 
-local function AcquireMaterial( path )
-
-	if ( spareMaterial ) then
-		local materialAsset = spareMaterial
-		spareMaterial = nil
-		materialAsset:SetDynamicImage( path )
-		return materialAsset
-	end
-
-	return DynamicMaterial( path, "0100010" )
-
-end
-
-local function ReleaseMaterial( materialAsset )
-
-	if ( !materialAsset ) then return end
-
-	if ( spareMaterial ) then spareMaterial = nil end
-	spareMaterial = materialAsset
-
-end
-
-local function GetAspectRatio( materialAsset )
-
-	local ok, matW, matH = pcall( function() return materialAsset:Width(), materialAsset:Height() end )
-	if ( ok && matW && matH && matW > 0 && matH > 0 ) then return matW / matH end
-
-	local realW = materialAsset:GetInt( "$realwidth" )
-	local realH = materialAsset:GetInt( "$realheight" )
-	if ( realW > 0 && realH > 0 ) then return realW / realH end
-
-	return 1.777
-
-end
-
-local function CreateState( materialAsset, imageName, lifetime )
-
-	local state = {
-		AspectRatio = GetAspectRatio( materialAsset ),
-		Size = 1,
-		Angle = 0,
-		AngleVelocity = -( 5 / 30 ),
-		SizeVelocity = 0.3 / 30,
-		Alpha = 255,
-		StartTime = CurTime(),
-		Lifetime = lifetime,
-		MaterialAsset = materialAsset,
-		ImageName = imageName
+	return {
+		Material = materialAsset,
+		AspectRatio = tonumber( transform.AspectRatio ) or GModMenuAssets.GetAspectRatio( materialAsset ),
+		Size = tonumber( transform.Size ) or 1,
+		Angle = tonumber( transform.Angle ) or 0,
+		Alpha = tonumber( transform.Alpha ) or 255
 	}
 
-	if ( state.AspectRatio < ScrW() / ScrH() ) then
-		state.Size = state.Size + ( ScrW() / ScrH() ) - state.AspectRatio
-	end
+end
 
-	return state
+function PANEL:Init()
+
+	self:SetMouseInputEnabled( false )
+	self:SetKeyboardInputEnabled( false )
+
+	self.FillColor = nil
+	self.FillRadius = 0
+	self.Gradient = nil
+	self.Layers = {}
+	self.URL = nil
+	self.URLRadius = 0
+	self.Web = nil
 
 end
 
-local function CanAnimate()
-	return !IsInGame()
-end
+function PANEL:SetFill( color, radius )
 
-local function AdvanceState( state, outgoing )
-
-	state.Angle = state.Angle + state.AngleVelocity * FrameTime()
-	state.Size = state.Size + state.SizeVelocity / state.Size * FrameTime()
-
-	if ( state.AlphaFadeSpeed ) then state.Alpha = state.Alpha - state.AlphaFadeSpeed * FrameTime() end
-	if ( state.Alpha < 0 ) then state.Alpha = 0 end
-
-	if ( !outgoing && CurTime() - state.StartTime >= state.Lifetime ) then
-		Backdrop.SwitchTo()
-	end
+	self.FillColor = color
+	self.FillRadius = math.max( 0, math.floor( tonumber( radius ) or 0 ) )
 
 end
 
-local function RenderState( state )
+function PANEL:SetGradient( materialAsset )
 
-	if ( !state.MaterialAsset ) then return end
-
-	surface.SetMaterial( state.MaterialAsset )
-	surface.SetDrawColor( 255, 255, 255, state.Alpha )
-
-	local width = ScrH() * state.Size * state.AspectRatio
-	local height = ScrH() * state.Size
-
-	surface.DrawTexturedRectRotated( ScrW() * 0.5, ScrH() * 0.5, width, height, state.Angle )
+	self.Gradient = materialAsset
 
 end
 
-function Backdrop.Advance()
+function PANEL:GetURL()
 
-	if ( !CanAnimate() ) then return end
-
-	if ( Backdrop.Active ) then AdvanceState( Backdrop.Active, false ) end
-	if ( Backdrop.Outgoing ) then AdvanceState( Backdrop.Outgoing, true ) end
-	if ( Backdrop.MapOverride ) then AdvanceState( Backdrop.MapOverride, true ) end
+	return self.URL
 
 end
 
-function Backdrop.Draw()
+function PANEL:ClearURL()
 
-	local alpha = 255
-	if ( IsInGame() ) then alpha = IN_GAME_FILL_ALPHA end
+	local hadURL = self.URL != nil
+	self.URL = nil
+	self.URLRadius = 0
 
-	surface.SetDrawColor( 18, 18, 20, alpha )
-	surface.DrawRect( 0, 0, ScrW(), ScrH() )
+	if ( !hadURL || !IsValid( self.Web ) ) then return end
 
-	if ( CanAnimate() ) then
-		if ( Backdrop.MapOverride ) then
-			RenderState( Backdrop.MapOverride )
-		else
-			if ( Backdrop.Active ) then RenderState( Backdrop.Active ) end
-			if ( Backdrop.Outgoing ) then RenderState( Backdrop.Outgoing ) end
-		end
-	end
-
-	if ( !gradientMaterial ) then gradientMaterial = Material( "gmod_menu_lua/gradient.png", "nocull smooth" ) end
-
-	surface.SetMaterial( gradientMaterial )
-	surface.SetDrawColor( 255, 255, 255, 255 )
-	surface.DrawTexturedRect( 0, 0, ScrW(), ScrH() )
+	self.Web:SetHTML( "" )
+	self.Web:SetVisible( false )
 
 end
 
-function Backdrop.SwitchTo( gamemode )
+function PANEL:SetMaterial( materialAsset, transform )
 
-	gamemode = gamemode or ""
-	if ( !CanAnimate() ) then return end
+	self:ClearURL()
+	self.Layers = {}
 
-	if ( gamemode != "" && gamemode == Backdrop.LastGamemode ) then return end
-	if ( gamemode != "" ) then Backdrop.LastGamemode = gamemode end
+	if ( !GModMenuAssets.IsMaterialReady( materialAsset ) ) then return end
 
-	local images = Backdrop.Images
-	local imageName = nil
-	local materialAsset = nil
-
-	for attempt = 1, 24 do
-		imageName = table.Random( images )
-		if ( !imageName ) then return end
-
-		if ( Backdrop.Active && imageName == Backdrop.Active.ImageName && #images > 1 ) then
-			imageName = nil
-		else
-			materialAsset = AcquireMaterial( imageName )
-			if ( !materialAsset:IsError() ) then break end
-
-			if ( spareMaterial == materialAsset ) then spareMaterial = nil end
-			table.RemoveByValue( images, imageName )
-			imageName = nil
-			materialAsset = nil
-		end
-	end
-
-	if ( !imageName || !materialAsset ) then return end
-
-	if ( Backdrop.Outgoing ) then
-		ReleaseMaterial( Backdrop.Outgoing.MaterialAsset )
-		Backdrop.Outgoing = nil
-	end
-
-	Backdrop.Outgoing = Backdrop.Active
-	if ( Backdrop.Outgoing ) then Backdrop.Outgoing.AlphaFadeSpeed = 255 end
-
-	Backdrop.Active = CreateState( materialAsset, imageName, 30 )
+	table.insert( self.Layers, MakeLayer( materialAsset, transform ) )
 
 end
 
-function Backdrop.ShowMap( mapName )
+function PANEL:SetLayers( layers )
 
-	mapName = string.Trim( mapName or "" )
-	if ( mapName == "" ) then return end
-	if ( Backdrop.MapOverride && Backdrop.MapOverride.MapName == mapName ) then return end
+	self:ClearURL()
+	self.Layers = {}
 
-	Backdrop.ClearMapOverride()
+	for _, layer in ipairs( layers or {} ) do
 
-	local materialAsset = AcquireMaterial( "maps/thumb/" .. mapName .. ".png" )
-	if ( materialAsset:IsError() ) then
-		ReleaseMaterial( materialAsset )
-		return
-	end
-
-	Backdrop.MapOverride = CreateState( materialAsset, mapName, math.huge )
-	Backdrop.MapOverride.MapName = mapName
-
-end
-
-function Backdrop.ClearMapOverride()
-
-	if ( !Backdrop.MapOverride ) then return end
-
-	ReleaseMaterial( Backdrop.MapOverride.MaterialAsset )
-	Backdrop.MapOverride = nil
-
-end
-
-function Backdrop.ReloadSet()
-
-	local gamemode = engine.ActiveGamemode()
-	local images = {}
-
-	local function Scan( folder, prefix )
-
-		local files = file.Find( folder .. "*.*", "GAME" )
-
-		for id, name in ipairs( files ) do
-			table.insert( images, ( prefix or "" ) .. folder .. name )
+		if ( GModMenuAssets.IsMaterialReady( layer.Material ) ) then
+			table.insert( self.Layers, MakeLayer( layer.Material, layer ) )
 		end
 
 	end
 
-	if ( gamemode != "" ) then Scan( "gamemodes/" .. gamemode .. "/backgrounds/" ) end
-	if ( #images == 0 ) then Scan( "backgrounds/", "../" ) end
+end
 
-	Backdrop.Images = images
-	Backdrop.LastGamemode = ""
-	Backdrop.SwitchTo( gamemode )
+function PANEL:SetURL( url, radius )
+
+	url = isstring( url ) and url or ""
+	radius = math.max( 0, math.floor( tonumber( radius ) or 0 ) )
+
+	if ( url == "" ) then self:ClearURL(); return end
+	if ( self.URL == url && self.URLRadius == radius && IsValid( self.Web ) && self.Web:IsVisible() ) then return end
+
+	self.Layers = {}
+	self.URL = url
+	self.URLRadius = radius
+
+	if ( !IsValid( self.Web ) ) then
+		self.Web = vgui.Create( "HTML", self )
+		self.Web:SetZPos( 0 )
+		self.Web:SetMouseInputEnabled( false )
+		self.Web:SetKeyboardInputEnabled( false )
+		self:PerformLayout()
+	end
+
+	self.Web:SetHTML( GModMenuNewsMarkup.BuildCoverDocument( url, radius ) )
+	self.Web:SetVisible( true )
 
 end
 
-GModMenuBackdrop = Backdrop
+function PANEL:SetSource( source, radius, transform )
+
+	if ( isstring( source ) ) then
+		self:SetURL( source, radius )
+	else
+		self:SetMaterial( source, transform )
+	end
+
+end
+
+function PANEL:Clear()
+
+	self:ClearURL()
+	self.Layers = {}
+
+end
+
+function PANEL:PerformLayout()
+
+	if ( !IsValid( self.Web ) ) then return end
+
+	self.Web:SetPos( 0, 0 )
+	self.Web:SetSize( self:GetWide(), self:GetTall() )
+
+end
+
+function PANEL:Paint( w, h )
+
+	if ( self.FillColor ) then draw.RoundedBox( self.FillRadius, 0, 0, w, h, self.FillColor ) end
+	if ( self.URL ) then return end
+
+	for _, layer in ipairs( self.Layers ) do
+
+		surface.SetMaterial( layer.Material )
+		surface.SetDrawColor( 255, 255, 255, layer.Alpha )
+		surface.DrawTexturedRectRotated( w * 0.5, h * 0.5, h * layer.Size * layer.AspectRatio, h * layer.Size, layer.Angle )
+
+	end
+
+	if ( self.Gradient ) then
+		surface.SetMaterial( self.Gradient )
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.DrawTexturedRect( 0, 0, w, h )
+	end
+
+end
+
+vgui.Register( "GModMenuBackground", PANEL, "Panel" )

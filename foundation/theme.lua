@@ -136,8 +136,7 @@ Theme.NewGame = {
 	MapRowHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M * 2,
 	MapRowGap = Theme.Spacing.XS,
 	MapRowMinWidth = 160,
-	MapThumbWidth = Theme.Popups.FlagCellWidth + Theme.Spacing.M,
-	MapThumbHeight = Theme.Popups.FlagCellHeight,
+	MapThumbSize = Theme.Icons.FlagWidth + Theme.Spacing.M,
 	MapThumbRadius = Theme.Spacing.XS,
 	FavSize = Theme.Icons.Small,
 	FavoriteIconSize = Theme.Icons.FlagWidth + Theme.Spacing.M,
@@ -171,6 +170,21 @@ Theme.News = {
 	CaptionPad = 12,
 	CaptionFont = Theme.Fonts.Tab,
 	DockHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M
+}
+
+local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.5 )
+
+Theme.Loading = {
+	Fill = Theme.NewGame.MapRowFill,
+	Text = Theme.NewGame.Text,
+	Label = Theme.NewGame.Label,
+	Placeholder = Theme.NewGame.Placeholder,
+	Edge = Theme.Nav.Edge * 2,
+	Pad = Theme.Nav.Edge * 2,
+	Gap = Theme.Nav.Edge * 2,
+	Icon = LOADING_ICON,
+	Width = Theme.News.WidthMax,
+	Height = LOADING_ICON + Theme.Nav.Edge * 4
 }
 
 Theme.Version = {

@@ -1,30 +1,15 @@
 local ROW = {}
 
-local function GetMaterialSize( mat )
-
-	local ok, w, h = pcall( function() return mat:Width(), mat:Height() end )
-	if ( ok && w && h && w > 0 && h > 0 ) then return w, h end
-
-	if ( mat.GetTexture ) then
-		local texOk, tex = pcall( function() return mat:GetTexture( "$basetexture" ) end )
-		if ( texOk && tex ) then
-			local sizeOk, texW, texH = pcall( function() return tex:Width(), tex:Height() end )
-			if ( sizeOk && texW && texH && texW > 0 && texH > 0 ) then return texW, texH end
-		end
-	end
-
-end
-
-local function DrawThumbnail( row, x, y, w, h )
+local function DrawThumbnail( row, x, y, size )
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local mat = row.Thumbnail
 
 	if ( mat ) then
-		local mw, mh = GetMaterialSize( mat )
+		local mw, mh = GModMenuAssets.GetSize( mat )
 		if ( mw && mh ) then
-			local scale = math.max( w / mw, h / mh )
-			local sw, sh = w / scale, h / scale
+			local scale = math.max( size / mw, size / mh )
+			local sw, sh = size / scale, size / scale
 			local u1 = ( mw - sw ) / ( mw * 2 )
 			local v1 = ( mh - sh ) / ( mh * 2 )
 			local u2 = u1 + sw / mw
@@ -32,18 +17,18 @@ local function DrawThumbnail( row, x, y, w, h )
 
 			surface.SetDrawColor( 255, 255, 255, 255 )
 			surface.SetMaterial( mat )
-			surface.DrawTexturedRectUV( x, y, w, h, u1, v1, u2, v2 )
+			surface.DrawTexturedRectUV( x, y, size, size, u1, v1, u2, v2 )
 			return
 		end
 	end
 
-	GModMenuTheme.DrawGradientBox( x, y, w, h, ng.Category, ng.Panel, ng.MapThumbRadius )
+	GModMenuTheme.DrawGradientBox( x, y, size, size, ng.Category, ng.Panel, ng.MapThumbRadius )
 
 	local parts = string.Split( row.MapName, "_" )
 	local monogram = ""
 	for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
 	if ( monogram == "" ) then monogram = row.MapName end
-	draw.SimpleText( monogram, t.Fonts.Body, x + w / 2, y + h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( monogram, t.Fonts.Body, x + size / 2, y + size / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 end
 
 function ROW:Init()
@@ -76,18 +61,17 @@ function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local thumbW = ng.MapThumbWidth
-	local thumbH = ng.MapThumbHeight
+	local thumbSize = ng.MapThumbSize
 	local iconSize = ng.FavoriteIconSize
-	local thumbInset = math.floor( ( h - thumbH ) / 2 )
+	local thumbInset = math.floor( ( h - thumbSize ) / 2 )
 	local iconInset = math.floor( ( h - iconSize ) / 2 )
-	local textX = thumbInset * 2 + thumbW
+	local textX = thumbInset + thumbSize + t.Spacing.M
 	local iconX = w - iconInset - iconSize
 	local iconY = iconInset
 
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.MapRowFill )
 
-	DrawThumbnail( self, thumbInset, thumbInset, thumbW, thumbH )
+	DrawThumbnail( self, thumbInset, thumbInset, thumbSize )
 
 	local ink = ng.Text
 	if ( self.Selected ) then ink = ng.ButtonFill end

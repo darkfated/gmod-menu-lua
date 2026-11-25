@@ -84,4 +84,33 @@ function Assets.IsMaterialReady( mat )
 
 end
 
+function Assets.GetSize( mat )
+
+	if ( !mat ) then return end
+
+	local ok, matW, matH = pcall( function() return mat:Width(), mat:Height() end )
+	if ( ok && matW && matH && matW > 0 && matH > 0 ) then return matW, matH end
+
+	if ( mat.GetTexture ) then
+		local texOk, tex = pcall( function() return mat:GetTexture( "$basetexture" ) end )
+		if ( texOk && tex ) then
+			local sizeOk, texW, texH = pcall( function() return tex:Width(), tex:Height() end )
+			if ( sizeOk && texW && texH && texW > 0 && texH > 0 ) then return texW, texH end
+		end
+	end
+
+	local realOk, realW, realH = pcall( function() return mat:GetInt( "$realwidth" ), mat:GetInt( "$realheight" ) end )
+	if ( realOk && realW && realH && realW > 0 && realH > 0 ) then return realW, realH end
+
+end
+
+function Assets.GetAspectRatio( mat )
+
+	local matW, matH = Assets.GetSize( mat )
+	if ( matW && matH && matW > 0 && matH > 0 ) then return matW / matH end
+
+	return 1.777
+
+end
+
 GModMenuAssets = Assets

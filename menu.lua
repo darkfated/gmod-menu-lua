@@ -5,6 +5,7 @@ include( "foundation/store.lua" )
 include( "foundation/theme.lua" )
 include( "foundation/layout.lua" )
 include( "foundation/assets.lua" )
+include( "foundation/backdrop.lua" )
 include( "foundation/localization.lua" )
 
 include( "content/news/feed.lua" )
@@ -18,6 +19,7 @@ include( "content/newgame/settings.lua" )
 include( "problems/problems.lua" )
 
 include( "ui/background.lua" )
+include( "ui/loading.lua" )
 
 include( "ui/primitives/scroll_panel.lua" )
 include( "ui/primitives/card.lua" )

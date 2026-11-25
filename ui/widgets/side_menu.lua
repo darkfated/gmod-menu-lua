@@ -74,8 +74,8 @@ function PANEL:Paint( w, h )
 	local logo = GModMenuAssets.GetGamemodeLogo( GModMenuStore.Gamemode )
 	if ( !GModMenuAssets.IsMaterialReady( logo ) ) then return end
 
-	local mw, mh = logo:Width(), logo:Height()
-	if ( mw <= 0 || mh <= 0 ) then return end
+	local mw, mh = GModMenuAssets.GetSize( logo )
+	if ( !mw || !mh || mw <= 0 || mh <= 0 ) then return end
 
 	local scale = math.min( w / mw, m.brandHeight / mh )
 	local lw, lh = mw * scale, mh * scale

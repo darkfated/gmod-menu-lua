@@ -60,9 +60,7 @@ local function PaintBanner( panel, w, h )
 
 	local t = GModMenuTheme
 
-	draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.Card )
-
-	if ( panel.UseHTML ) then return end
+	if ( panel.ImageBackground:GetURL() != nil ) then return end
 
 	local image = GModMenuAssets.IsMaterialReady( panel.Image ) and panel.Image or GModMenuAssets.GetIcon( "whatsnew" )
 	if ( !GModMenuAssets.IsMaterialReady( image ) ) then return end
@@ -149,13 +147,10 @@ function BANNER:Init()
 	self.Current = 0
 	self.Items = {}
 	self.Image = nil
-	self.ImageUrl = nil
-	self.UseHTML = false
 
-	self.ImageHTML = vgui.Create( "DHTML", self )
-	self.ImageHTML:SetMouseInputEnabled( false )
-	self.ImageHTML:SetKeyboardInputEnabled( false )
-	self.ImageHTML:SetZPos( 1 )
+	self.ImageBackground = vgui.Create( "GModMenuBackground", self )
+	self.ImageBackground:SetZPos( 1 )
+	self.ImageBackground:SetFill( GModMenuTheme.Colors.Card, GModMenuTheme.Radius )
 
 	self.Overlay = vgui.Create( "EditablePanel", self )
 	self.Overlay:SetMouseInputEnabled( false )
@@ -178,28 +173,21 @@ end
 function BANNER:UpdateBannerImage()
 
 	self.Image = nil
-	self.UseHTML = false
 
 	local item = self.Items[ self.Current + 1 ]
 	if ( !item ) then
-		self.ImageUrl = nil
-		self.ImageHTML:SetHTML( "" )
+		self.ImageBackground:Clear()
 		return
 	end
 
 	local normalized = GModMenuNewsFeed.NormalizeURL( item.HeaderImage or item.headerimage or item.image )
 	if ( !normalized ) then
-		self.ImageUrl = nil
-		self.ImageHTML:SetHTML( "" )
+		self.ImageBackground:Clear()
 		self.Image = GModMenuAssets.GetIcon( "whatsnew" )
 		return
 	end
 
-	self.UseHTML = true
-	if ( self.ImageUrl != normalized ) then
-		self.ImageUrl = normalized
-		self.ImageHTML:SetHTML( GModMenuNewsMarkup.BuildCoverDocument( normalized, GModMenuTheme.Radius ) )
-	end
+	self.ImageBackground:SetSource( normalized, GModMenuTheme.Radius )
 
 end
 
@@ -215,8 +203,8 @@ end
 function BANNER:PerformLayout()
 
 	local w, h = self:GetSize()
-	self.ImageHTML:SetPos( 0, 0 )
-	self.ImageHTML:SetSize( w, h )
+	self.ImageBackground:SetPos( 0, 0 )
+	self.ImageBackground:SetSize( w, h )
 	self.Overlay:SetPos( 0, 0 )
 	self.Overlay:SetSize( w, h )
 
