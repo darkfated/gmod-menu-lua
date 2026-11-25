@@ -14,6 +14,7 @@ function PANEL:Init()
 	self.HideText = false
 	self.TextWidth = 0
 	self.PopupStyle = false
+	self.PrimaryStyle = false
 	self.IconOnly = false
 	self.BadgeCount = 0
 	self.BadgeSeverity = 0
@@ -25,6 +26,19 @@ function PANEL:UsePopupStyle( value )
 
 	self.PopupStyle = value and true or false
 	self:InvalidateLayout()
+
+end
+
+function PANEL:UsePrimaryStyle( value )
+
+	self.PrimaryStyle = value and true or false
+	self:InvalidateLayout()
+
+end
+
+function PANEL:GetTextFont()
+
+	return self.PrimaryStyle && GModMenuTheme.NewGame.ButtonFont || GModMenuTheme.Fonts.Body
 
 end
 
@@ -99,7 +113,7 @@ end
 
 function PANEL:PerformLayout()
 
-	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, GModMenuTheme.Fonts.Body )
+	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() )
 
 end
 
@@ -113,13 +127,14 @@ function PANEL:GetContentWidth()
 	if ( self.HideText || self.Text == "" ) then return iconW + pad * 2 end
 
 	local gap = iconW > 0 and t.Nav.TextGap or 0
-	return iconW + gap + self.TextWidth + pad * 2
+	return iconW + gap + GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() ) + pad * 2
 
 end
 
 function PANEL:MeasureContentForWidth( w )
 
 	local t = GModMenuTheme
+	local font = self:GetTextFont()
 	local text = self.HideText and "" or self.Text
 	local iconW = self:HasIconTexture() and self.IconWidth or 0
 	local gap = iconW > 0 and t.Nav.TextGap or 0
@@ -128,11 +143,11 @@ function PANEL:MeasureContentForWidth( w )
 
 	if ( text != "" ) then
 		local maxW = math.max( 0, w - iconW - gap - pad * 2 )
-		textW = GModMenuLayout.MeasureTextWidth( text, t.Fonts.Body )
+		textW = GModMenuLayout.MeasureTextWidth( text, font )
 
 		if ( textW > maxW ) then
-			text = GModMenuLayout.TruncateText( text, t.Fonts.Body, maxW )
-			textW = GModMenuLayout.MeasureTextWidth( text, t.Fonts.Body )
+			text = GModMenuLayout.TruncateText( text, font, maxW )
+			textW = GModMenuLayout.MeasureTextWidth( text, font )
 		end
 	end
 
@@ -146,15 +161,20 @@ end
 function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
+	local font = self:GetTextFont()
 
-	if ( !self.IconOnly ) then
+	if ( self.PrimaryStyle ) then
+		local fill = t.NewGame.ButtonFill
+		if ( self.Hovered ) then fill = t.NewGame.ButtonHoverFill end
+		draw.RoundedBox( t.NewGame.ButtonRadius, 0, 0, w, h, fill )
+	elseif ( !self.IconOnly ) then
 		if ( self.PopupStyle ) then
 			local fill = t.Colors.PopupFill
 			if ( self.Active ) then fill = t.Colors.PopupActive end
 			if ( self.Hovered && !self.Active ) then fill = t.Colors.PopupHover end
 
-			draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.Divider )
-			draw.RoundedBox( t.Spacing.XS - t.Border, t.Border, t.Border, w - t.Border * 2, h - t.Border * 2, fill )
+			draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.Divider )
+			draw.RoundedBox( t.PopupRowRadius, t.Border, t.Border, w - t.Border * 2, h - t.Border * 2, fill )
 		else
 			local fill = t.Colors.Paper
 			if ( self.Active ) then fill = t.Colors.Accent end
@@ -183,7 +203,9 @@ function PANEL:Paint( w, h )
 
 	if ( text != "" ) then
 		local ink
-		if ( self.PopupStyle ) then
+		if ( self.PrimaryStyle ) then
+			ink = t.NewGame.ButtonText
+		elseif ( self.PopupStyle ) then
 			ink = t.Colors.Paper
 			if ( self.Active ) then ink = t.Colors.Accent end
 			if ( self.Hovered && !self.Active ) then ink = t.Colors.White end
@@ -191,7 +213,7 @@ function PANEL:Paint( w, h )
 		else
 			ink = self.Active and t.Colors.BadgeText or t.Colors.Ink
 		end
-		draw.SimpleText( text, t.Fonts.Body, startX + iconW + gap, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( text, font, startX + iconW + gap, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( self.BadgeCount > 0 ) then

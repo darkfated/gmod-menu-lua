@@ -7,7 +7,10 @@ local panelsByRole = {
 local pageRoles = {
 	Page = true,
 	SideMenu = true,
-	News = true
+	News = true,
+	MapCategories = true,
+	MapGrid = true,
+	NewGameControls = true
 }
 
 function Context.BindPanel( role, panel )

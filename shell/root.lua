@@ -58,6 +58,8 @@ function PANEL:RefreshAllData()
 	GModMenuGamemodeCatalog.Load()
 	GModMenuLanguageCatalog.Load()
 	GModMenuGameCatalog.Load()
+	GModMenuMapCatalog.Load()
+	GModMenuNewGameSettings.Load()
 	GModMenuNewsFeed.LoadOnce()
 
 	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )

@@ -14,9 +14,9 @@ function ROW:Paint( w, h )
 	local selected = self.Lang == GModMenuStore.Language
 
 	if ( selected ) then
-		draw.RoundedBox( t.Spacing.S, 0, 0, w, h, t.Colors.PopupActive )
+		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupActive )
 	elseif ( self.Hovered ) then
-		draw.RoundedBox( t.Spacing.S, 0, 0, w, h, t.Colors.PopupHover )
+		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover )
 	end
 
 	local fx = math.floor( ( w - t.Icons.FlagWidth ) / 2 )

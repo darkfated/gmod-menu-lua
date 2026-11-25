@@ -21,7 +21,7 @@ function LEGEND:Paint( w, h )
 		end
 	end
 
-	draw.SimpleText( self.CaptionText, t.Fonts.Body, t.Spacing.S * 2 + t.Icons.FlagWidth, h / 2, t.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( self.CaptionText, t.Fonts.Control, t.Spacing.S * 2 + t.Icons.FlagWidth, h / 2, t.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -47,7 +47,7 @@ function ROW:Paint( w, h )
 	local color = enabled and t.Colors.Paper or t.Colors.RowDisabled
 
 	if ( self.Hovered && enabled ) then
-		draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.PopupHover )
+		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover )
 	end
 
 	local y = math.floor( ( h - t.Icons.FlagWidth ) / 2 )
@@ -73,7 +73,7 @@ function ROW:Paint( w, h )
 	end
 
 	local textX = t.Spacing.S * 2 + t.Spacing.S + t.Icons.FlagWidth * 2
-	draw.SimpleText( GModMenuLayout.TruncateText( game.title or "", t.Fonts.Body, w - textX - t.Spacing.S ), t.Fonts.Body, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( game.title or "", t.Fonts.Control, w - textX - t.Spacing.S ), t.Fonts.Control, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 

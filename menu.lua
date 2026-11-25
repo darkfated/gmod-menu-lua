@@ -12,14 +12,20 @@ include( "content/news/markup.lua" )
 include( "content/gamemodes/catalog.lua" )
 include( "content/languages/catalog.lua" )
 include( "content/games/catalog.lua" )
+include( "content/maps/catalog.lua" )
+include( "content/newgame/settings.lua" )
 
 include( "problems/problems.lua" )
 
 include( "ui/background.lua" )
 
 include( "ui/primitives/scroll_panel.lua" )
+include( "ui/primitives/card.lua" )
 include( "ui/primitives/button.lua" )
 include( "ui/primitives/nav_button.lua" )
+include( "ui/primitives/text_entry.lua" )
+include( "ui/primitives/check_box.lua" )
+include( "ui/primitives/dropdown.lua" )
 include( "ui/primitives/category.lua" )
 include( "ui/primitives/popup.lua" )
 
@@ -32,9 +38,12 @@ include( "content/gamemodes/popup.lua" )
 include( "content/languages/popup.lua" )
 include( "content/games/popup.lua" )
 include( "content/kinect/popup.lua" )
+include( "content/maps/panel.lua" )
+include( "content/maps/category_list.lua" )
 
 include( "pages/base.lua" )
 include( "pages/main.lua" )
+include( "pages/new_game.lua" )
 
 include( "shell/root.lua" )
 

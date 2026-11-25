@@ -4,41 +4,8 @@ Theme.Font = "Inter"
 Theme.Fonts = {
 	Tab = "GModMenuFontTab",
 	Title = "GModMenuFontTitle",
+	Control = "GModMenuFontControl",
 	Body = "GModMenuFontBody"
-}
-
-Theme.Colors = {
-	White = Color( 255, 255, 255, 255 ),
-	Ink = Color( 14, 16, 18, 255 ),
-	Paper = Color( 240, 242, 244, 255 ),
-	Muted = Color( 150, 156, 164, 255 ),
-	Accent = Color( 35, 135, 237, 255 ),
-	Active = Color( 35, 135, 237, 28 ),
-	Divider = Color( 255, 255, 255, 16 ),
-	NavBar = Color( 10, 12, 14, 180 ),
-	Card = Color( 16, 18, 22, 248 ),
-	Caption = Color( 0, 0, 0, 168 ),
-	Badge = Color( 217, 217, 217, 255 ),
-	Severity1 = Color( 255, 200, 0, 255 ),
-	Severity2 = Color( 255, 64, 0, 255 ),
-	BadgeText = Color( 255, 255, 255, 255 ),
-	BadgeInk = Color( 51, 51, 51, 255 ),
-	NewsDot = Color( 112, 118, 126, 255 ),
-	NewsDotNew = Color( 252, 96, 96, 255 ),
-	NewsDotSelected = Color( 240, 242, 244, 255 ),
-	NewsDotSelectedNew = Color( 252, 202, 202, 255 ),
-	PopupFill = Color( 72, 76, 82, 255 ),
-	PopupBorder = Color( 255, 255, 255, 24 ),
-	PopupHover = Color( 94, 100, 108, 255 ),
-	TabHover = Color( 82, 88, 96, 255 ),
-	PopupActive = Color( 35, 135, 237, 60 ),
-	FlagBorder = Color( 104, 110, 118, 255 ),
-	RowDisabled = Color( 116, 122, 130, 255 ),
-	Shadow = Color( 0, 0, 0, 88 ),
-	Check = Color( 35, 135, 237, 255 ),
-	VersionBackground = Color( 10, 12, 14, 238 ),
-	ScrollTrack = Color( 255, 255, 255, 10 ),
-	ScrollGrip = Color( 35, 135, 237, 140 )
 }
 
 Theme.Spacing = {
@@ -78,19 +45,6 @@ Theme.Rail = {
 	ItemGap = 4
 }
 
-Theme.News = {
-	WidthMin = 340,
-	WidthMax = 560,
-	TopMin = 56,
-	TopMax = 88,
-	RightMin = 20,
-	RightMax = 56,
-	DotSize = 12,
-	DotGap = 6,
-	DotTop = 6,
-	CaptionPad = 12
-}
-
 Theme.Popups = {
 	Width = 272,
 	GamesWidth = 320,
@@ -105,6 +59,123 @@ Theme.Popups = {
 	GamesMaxHeightRatio = 0.46
 }
 
+Theme.Radius = 8
+Theme.Border = 2
+Theme.PopupRowRadius = Theme.Radius - Theme.Border
+Theme.ScrollGap = Theme.Spacing.S
+
+Theme.Colors = {
+	White = Color( 255, 255, 255, 255 ),
+	Ink = Color( 14, 16, 18, 255 ),
+	Paper = Color( 240, 242, 244, 255 ),
+	Muted = Color( 150, 156, 164, 255 ),
+	Accent = Color( 35, 135, 237, 255 ),
+	Active = Color( 35, 135, 237, 28 ),
+	Divider = Color( 140, 146, 154, 255 ),
+	NavBar = Color( 10, 12, 14, 180 ),
+	Card = Color( 16, 18, 22, 248 ),
+	Caption = Color( 0, 0, 0, 168 ),
+	Badge = Color( 217, 217, 217, 255 ),
+	Severity1 = Color( 255, 200, 0, 255 ),
+	Severity2 = Color( 255, 64, 0, 255 ),
+	BadgeText = Color( 255, 255, 255, 255 ),
+	BadgeInk = Color( 51, 51, 51, 255 ),
+	NewsDot = Color( 112, 118, 126, 255 ),
+	NewsDotNew = Color( 252, 96, 96, 255 ),
+	NewsDotSelected = Color( 240, 242, 244, 255 ),
+	NewsDotSelectedNew = Color( 252, 202, 202, 255 ),
+	PopupFill = Color( 72, 76, 82, 255 ),
+	PopupBorder = Color( 56, 60, 66, 255 ),
+	PopupHover = Color( 94, 100, 108, 255 ),
+	TabHover = Color( 82, 88, 96, 255 ),
+	PopupActive = Color( 35, 135, 237, 60 ),
+	FlagBorder = Color( 104, 110, 118, 255 ),
+	RowDisabled = Color( 116, 122, 130, 255 ),
+	Shadow = Color( 0, 0, 0, 88 ),
+	Check = Color( 35, 135, 237, 255 ),
+	VersionBackground = Color( 10, 12, 14, 238 ),
+	ScrollTrack = Color( 255, 255, 255, 10 ),
+	ScrollGrip = Color( 35, 135, 237, 140 )
+}
+
+Theme.NewGame = {
+	Panel = Color( 255, 255, 255, 255 ),
+	Shadow = Color( 0, 0, 0, 44 ),
+	Text = Color( 68, 68, 68, 255 ),
+	Label = Color( 102, 102, 102, 255 ),
+	Count = Color( 170, 170, 170, 255 ),
+	Category = Color( 221, 221, 221, 255 ),
+	CategoryHover = Color( 204, 204, 204, 255 ),
+	CategoryActive = Color( 153, 204, 255, 255 ),
+	TileBorder = Color( 221, 224, 228, 255 ),
+	InputBorder = Color( 171, 173, 179, 255 ),
+	InputText = Color( 48, 48, 48, 255 ),
+	Placeholder = Color( 160, 160, 160, 255 ),
+	FocusBorder = Color( 0, 136, 204, 255 ),
+	Disabled = Color( 168, 168, 168, 255 ),
+	DropdownFill = Color( 255, 255, 255, 255 ),
+	DropdownHoverFill = Color( 238, 242, 246, 255 ),
+	DropdownBorder = Color( 171, 173, 179, 255 ),
+	ButtonFill = Color( 35, 135, 237, 255 ),
+	ButtonHoverFill = Color( 35, 155, 245, 255 ),
+	ButtonText = Color( 255, 255, 255, 255 ),
+	FavoriteIdle = Color( 170, 176, 184, 255 ),
+
+	Edge = Theme.Nav.Edge * 2,
+	Gap = Theme.Spacing.M * 2,
+	Pad = Theme.Spacing.M * 2,
+	Row = Theme.Nav.ButtonHeight,
+	PanelRadius = Theme.Radius,
+	SmallRadius = Theme.Spacing.XS,
+	InputRadius = Theme.Radius,
+	ButtonRadius = Theme.Radius,
+	HeaderInset = Theme.Spacing.M * 2,
+	CategoryWidth = Theme.Rail.WidthMin,
+	CategoryMinWidth = Theme.Rail.WidthMin - Theme.Nav.ButtonHeight,
+	CategoryGap = Theme.Spacing.M,
+	SearchHeight = Theme.Nav.ButtonHeight,
+	SettingsWidth = Theme.Popups.GamesWidth,
+	SettingsMinWidth = Theme.Rail.WidthMin,
+	ContentGap = Theme.Spacing.M * 2,
+	TileSize = 176,
+	TileMinSize = 128,
+	TilePadding = Theme.Spacing.M + Theme.Spacing.XS,
+	TileGap = Theme.Spacing.M,
+	TileLabelHeight = Theme.Popups.SectionHeight + Theme.Spacing.M,
+	FavSize = Theme.Icons.Small,
+	FavInset = Theme.Spacing.M,
+	FavoriteIconSize = Theme.Icons.FlagWidth,
+	DropdownHeight = Theme.Nav.ButtonHeight,
+	DropdownGap = Theme.Spacing.XS,
+	DropdownRowPadX = Theme.Spacing.M * 2,
+	DropdownMaxRows = 8,
+	ControlRowHeight = Theme.Popups.CompactRowHeight + Theme.Nav.ButtonHeight,
+	CaptionHeight = Theme.Popups.CompactRowHeight,
+	ControlGap = Theme.Spacing.M,
+	ControlSubGap = Theme.Spacing.XS,
+	ControlSubIndent = Theme.Nav.Edge * 2,
+	CheckGap = Theme.Spacing.M,
+	TextHeight = Theme.Nav.ButtonHeight - Theme.Spacing.XS,
+	NumericWidth = Theme.Popups.FlagCellWidth * 2 + Theme.Spacing.XS,
+	ButtonHeight = Theme.Nav.ButtonHeight,
+	ButtonFont = Theme.Fonts.Tab,
+	ControlFont = Theme.Fonts.Control,
+	MapLabelFont = Theme.Fonts.Body
+}
+
+Theme.News = {
+	WidthMin = 340,
+	WidthMax = 560,
+	TopMin = 56,
+	TopMax = 88,
+	RightMin = 20,
+	RightMax = 56,
+	DotSize = 12,
+	DotGap = 6,
+	DotTop = 6,
+	CaptionPad = 12
+}
+
 Theme.Version = {
 	Height = 24,
 	PadX = 6,
@@ -112,16 +183,14 @@ Theme.Version = {
 	Right = 8
 }
 
-Theme.Radius = 8
-Theme.Border = 2
-
 local function DefineFonts()
 
 	local fonts = Theme.Fonts
 	local config = {
-		{ name = fonts.Body, size = 16 },
-		{ name = fonts.Title, size = 20 },
-		{ name = fonts.Tab, size = 26 }
+		{ name = fonts.Body, size = 16, weight = 700 },
+		{ name = fonts.Control, size = 18, weight = 700 },
+		{ name = fonts.Title, size = 20, weight = 700 },
+		{ name = fonts.Tab, size = 26, weight = 700 }
 	}
 
 	for i = 1, #config do
@@ -129,7 +198,7 @@ local function DefineFonts()
 		surface.CreateFont( font.name, {
 			font = Theme.Font,
 			size = font.size,
-			weight = 700,
+			weight = font.weight,
 			extended = true
 		} )
 	end
@@ -144,13 +213,26 @@ function Theme.DrawPanelFrame( panel, fill, border )
 
 	draw.RoundedBox( radius, 0, Theme.Spacing.XS, w, h - Theme.Spacing.XS, Theme.Colors.Shadow )
 	draw.RoundedBox( radius, 0, 0, w, h, border )
-	draw.RoundedBox( radius - borderWidth, borderWidth, borderWidth, w - borderWidth * 2, h - borderWidth * 2, fill )
+	draw.RoundedBox( Theme.PopupRowRadius, borderWidth, borderWidth, w - borderWidth * 2, h - borderWidth * 2, fill )
 
 end
 
-function Theme.DrawPopupFrame( panel )
+function Theme.DrawGradientBox( x, y, w, h, top, bottom, radius )
 
-	Theme.DrawPanelFrame( panel, Theme.Colors.PopupFill, Theme.Colors.PopupBorder )
+	radius = math.Clamp( radius or 0, 0, math.floor( math.min( w, h ) / 2 ) )
+	draw.RoundedBox( radius, x, y, w, h, bottom )
+
+	local innerH = math.max( 0, h - radius * 2 )
+	for i = 0, innerH - 1 do
+		local f = innerH > 1 && ( i / ( innerH - 1 ) ) || 0
+		surface.SetDrawColor(
+			math.floor( top.r + ( bottom.r - top.r ) * f ),
+			math.floor( top.g + ( bottom.g - top.g ) * f ),
+			math.floor( top.b + ( bottom.b - top.b ) * f ),
+			top.a
+		)
+		surface.DrawRect( x, y + radius + i, w, 1 )
+	end
 
 end
 

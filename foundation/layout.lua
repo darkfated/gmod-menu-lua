@@ -85,6 +85,69 @@ function Layout.GetMetrics()
 
 end
 
+function Layout.GetNewGameMetrics()
+
+	local m = Layout.GetMetrics()
+	local t = GModMenuTheme.NewGame
+
+	local top = t.Edge
+	local height = math.max( 160, SnapEven( m.screenHeight - m.navHeight - t.Edge * 2 ) )
+	local settingsW = t.SettingsWidth
+	local categoryW = t.CategoryWidth
+	local pad = t.Pad
+	local tileW = t.TileSize + t.TilePadding * 2
+	local minTileW = t.TileMinSize + t.TilePadding * 2
+
+	local function MapWidth()
+		return m.screenWidth - t.Edge * 2 - settingsW - t.Gap
+	end
+
+	local minMapW = categoryW + pad * 2 + t.ContentGap + minTileW
+	if ( MapWidth() < minMapW ) then
+		settingsW = math.max( t.SettingsMinWidth, settingsW - ( minMapW - MapWidth() ) )
+	end
+	if ( MapWidth() < minMapW ) then
+		categoryW = math.max( t.CategoryMinWidth, categoryW - ( minMapW - MapWidth() ) )
+	end
+
+	local mapW = MapWidth()
+	local gridW = math.max( minTileW, mapW - pad * 2 - categoryW - t.ContentGap )
+	if ( gridW < tileW ) then tileW = SnapEven( gridW ) end
+	if ( tileW < minTileW ) then tileW = minTileW end
+
+	local cols = math.max( 1, math.floor( ( gridW + t.TileGap ) / ( tileW + t.TileGap ) ) )
+
+	return {
+		y = top,
+		height = height,
+		edge = t.Edge,
+		gap = t.Gap,
+		pad = pad,
+		row = t.Row,
+		mapX = t.Edge,
+		mapY = top,
+		mapW = mapW,
+		mapH = height,
+		categoryX = t.Edge + pad,
+		categoryY = top + pad,
+		categoryW = categoryW,
+		categoryH = height - pad * 2,
+		gridX = t.Edge + pad + categoryW + t.ContentGap,
+		gridY = top + pad,
+		gridW = gridW,
+		gridH = height - pad * 2,
+		settingsX = m.screenWidth - t.Edge - settingsW,
+		settingsY = top,
+		settingsW = settingsW,
+		settingsH = height,
+		tileW = tileW,
+		tileH = tileW + t.TileLabelHeight - t.TilePadding,
+		tileGap = t.TileGap,
+		tileCols = cols
+	}
+
+end
+
 function Layout.GetFallbackPopupPosition( margin, height )
 
 	local metrics = Layout.GetMetrics()

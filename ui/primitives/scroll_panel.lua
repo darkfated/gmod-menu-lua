@@ -6,6 +6,7 @@ function PANEL:Init()
 	local bar = self:GetVBar()
 
 	bar:SetWide( t.Spacing.M )
+	bar:DockMargin( t.ScrollGap, 0, 0, 0 )
 	bar.Paint = function( _, w, h )
 		draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.ScrollTrack )
 	end
@@ -16,6 +17,18 @@ function PANEL:Init()
 	bar.btnGrip.Paint = function( _, w, h )
 		draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.ScrollGrip )
 	end
+
+end
+
+function PANEL:PerformLayoutInternal()
+
+	self.BaseClass.PerformLayoutInternal( self )
+
+	local bar = self:GetVBar()
+	if ( !bar.Enabled ) then return end
+
+	local canvas = self:GetCanvas()
+	canvas:SetWide( math.max( 0, self:GetWide() - bar:GetWide() - GModMenuTheme.ScrollGap ) )
 
 end
 

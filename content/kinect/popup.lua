@@ -21,7 +21,7 @@ function CONTROL:Paint( w, h )
 	local x = t.Spacing.S
 	local y = math.floor( ( h - size ) / 2 )
 
-	if ( self.Hovered ) then draw.RoundedBox( t.Spacing.XS, 0, 0, w, h, t.Colors.PopupHover ) end
+	if ( self.Hovered ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover ) end
 
 	if ( self.Radio ) then
 		draw.RoundedBox( size / 2, x, y, size, size, t.Colors.Paper )
@@ -32,7 +32,7 @@ function CONTROL:Paint( w, h )
 	end
 
 	local color = self.Checked and t.Colors.White or t.Colors.Paper
-	draw.SimpleText( GModMenuLayout.TruncateText( self.TextValue, t.Fonts.Body, w - t.Spacing.S * 4 - size ), t.Fonts.Body, t.Spacing.S * 2 + size, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( self.TextValue, t.Fonts.Control, w - t.Spacing.S * 4 - size ), t.Fonts.Control, t.Spacing.S * 2 + size, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -90,7 +90,7 @@ function PANEL:AddSectionLabel( text, x, y, w )
 	label:SetPos( x, y )
 	label:SetSize( w, GModMenuTheme.Popups.SectionHeight )
 	label.Paint = function( _, lw, lh )
-		draw.SimpleText( text, GModMenuTheme.Fonts.Body, 0, lh / 2, GModMenuTheme.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( text, GModMenuTheme.Fonts.Control, 0, lh / 2, GModMenuTheme.Colors.Muted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 	end
 	table.insert( self.OptionControls, label )
 

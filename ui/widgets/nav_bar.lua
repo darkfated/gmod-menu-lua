@@ -31,7 +31,9 @@ function PANEL:Init()
 	self.NavButtons = {}
 	self.PopupAnchors = {}
 
-	self.BackToMenu = CreateNavButton( self, "back_to_main_menu", "back_to_main_menu", t.Icons.Large, function() end )
+	self.BackToMenu = CreateNavButton( self, "back_to_main_menu", "back_to_main_menu", t.Icons.Large, function()
+		GModMenuPages.Show( "main" )
+	end )
 	self.BackToGame = CreateNavButton( self, "back_to_game", "back_to_game", t.Icons.Large, function()
 		gui.HideGameUI()
 	end )

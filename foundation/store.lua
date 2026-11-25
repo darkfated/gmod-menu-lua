@@ -13,6 +13,17 @@ local Store = {
 	ShowFavButton = false,
 	IsCurrentServerFav = false,
 	ShowBack = false,
+	Maps = {},
+	Map = "gm_flatgrass",
+	MapCategory = "Sandbox",
+	MaxPlayers = 1,
+	ServerSettings = {
+		hostname = "",
+		sv_lan = false,
+		p2p_enabled = false,
+		p2p_friendsonly = false,
+		settings = {}
+	},
 	NewsList = {},
 	CurrentNews = nil,
 	KinectAvailable = false,
@@ -100,6 +111,39 @@ function Store.SetKinectOption( key, value )
 	if ( !key ) then return end
 	Store.Kinect[ key ] = value
 
+end
+
+function Store.SetMaps( list )
+
+	Store.Maps = list or {}
+	Broadcast( "MapsChanged", Store.Maps )
+
+end
+
+function Store.SetMapSelection( map, category )
+
+	Store.Map = map or "gm_flatgrass"
+	Store.MapCategory = category or Store.MapCategory
+	Broadcast( "MapChanged", Store.Map, Store.MapCategory )
+
+end
+
+function Store.SetMaxPlayers( count )
+
+	Store.MaxPlayers = math.max( 1, math.floor( count or 1 ) )
+	cookie.Set( "MaxPlayers", tostring( Store.MaxPlayers ) )
+
+end
+
+function Store.SetServerSettings( settings )
+
+	Store.ServerSettings = settings or {}
+	Broadcast( "ServerSettingsChanged", Store.ServerSettings )
+
+end
+
+function Store.SetShowBack( value )
+	Store.ShowBack = value and true or false
 end
 
 function Store.SetNews( list )

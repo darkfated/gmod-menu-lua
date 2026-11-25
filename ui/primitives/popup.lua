@@ -98,7 +98,10 @@ function POPUP:OnMousePressed( mouse )
 end
 
 function POPUP:Paint()
-	GModMenuTheme.DrawPopupFrame( self )
+
+	local t = GModMenuTheme
+	GModMenuTheme.DrawPanelFrame( self, t.Colors.PopupFill, t.Colors.PopupBorder )
+
 end
 
 vgui.Register( "GModMenuPopupPanel", POPUP, "EditablePanel" )

@@ -18,6 +18,22 @@ function PANEL:LayoutPage()
 
 end
 
+function PANEL:RefreshFromStore()
+
+end
+
+function PANEL:RefreshSelection()
+
+end
+
+function PANEL:RefreshServerSettings()
+
+end
+
+function PANEL:RefreshLocalization()
+
+end
+
 function PANEL:PerformLayout()
 
 	self:LayoutPage()

@@ -2,7 +2,7 @@ local function BindPanelMethod( event, identifier, role, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
 		local panel = GModMenuContext.Panel( role )
-		if ( IsValid( panel ) ) then panel[ method ]( panel, ... ) end
+		if ( IsValid( panel ) && isfunction( panel[ method ] ) ) then panel[ method ]( panel, ... ) end
 	end )
 
 end
@@ -35,16 +35,22 @@ GModMenuEvents.Listen( "LanguageChanged", "LocalizationApplyLanguage", function(
 	GModMenuLocalization.RefreshAllTargets()
 end )
 
+BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocalization" )
+
 BindPanelMethod( "ProblemsChanged", "NavRefreshProblems", "NavBar", "RefreshFromStore" )
 BindPanelMethod( "InGameChanged", "NavRefreshInGame", "NavBar", "RefreshFromStore" )
 BindPanelMethod( "ServerFavoriteChanged", "NavRefreshFavorite", "NavBar", "RefreshFromStore" )
 BindPanelMethod( "GamemodeChanged", "NavRefreshGamemode", "NavBar", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "NavRefreshLanguage", "NavBar", "RefreshFromStore" )
 BindPanelMethod( "KinectChanged", "NavRefreshKinect", "NavBar", "RefreshFromStore" )
-BindPanelMethod( "PageChanged", "NavRelayoutForPage", "NavBar", "LayoutButtonGroups" )
+BindPanelMethod( "PageChanged", "NavRefreshForPage", "NavBar", "RefreshFromStore" )
 
 BindPanelMethod( "InGameChanged", "PageRefreshForInGame", "Page", "RefreshFromStore" )
 BindPanelMethod( "ScreenResized", "PageRelayout", "Page", "LayoutPage" )
+BindPanelMethod( "MapsChanged", "PageRefreshMaps", "Page", "RefreshFromStore" )
+BindPanelMethod( "MapChanged", "PageRefreshMapSelection", "Page", "RefreshSelection" )
+BindPanelMethod( "ServerSettingsChanged", "PageRefreshSettings", "Page", "RefreshServerSettings" )
+BindPanelMethod( "GamemodeChanged", "PageReloadNewGame", "Page", "RefreshGamemode" )
 
 BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
 BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )

@@ -12,10 +12,10 @@ end
 function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
-	local fill = t.Colors.PopupHover
-	if ( self.Active ) then fill = t.Colors.PopupActive end
+	local fill = self.Active && t.Colors.PopupActive || nil
+	if ( self.Hovered ) then fill = t.Colors.PopupHover end
 
-	draw.RoundedBox( t.Spacing.S, 0, 0, w, h, fill )
+	if ( fill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, fill ) end
 
 	local mat = GModMenuAssets.GetGamemodeIcon( self.Gamemode && self.Gamemode.name )
 	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
@@ -28,7 +28,7 @@ function ROW:Paint( w, h )
 	local color = self.Active and t.Colors.Accent or self.Hovered and t.Colors.White or t.Colors.Paper
 	local textX = t.Spacing.S * 2 + t.Icons.Gamemode
 
-	draw.SimpleText( GModMenuLayout.TruncateText( title, t.Fonts.Body, w - textX - t.Spacing.S ), t.Fonts.Body, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( title, t.Fonts.Control, w - textX - t.Spacing.S ), t.Fonts.Control, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
