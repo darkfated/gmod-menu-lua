@@ -12,13 +12,17 @@ function PANEL:Init()
 	self.LastInGame = false
 	self.LastCanFavorite = false
 	self.LastIsFavorite = false
+	self.LastGameUIVisible = true
+	if ( gui.IsGameUIVisible ) then self.LastGameUIVisible = gui.IsGameUIVisible() end
 	self.NextStatePoll = 0
 
 	self.PageHost = vgui.Create( "EditablePanel", self )
+	self.PageHost:SetZPos( -10 )
 	GModMenuContext.BindPanel( "Root", self )
 	GModMenuContext.BindPanel( "PageHost", self.PageHost )
 
 	self.NavBar = vgui.Create( "GModMenuNavBar", self )
+	self.NavBar:SetZPos( 10 )
 	GModMenuContext.BindPanel( "NavBar", self.NavBar )
 
 	self.VersionBadge = vgui.Create( "GModMenuVersionBadge", self )
@@ -39,16 +43,24 @@ function PANEL:Init()
 
 	GModMenuPages.BindContainer( self.PageHost )
 	GModMenuPages.Show( "main" )
-	self.Page = GModMenuPages.Active()
 
 	self:MakePopup()
 	self:SetPopupStayAtBack( true )
+	self:RestoreInput()
 
 	if ( gui.IsConsoleVisible() ) then gui.ShowConsole() end
 
 	self:RefreshAllData()
 	self:LayoutRoot()
 	self:PollEngineState()
+
+end
+
+function PANEL:RestoreInput()
+
+	self:SetMouseInputEnabled( true )
+	self:SetKeyboardInputEnabled( true )
+	self:RequestFocus()
 
 end
 
@@ -111,6 +123,13 @@ function PANEL:Think()
 
 	GModMenuBackdrop.Advance()
 	self:PollEngineState()
+
+	local visible = true
+	if ( gui.IsGameUIVisible ) then visible = gui.IsGameUIVisible() end
+	if ( visible != self.LastGameUIVisible ) then
+		self.LastGameUIVisible = visible
+		if ( visible ) then self:RestoreInput() end
+	end
 
 end
 

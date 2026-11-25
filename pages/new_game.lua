@@ -242,7 +242,6 @@ function PANEL:Init()
 
 	timer.Simple( 0.1, function()
 		if ( IsValid( self.Grid ) ) then self.Grid:ScrollToSelection() end
-		if ( IsValid( self.Categories ) && IsValid( self.Categories.Search ) ) then self.Categories.Search:RequestFocus() end
 	end )
 
 end

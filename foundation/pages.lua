@@ -3,7 +3,6 @@ local Pages = {}
 local registry = {}
 local container = nil
 local activePanel = nil
-local activeName = ""
 
 function Pages.Register( name, class )
 	registry[ name ] = class
@@ -11,10 +10,6 @@ end
 
 function Pages.BindContainer( panel )
 	container = panel
-end
-
-function Pages.Active()
-	return activePanel, activeName
 end
 
 function Pages.LayoutActive()
@@ -29,13 +24,15 @@ function Pages.Show( name )
 	local class = registry[ name ]
 	if ( !class ) then error( "GModMenuPages: unknown page " .. tostring( name ) ) end
 
+	local focused = vgui.GetKeyboardFocus()
+	if ( IsValid( focused ) ) then focused:KillFocus() end
+
 	if ( IsValid( activePanel ) ) then activePanel:Remove() end
 
 	GModMenuStore.SetShowBack( name != "main" )
 	GModMenuContext.PrepareForNewPage()
 
 	activePanel = vgui.Create( class, container )
-	activeName = name
 	GModMenuContext.BindPanel( "Page", activePanel )
 
 	Pages.LayoutActive()
