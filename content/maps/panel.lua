@@ -1,6 +1,52 @@
-local TILE = {}
+local ROW = {}
 
-function TILE:Init()
+local function GetMaterialSize( mat )
+
+	local ok, w, h = pcall( function() return mat:Width(), mat:Height() end )
+	if ( ok && w && h && w > 0 && h > 0 ) then return w, h end
+
+	if ( mat.GetTexture ) then
+		local texOk, tex = pcall( function() return mat:GetTexture( "$basetexture" ) end )
+		if ( texOk && tex ) then
+			local sizeOk, texW, texH = pcall( function() return tex:Width(), tex:Height() end )
+			if ( sizeOk && texW && texH && texW > 0 && texH > 0 ) then return texW, texH end
+		end
+	end
+
+end
+
+local function DrawThumbnail( row, x, y, w, h )
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local mat = row.Thumbnail
+
+	if ( mat ) then
+		local mw, mh = GetMaterialSize( mat )
+		if ( mw && mh ) then
+			local scale = math.max( w / mw, h / mh )
+			local sw, sh = w / scale, h / scale
+			local u1 = ( mw - sw ) / ( mw * 2 )
+			local v1 = ( mh - sh ) / ( mh * 2 )
+			local u2 = u1 + sw / mw
+			local v2 = v1 + sh / mh
+
+			surface.SetDrawColor( 255, 255, 255, 255 )
+			surface.SetMaterial( mat )
+			surface.DrawTexturedRectUV( x, y, w, h, u1, v1, u2, v2 )
+			return
+		end
+	end
+
+	GModMenuTheme.DrawGradientBox( x, y, w, h, ng.Category, ng.Panel, ng.MapThumbRadius )
+
+	local parts = string.Split( row.MapName, "_" )
+	local monogram = ""
+	for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
+	if ( monogram == "" ) then monogram = row.MapName end
+	draw.SimpleText( monogram, t.Fonts.Body, x + w / 2, y + h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+end
+
+function ROW:Init()
 
 	self:SetMouseInputEnabled( true )
 	self.MapName = ""
@@ -14,13 +60,11 @@ function TILE:Init()
 
 end
 
-function TILE:SetTileSize( w, h )
-
+function ROW:SetRowSize( w, h )
 	self:SetSize( w, h )
-
 end
 
-function TILE:SetMapName( name )
+function ROW:SetMapName( name )
 
 	self.MapName = name or ""
 	local mat = GModMenuAssets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
@@ -28,73 +72,61 @@ function TILE:SetMapName( name )
 
 end
 
-function TILE:Paint( w, h )
+function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local border = self.Selected && t.Colors.Accent || ( self.Hovered && ng.InputBorder || ng.TileBorder )
-	local inset = t.Border
-	local innerW = w - inset * 2
-	local innerH = h - inset * 2
-	local labelH = ng.TileLabelHeight + ng.SmallRadius
+	local thumbW = ng.MapThumbWidth
+	local thumbH = ng.MapThumbHeight
 	local iconSize = ng.FavoriteIconSize
-	local iconX = w - iconSize - ng.FavInset
-	local iconY = ng.FavInset
+	local thumbInset = math.floor( ( h - thumbH ) / 2 )
+	local iconInset = math.floor( ( h - iconSize ) / 2 )
+	local textX = thumbInset * 2 + thumbW
+	local iconX = w - iconInset - iconSize
+	local iconY = iconInset
 
-	surface.SetDrawColor( ng.Shadow )
-	surface.DrawRect( 0, ng.SmallRadius, w, h - ng.SmallRadius )
-	surface.SetDrawColor( border )
-	surface.DrawRect( 0, 0, w, h )
-
-	if ( self.Thumbnail ) then
-		surface.SetDrawColor( t.Colors.White )
-		surface.SetMaterial( self.Thumbnail )
-		surface.DrawTexturedRect( inset, inset, innerW, innerH )
-	else
-		GModMenuTheme.DrawGradientBox( inset, inset, innerW, innerH, ng.Category, ng.Panel, 0 )
-		local parts = string.Split( self.MapName, "_" )
-		local monogram = ""
-		for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
-		if ( monogram == "" ) then monogram = self.MapName end
-		draw.SimpleText( monogram, t.Fonts.Title, w / 2, ( h - labelH ) / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	if ( self.Selected ) then
+		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.CategoryActive )
+	elseif ( self.Hovered ) then
+		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.DropdownHoverFill )
 	end
 
-	local panelY = h - labelH
-	surface.SetDrawColor( t.Colors.Caption )
-	surface.DrawRect( inset, panelY, innerW, labelH )
+	DrawThumbnail( self, thumbInset, thumbInset, thumbW, thumbH )
 
-	local label = GModMenuLayout.TruncateText( self.MapName, ng.MapLabelFont, innerW - ng.CategoryGap * 2 )
-	draw.SimpleText( label, ng.MapLabelFont, w / 2, panelY + labelH / 2 - 1, t.Colors.White, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	local ink = ng.Text
+	if ( self.Selected ) then ink = ng.InputText end
+	local textW = math.max( t.Spacing.M, iconX - textX - t.Spacing.S )
+	local label = GModMenuLayout.TruncateText( self.MapName, ng.MapLabelFont, textW )
+	draw.SimpleText( label, ng.MapLabelFont, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
-	if ( self.Favorite || self.Hovered ) then
-		local icon = self.Favorite && self.Hovered && self.FavoriteOffIcon || self.FavoriteIcon
-		surface.SetDrawColor( self.Favorite && t.Colors.White || ng.FavoriteIdle )
-		surface.SetMaterial( icon )
-		surface.DrawTexturedRect( iconX, iconY, iconSize, iconSize )
-	end
+	local icon = self.Favorite && self.FavoriteIcon || self.FavoriteOffIcon
+	surface.SetDrawColor( 255, 255, 255, 255 )
+	surface.SetMaterial( icon )
+	surface.DrawTexturedRect( iconX, iconY, iconSize, iconSize )
 
 end
 
-function TILE:IsFavoriteHotspot( x, y )
+function ROW:IsFavoriteHotspot( x, y )
 
 	local ng = GModMenuTheme.NewGame
 	local iconSize = ng.FavoriteIconSize
-	local iconX = self:GetWide() - iconSize - ng.FavInset
-	local iconY = ng.FavInset
+	local iconInset = math.floor( ( self:GetTall() - iconSize ) / 2 )
+	local iconX = self:GetWide() - iconInset - iconSize
+	local iconY = iconInset
 
 	return x >= iconX && x <= iconX + iconSize && y >= iconY && y <= iconY + iconSize
 
 end
 
-function TILE:OnCursorEntered()
+function ROW:OnCursorEntered()
 	self:SetCursor( "hand" )
 end
 
-function TILE:OnCursorExited()
+function ROW:OnCursorExited()
 	self:SetCursor( "arrow" )
 end
 
-function TILE:OnMousePressed( mouse )
+function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 
@@ -115,7 +147,7 @@ function TILE:OnMousePressed( mouse )
 
 end
 
-vgui.Register( "GModMenuMapTile", TILE, "EditablePanel" )
+vgui.Register( "GModMenuMapRow", ROW, "EditablePanel" )
 
 local PANEL = {}
 
@@ -129,12 +161,12 @@ function PANEL:Init()
 	self:SetHeaderText( language.GetPhrase( "new_game" ) )
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
-	self.Tiles = {}
+	self.Rows = {}
 	self.Category = ""
 	self.Search = ""
-	self.Cols = 1
-	self.TileW = ng.TileSize + ng.TilePadding * 2
-	self.TileH = self.TileW + ng.TileLabelHeight - ng.TilePadding
+	self.RowW = ng.MapRowMinWidth
+	self.RowH = ng.MapRowHeight
+	self.RowGap = ng.MapRowGap
 	self.OnStart = nil
 
 end
@@ -146,9 +178,9 @@ function PANEL:ApplyFrame( x, y, w, h, gm )
 	self:SetPos( x, y )
 	self:SetSize( w, h )
 
-	self.TileW = gm.tileW
-	self.TileH = gm.tileH
-	self.Cols = gm.tileCols
+	self.RowW = gm.mapRowW
+	self.RowH = gm.mapRowH
+	self.RowGap = gm.mapRowGap
 
 	self.Scroll:SetPos( 0, ng.Row )
 	self.Scroll:SetSize( w, math.max( 0, h - ng.Row ) )
@@ -172,9 +204,8 @@ end
 function PANEL:Refresh()
 
 	self.Scroll:Clear()
-	self.Tiles = {}
+	self.Rows = {}
 
-	local t = GModMenuTheme
 	local list = table.Copy( GModMenuStore.Maps[ self.Category ] or {} )
 	table.sort( list )
 
@@ -194,49 +225,46 @@ function PANEL:Refresh()
 	self:SetHeaderBadge( #filtered .. " " .. language.GetPhrase( #filtered == 1 && "newgame_map" || "newgame_maps" ) )
 
 	for id, name in ipairs( filtered ) do
-		local tile = vgui.Create( "GModMenuMapTile", self.Scroll )
-		tile:SetTileSize( self.TileW, self.TileH )
-		tile:SetMapName( name )
-		tile.Favorite = favorites[ name ] and true or false
-		tile.Selected = name == string.Trim( GModMenuStore.Map )
-		tile.Grid = self
-		table.insert( self.Tiles, tile )
+		local row = vgui.Create( "GModMenuMapRow", self.Scroll )
+		row:SetRowSize( self.RowW, self.RowH )
+		row:SetMapName( name )
+		row.Favorite = favorites[ name ] and true or false
+		row.Selected = name == string.Trim( GModMenuStore.Map )
+		row.Grid = self
+		table.insert( self.Rows, row )
 	end
 
-	self:LayoutTiles()
+	self:LayoutRows()
 
 end
 
-function PANEL:LayoutTiles()
+function PANEL:LayoutRows()
 
 	local ng = GModMenuTheme.NewGame
-	local gap = ng.TileGap
-	local cols = math.max( 1, self.Cols )
-	local rows = math.max( 1, math.ceil( #self.Tiles / cols ) )
+	local count = #self.Rows
+	local step = self.RowH + self.RowGap
 
-	for id, tile in ipairs( self.Tiles ) do
-		local col = ( id - 1 ) % cols
-		local row = math.floor( ( id - 1 ) / cols )
-		tile:SetPos( ng.Pad + col * ( self.TileW + gap ), ng.Pad + row * ( self.TileH + gap ) )
+	for id, row in ipairs( self.Rows ) do
+		row:SetPos( ng.Pad, ng.Pad + ( id - 1 ) * step )
 	end
 
-	self.Scroll:GetCanvas():SetTall( ng.Pad * 2 + rows * self.TileH + ( rows - 1 ) * gap )
+	self.Scroll:GetCanvas():SetTall( ng.Pad * 2 + count * self.RowH + math.max( 0, count - 1 ) * self.RowGap )
 
 end
 
 function PANEL:RefreshSelection()
 
-	for id, tile in ipairs( self.Tiles ) do
-		tile.Selected = tile.MapName == string.Trim( GModMenuStore.Map )
+	for id, row in ipairs( self.Rows ) do
+		row.Selected = row.MapName == string.Trim( GModMenuStore.Map )
 	end
 
 end
 
 function PANEL:ScrollToSelection()
 
-	for id, tile in ipairs( self.Tiles ) do
-		if ( tile.Selected ) then
-			self.Scroll:ScrollToChild( tile )
+	for id, row in ipairs( self.Rows ) do
+		if ( row.Selected ) then
+			self.Scroll:ScrollToChild( row )
 			return
 		end
 	end

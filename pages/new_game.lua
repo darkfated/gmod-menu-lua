@@ -191,8 +191,6 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
-
 	local savedPlayers = tonumber( cookie.GetString( "MaxPlayers", "1" ) ) or 1
 	if ( !table.HasValue( PLAYER_COUNTS, savedPlayers ) ) then savedPlayers = 1 end
 	GModMenuStore.SetMaxPlayers( savedPlayers )

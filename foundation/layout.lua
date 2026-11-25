@@ -95,14 +95,13 @@ function Layout.GetNewGameMetrics()
 	local settingsW = t.SettingsWidth
 	local categoryW = t.CategoryWidth
 	local pad = t.Pad
-	local tileW = t.TileSize + t.TilePadding * 2
-	local minTileW = t.TileMinSize + t.TilePadding * 2
+	local minRowW = t.MapRowMinWidth + pad * 2
 
 	local function MapWidth()
 		return m.screenWidth - t.Edge * 2 - settingsW - t.Gap
 	end
 
-	local minMapW = categoryW + pad * 2 + t.ContentGap + minTileW
+	local minMapW = categoryW + pad * 2 + t.ContentGap + minRowW
 	if ( MapWidth() < minMapW ) then
 		settingsW = math.max( t.SettingsMinWidth, settingsW - ( minMapW - MapWidth() ) )
 	end
@@ -111,11 +110,8 @@ function Layout.GetNewGameMetrics()
 	end
 
 	local mapW = MapWidth()
-	local gridW = math.max( minTileW, mapW - pad * 2 - categoryW - t.ContentGap )
-	if ( gridW < tileW ) then tileW = SnapEven( gridW ) end
-	if ( tileW < minTileW ) then tileW = minTileW end
-
-	local cols = math.max( 1, math.floor( ( gridW + t.TileGap ) / ( tileW + t.TileGap ) ) )
+	local gridW = math.max( minRowW, mapW - pad * 2 - categoryW - t.ContentGap )
+	local rowW = math.max( t.MapRowMinWidth, SnapEven( gridW - pad * 2 ) )
 
 	return {
 		y = top,
@@ -140,10 +136,9 @@ function Layout.GetNewGameMetrics()
 		settingsY = top,
 		settingsW = settingsW,
 		settingsH = height,
-		tileW = tileW,
-		tileH = tileW + t.TileLabelHeight - t.TilePadding,
-		tileGap = t.TileGap,
-		tileCols = cols
+		mapRowW = rowW,
+		mapRowH = t.MapRowHeight,
+		mapRowGap = t.MapRowGap
 	}
 
 end
