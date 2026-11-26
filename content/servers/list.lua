@@ -1,31 +1,49 @@
 local ROW = {}
 
-local function DrawThumbnail( row, x, y, size )
+local function RankLevel( rank )
+	if ( rank < 50 ) then return 5 end
+	if ( rank < 100 ) then return 4 end
+	if ( rank < 200 ) then return 3 end
+	if ( rank < 300 ) then return 2 end
+	return 1
+end
 
-	local mat = row.Thumbnail
-	if ( mat ) then
-		local mw, mh = GModMenuAssets.GetSize( mat )
-		if ( mw && mh ) then
-			local scale = math.max( size / mw, size / mh )
-			local sw, sh = size / scale, size / scale
-			local u1 = ( mw - sw ) / ( mw * 2 )
-			local v1 = ( mh - sh ) / ( mh * 2 )
-			surface.SetDrawColor( 255, 255, 255, 255 )
-			surface.SetMaterial( mat )
-			surface.DrawTexturedRectUV( x, y, size, size, u1, v1, u1 + sw / mw, v1 + sh / mh )
-			return
-		end
-	end
+local function RankColor( level, selected )
+	local colors = {
+		Color( 214, 92, 92, selected && 235 || 215 ),
+		Color( 228, 156, 86, selected && 235 || 215 ),
+		Color( 228, 200, 92, selected && 235 || 215 ),
+		Color( 160, 204, 104, selected && 235 || 215 ),
+		Color( 108, 192, 124, selected && 235 || 215 )
+	}
+
+	return colors[ math.Clamp( level, 1, 5 ) ]
+end
+
+local function DrawRank( x, y, w, h, rank, selected )
+	local level = RankLevel( rank )
+	local fillW = math.Clamp( math.floor( w * ( level / 5 ) ), 4, w )
+	local bg = selected && Color( 255, 255, 255, 40 ) || Color( 255, 255, 255, 24 )
+
+	draw.RoundedBox( math.floor( h / 2 ), x, y, w, h, bg )
+	draw.RoundedBox( math.floor( h / 2 ), x, y, fillW, h, RankColor( level, selected ) )
+end
+
+local function DrawFlagIcon( row, x, y, size )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	GModMenuTheme.DrawGradientBox( x, y, size, size, ng.Category, ng.Panel, t.Servers.ThumbRadius )
+	local flag = row.Server && GModMenuAssets.GetFlag( row.Server.flag ) || nil
+	local fw, fh = t.Icons.FlagWidth, t.Icons.FlagHeight
 
-	local parts = string.Split( row.MapName or "", "_" )
-	local monogram = ""
-	for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
-	if ( monogram == "" ) then monogram = "?" end
-	draw.SimpleText( monogram, t.Fonts.Body, x + size / 2, y + size / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	if ( GModMenuAssets.IsMaterialReady( flag ) ) then
+		surface.SetDrawColor( 255, 255, 255, 245 )
+		surface.SetMaterial( flag )
+		surface.DrawTexturedRect( x + math.floor( ( size - fw ) / 2 ), y + math.floor( ( size - fh ) / 2 ), fw, fh )
+		return
+	end
+
+	draw.SimpleText( "?", t.Fonts.Body, x + size / 2, y + size / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -35,8 +53,6 @@ function ROW:Init()
 
 	self:SetMouseInputEnabled( true )
 	self.Server = nil
-	self.MapName = ""
-	self.Thumbnail = nil
 	self.Selected = false
 	self.LastClick = 0
 	self.OnSelect = nil
@@ -53,16 +69,17 @@ function ROW:SetServer( server, selected )
 
 	self.Server = server
 	self.Selected = selected and true or false
-	self.MapName = server && server.map or ""
-	local mat = GModMenuAssets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
-	self.Thumbnail = GModMenuAssets.IsMaterialReady( mat ) && mat || nil
 
 end
 
 function ROW:GetFavoriteBounds( w, h )
 
+	if ( self.FavoriteHitW ) then
+		return self.FavoriteHitX, self.FavoriteHitY, self.FavoriteHitW, self.FavoriteHitH
+	end
+
 	local t = GModMenuTheme
-	local s = t.Icons.Small
+	local s = 16
 	local inset = math.floor( ( h - s ) / 2 )
 	return w - inset - s, inset, s, s
 
@@ -91,23 +108,36 @@ function ROW:Paint( w, h )
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, fill )
 
 	local thumbInset = math.floor( ( h - config.ThumbSize ) / 2 )
-	DrawThumbnail( self, thumbInset, thumbInset, config.ThumbSize )
+	DrawFlagIcon( self, thumbInset, thumbInset, config.ThumbSize )
 
 	local textX = thumbInset + config.ThumbSize + t.Spacing.M
-	local favX, favY, favSize = self:GetFavoriteBounds( w, h )
-	local flagW = t.Icons.FlagWidth
-	local flagH = t.Icons.FlagHeight
-	local flagX = favX - t.Spacing.M - flagW
-	local lockSize = t.Icons.FlagWidth
-	local lockX = flagX - t.Spacing.S - lockSize
+	local right = w - thumbInset
+	local gap = t.Spacing.M
+
+	local rankW = 44
+	local rankH = 6
+	local rankX = right - rankW
+	right = rankX - gap
+
+	local favSize = 16
+	local favX = right - favSize
+	local favY = math.floor( ( h - favSize ) / 2 )
+	self.FavoriteHitX, self.FavoriteHitY, self.FavoriteHitW, self.FavoriteHitH = favX, favY, favSize, favSize
+	right = favX - gap
+
+	local lockW = 14
+	local hasLock = server.pass and true or false
+	local lockX = right - lockW
+	if ( hasLock ) then right = lockX - gap end
+
 	local playersText = server.players .. " / " .. server.maxplayers
 	local pingText = math.floor( server.ping ) .. " ms"
-	local rightW = math.max( GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
-	local rightEdge = lockX - t.Spacing.M
-	local textW = math.max( 0, rightEdge - rightW - t.Spacing.M - textX )
+	local infoW = math.max( 56, GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
+	local infoRight = right
+	local textW = math.max( 0, infoRight - infoW - gap - textX )
 
-	local topY = math.floor( h / 2 - t.Spacing.M )
-	local bottomY = math.floor( h / 2 + t.Spacing.M )
+	local topY = math.floor( h / 2 - 8 )
+	local bottomY = math.floor( h / 2 + 8 )
 
 	local nameColor = self.Selected && t.Colors.Ink || ink
 	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.Fonts.Control, textW ), t.Fonts.Control, textX, topY, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
@@ -115,28 +145,23 @@ function ROW:Paint( w, h )
 	local detail = server.map or ""
 	draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Body, textW ), t.Fonts.Body, textX, bottomY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
-	draw.SimpleText( playersText, t.Fonts.Control, rightEdge, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( pingText, t.Fonts.Body, rightEdge, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( playersText, t.Fonts.Control, infoRight, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( pingText, t.Fonts.Body, infoRight, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+
+	if ( hasLock && GModMenuAssets.IsMaterialReady( self.LockIcon ) ) then
+		surface.SetDrawColor( 255, 255, 255, 210 )
+		surface.SetMaterial( self.LockIcon )
+		surface.DrawTexturedRect( lockX, math.floor( ( h - lockW ) / 2 ), lockW, lockW )
+	end
 
 	local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
 	if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
-		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetDrawColor( 255, 255, 255, 235 )
 		surface.SetMaterial( favIcon )
 		surface.DrawTexturedRect( favX, favY, favSize, favSize )
 	end
 
-	local flag = GModMenuAssets.GetFlag( server.flag )
-	if ( GModMenuAssets.IsMaterialReady( flag ) ) then
-		surface.SetDrawColor( 255, 255, 255, 255 )
-		surface.SetMaterial( flag )
-		surface.DrawTexturedRect( flagX, math.floor( ( h - flagH ) / 2 ), flagW, flagH )
-	end
-
-	if ( server.pass && GModMenuAssets.IsMaterialReady( self.LockIcon ) ) then
-		surface.SetDrawColor( 255, 255, 255, 255 )
-		surface.SetMaterial( self.LockIcon )
-		surface.DrawTexturedRect( lockX, math.floor( ( h - lockSize ) / 2 ), lockSize, lockSize )
-	end
+	DrawRank( rankX, math.floor( ( h - rankH ) / 2 ), rankW, rankH, server.rank or 0, self.Selected )
 
 end
 
