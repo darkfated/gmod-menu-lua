@@ -8,15 +8,16 @@ end
 function PANEL:Init()
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 
-	self:SetFont( t.Fonts.Control )
-	self:SetTextColor( t.NewGame.InputText )
+	self:SetFont( ng.ControlFont )
+	self:SetTextColor( ng.InputText )
 	self:SetPaintBackground( false )
 	self:SetCursor( "beam" )
 	self.m_bLoseFocusOnClickAway = true
 	self.Placeholder = ""
 	self.InputStyle = "text"
-	self:SetTall( t.NewGame.TextHeight )
+	self:SetTall( ng.TextHeight )
 
 end
 
@@ -54,8 +55,8 @@ function PANEL:Paint( w, h )
 	draw.RoundedBox( ng.InputRadius, inset, inset, w - inset * 2, h - inset * 2, ng.Panel )
 
 	local value = self:GetValue() or ""
-	local font = self:GetFont() or t.Fonts.Body
-	local textX = ng.HeaderInset / 2
+	local font = self:GetFont() or ng.ControlFont
+	local textX = t.Spacing.M
 	local maxW = math.max( 0, w - textX * 2 )
 
 	surface.SetFont( font )
