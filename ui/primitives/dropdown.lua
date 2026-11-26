@@ -166,7 +166,12 @@ function PANEL:SetSelected( value )
 
 	self.Selected = value
 	self:RefreshLabel()
-	if ( IsValid( self.List ) ) then self:BuildList() end
+
+	if ( IsValid( self.List ) ) then
+		for id, item in ipairs( self.List.Scroll:GetCanvas():GetChildren() ) do
+			if ( item.Value != nil ) then item.Selected = item.Value == self.Selected end
+		end
+	end
 
 end
 
