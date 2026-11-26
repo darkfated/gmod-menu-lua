@@ -103,7 +103,8 @@ function PANEL:Init()
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
 	self.Toolbar:SetMode( "gamemodes" )
 	self.Toolbar.OnSearch = function( value )
-		self:SetSearchText( value or "" )
+		self.SearchText = value or ""
+		self:Refresh()
 	end
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
@@ -130,13 +131,6 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Scroll:SetPos( 0, scrollY )
 	self.Scroll:SetSize( w, math.max( 0, h - scrollY ) )
 
-	self:Refresh()
-
-end
-
-function PANEL:SetSearchText( text )
-
-	self.SearchText = text or ""
 	self:Refresh()
 
 end

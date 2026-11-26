@@ -33,6 +33,7 @@ function PANEL:Init()
 	GModMenuContext.BindPanel( "ServerDetails", self.Details )
 
 	self.Connect = vgui.Create( "GModMenuServerConnectPanel", self )
+	GModMenuContext.BindPanel( "ServerConnect", self.Connect )
 
 	self.BackButton = vgui.Create( "GModMenuButton", self )
 	self.BackButton:UsePopupStyle( true )
@@ -135,7 +136,6 @@ end
 
 function PANEL:RefreshLocalization()
 
-	self.Rail:RefreshLocalization()
 	self.Catalog:RefreshLocalization()
 	self.List:RefreshLocalization()
 	self.Details:RefreshLocalization()

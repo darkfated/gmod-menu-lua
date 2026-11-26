@@ -95,6 +95,12 @@ function PANEL:HasRegions()
 
 end
 
+function PANEL:Refresh()
+
+	self:InvalidateLayout( true )
+
+end
+
 function PANEL:PerformLayout( w, h )
 
 	local t = GModMenuTheme

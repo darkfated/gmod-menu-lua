@@ -157,10 +157,6 @@ function PANEL:Refresh()
 
 end
 
-function PANEL:RefreshLocalization()
-end
 
-function PANEL:SetSearchText( text )
-end
 
 vgui.Register( "GModMenuServerRail", PANEL, "GModMenuCard" )

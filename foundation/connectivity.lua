@@ -67,6 +67,8 @@ BindPanelMethod( "GamemodesChanged", "PageReloadNewGameList", "Page", "RefreshGa
 BindPanelMethod( "ServersChanged", "PageRefreshServers", "Page", "RefreshFromStore" )
 BindPanelMethod( "ServerSourceChanged", "PageRefreshServerSource", "Page", "RefreshFromStore" )
 BindPanelMethod( "ServerViewChanged", "PageRefreshServerView", "Page", "RefreshFromStore" )
+BindPanelMethod( "ServersChanged", "ServerConnectRefreshOnServers", "ServerConnect", "Refresh" )
+BindPanelMethod( "ServerViewChanged", "ServerConnectRefreshOnView", "ServerConnect", "Refresh" )
 BindPanelMethod( "ServerSelectionChanged", "PageRefreshServerSelection", "Page", "RefreshSelection" )
 BindPanelMethod( "ServerPlayersChanged", "PageRefreshServerPlayers", "Page", "RefreshPlayers" )
 

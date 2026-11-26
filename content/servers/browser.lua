@@ -539,9 +539,19 @@ function Browser.GamemodeStats()
 
 end
 
+local regionFlagCache = {}
+
 function Browser.HasRegionFlag( flag )
 
-	return flag != "" && file.Exists( "materials/flags16/" .. flag .. ".png", "MOD" )
+	flag = string.lower( tostring( flag or "" ) )
+	if ( flag == "" ) then return false end
+
+	local cached = regionFlagCache[ flag ]
+	if ( cached != nil ) then return cached end
+
+	cached = file.Exists( "materials/flags16/" .. flag .. ".png", "MOD" )
+	regionFlagCache[ flag ] = cached
+	return cached
 
 end
 
