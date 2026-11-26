@@ -38,7 +38,7 @@ function Layout.GetMetrics()
 	local actionsGap = t.News.ActionsGap
 
 	local sidePad = tinyWidth and 16 or SnapEven( math.Clamp( screenWidth * 0.04, t.Rail.XMin, t.Rail.XMax ) )
-	local railWidth = tinyWidth and SnapEven( math.Clamp( screenWidth * 0.42, 160, 230 ) ) or SnapEven( math.Clamp( screenWidth * 0.25, t.Rail.WidthMin, t.Rail.WidthMax ) )
+	local railWidth = tinyWidth and SnapEven( math.Clamp( screenWidth * 0.36, 150, 210 ) ) or SnapEven( math.Clamp( screenWidth * 0.2, 220, 320 ) )
 	railWidth = math.min( railWidth, math.max( 140, screenWidth - sidePad * 2 ) )
 
 	local railY = veryShortHeight and 16 or tinyWidth and 30 or SnapEven( math.Clamp( screenHeight * 0.075, t.Rail.YMin, t.Rail.YMax ) )

@@ -154,27 +154,27 @@ function CATEGORY:Paint( w, h )
 
 	local t = GModMenuTheme
 	local rowH = math.min( self.RowHeight, h )
+	local highlight = self.Active || self.Hovered
 
-	local inset = t.Rail.ItemInset + self.Depth * t.Spacing.M
-	local textW = math.max( t.Spacing.M, w - inset - t.Rail.ItemInset )
-	local arrowX = w - t.Rail.ItemInset - t.Spacing.S
+	local inset = t.Spacing.M * 2 + self.Depth * t.Spacing.M
+	local textW = math.max( t.Spacing.M, w - inset - t.Spacing.M * 2 )
+	local arrowX = w - t.Spacing.M * 2
+
+	if ( highlight ) then
+		draw.RoundedBox( 6, 0, 0, w, rowH, Color( 0, 0, 0, 110 ) )
+		surface.SetDrawColor( t.Colors.Accent )
+		surface.DrawRect( 0, 0, 4, rowH )
+	end
 
 	if ( self:HasSubCategories() ) then
 		textW = math.max( t.Spacing.M, textW - t.Icons.Medium )
-		DrawArrow( arrowX, rowH / 2, self.Expanded, self.Hovered && t.Colors.Accent || t.Colors.Muted )
+		DrawArrow( arrowX, rowH / 2, self.Expanded, highlight && t.Colors.Accent || t.Colors.Muted )
 	end
 
 	local text = GModMenuLayout.TruncateText( self.Text, self.Font, textW )
-	local color = self.Hovered && t.Colors.Accent || t.Colors.Paper
+	local color = highlight && t.Colors.Accent || t.Colors.Paper
 
-	draw.TextShadow( {
-		text = text,
-		font = self.Font,
-		pos = { inset, rowH / 2 },
-		color = color,
-		xalign = draw.TEXT_ALIGN_LEFT,
-		yalign = draw.TEXT_ALIGN_CENTER
-	}, t.Border, 160 )
+	draw.SimpleText( text, self.Font, inset, rowH / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 

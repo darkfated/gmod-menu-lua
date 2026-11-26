@@ -51,11 +51,11 @@ end
 function PANEL:RefreshFromStore()
 
 	local ingame = GModMenuStore.InGame
-	local activeKey = ingame and "resume_game" or "new_game"
+	local activeKey = ingame and "resume_game" or nil
 
 	for id, item in ipairs( self.Menu.Items ) do
 		if ( item.Key == "resume_game" || item.Key == "disconnect" ) then item:SetVisible( ingame ) end
-		item.Active = ( item.Key == activeKey )
+		item.Active = activeKey != nil && item.Key == activeKey
 	end
 
 	self.Menu:LayoutMenu()

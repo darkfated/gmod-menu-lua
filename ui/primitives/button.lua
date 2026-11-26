@@ -227,7 +227,6 @@ function PANEL:Paint( w, h )
 			if ( self.Active ) then fill = t.Colors.Accent end
 			if ( self.Hovered && !self.Active ) then fill = t.Colors.White end
 
-			draw.RoundedBox( t.Radius, 0, t.Border, w, h - t.Border, t.Colors.Shadow )
 			draw.RoundedBox( t.Radius, 0, 0, w, h, fill )
 		end
 	end
