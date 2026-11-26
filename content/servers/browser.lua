@@ -18,6 +18,26 @@ local categories = {
 local activeQuery = 0
 local stopped = false
 local indexByAddress = {}
+local pendingServers = nil
+local flushPending = false
+
+local function FlushServers()
+	flushPending = false
+	if ( !pendingServers ) then return end
+	GModMenuStore.SetServers( table.Copy( pendingServers ) )
+end
+
+local function QueueFlush()
+	if ( flushPending || !pendingServers ) then return end
+	flushPending = true
+	timer.Create( "GModMenuServerFlush", 0.25, 1, function()
+		if ( stopped ) then
+			flushPending = false
+			return
+		end
+		FlushServers()
+	end )
+end
 
 local function ToBool( value )
 	return value == true || value == "1" || value == "true"
@@ -96,17 +116,16 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 end
 
 local function ApplyServer( server )
-	if ( !server ) then return end
+	if ( !server || !pendingServers ) then return end
 
-	local list = table.Copy( GModMenuStore.Servers )
 	local id = indexByAddress[ server.address ]
-	if ( id && list[ id ] ) then
-		list[ id ] = server
+	if ( id && pendingServers[ id ] ) then
+		pendingServers[ id ] = server
 	else
-		table.insert( list, server )
-		indexByAddress[ server.address ] = #list
+		table.insert( pendingServers, server )
+		indexByAddress[ server.address ] = #pendingServers
 	end
-	GModMenuStore.SetServers( list )
+	QueueFlush()
 end
 
 local function Poll( query )
@@ -147,7 +166,10 @@ function Browser.Stop()
 	activeQuery = activeQuery + 1
 	stopped = true
 	indexByAddress = {}
+	pendingServers = nil
+	flushPending = false
 	if ( timer.Exists( "GModMenuServerPoll" ) ) then timer.Remove( "GModMenuServerPoll" ) end
+	if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
 	GModMenuStore.SetServerRefreshing( false )
 
 end
@@ -160,6 +182,8 @@ function Browser.Refresh()
 	local query = activeQuery
 	stopped = false
 	indexByAddress = {}
+	pendingServers = {}
+	flushPending = false
 
 	GModMenuStore.SetServers( {} )
 	GModMenuStore.SetSelectedServer( nil )
@@ -204,6 +228,8 @@ function Browser.Refresh()
 		end,
 		Finished = function()
 			if ( query != activeQuery || stopped ) then return end
+			if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
+			FlushServers()
 			GModMenuStore.SetServerRefreshing( false )
 		end,
 		Type = source,
@@ -266,6 +292,14 @@ function Browser.ToggleFavorite( address )
 			local updated = table.Copy( item )
 			updated.favorite = favorite
 			list[ id ] = updated
+		end
+	end
+	if ( pendingServers ) then
+		local pid = indexByAddress[ address ]
+		if ( pid && pendingServers[ pid ] ) then
+			local updated = table.Copy( pendingServers[ pid ] )
+			updated.favorite = favorite
+			pendingServers[ pid ] = updated
 		end
 	end
 	GModMenuStore.SetServers( list )

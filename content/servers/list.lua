@@ -227,6 +227,7 @@ function PANEL:Refresh()
 	self:SetHeaderText( language.GetPhrase( "servers_servers" ) )
 	self:SetHeaderBadge( #list .. " " .. language.GetPhrase( "servers_server" .. ( #list == 1 && "" || "s" ) ) )
 
+	local scroll = self.Scroll:GetVBar():GetScroll()
 	self.Scroll:Clear()
 	self.Rows = {}
 
@@ -242,6 +243,7 @@ function PANEL:Refresh()
 			draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		end
 		self.Scroll:GetCanvas():SetTall( ng.Pad * 2 + ng.MapRowHeight )
+		self.Scroll:GetVBar():SetScroll( 0 )
 		return
 	end
 
@@ -265,6 +267,10 @@ function PANEL:Refresh()
 		end
 		self.Rows[ id ] = row
 	end
+
+	self.Scroll:InvalidateLayout( true )
+	self.Scroll:PerformLayoutInternal()
+	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
 
 end
 

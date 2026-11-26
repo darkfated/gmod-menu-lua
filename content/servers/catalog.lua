@@ -180,7 +180,9 @@ function PANEL:Refresh()
 		table.insert( self.Rows, row )
 	end
 
-	self.Scroll:GetVBar():SetScroll( scroll )
+	self.Scroll:InvalidateLayout( true )
+	self.Scroll:PerformLayoutInternal()
+	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
 
 end
 
