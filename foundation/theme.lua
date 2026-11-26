@@ -191,9 +191,9 @@ Theme.News = {
 	TopMax = 96,
 	RightMin = 28,
 	RightMax = 64,
-	DotSize = 12,
-	DotGap = 6,
-	CaptionPad = 12,
+	DotSize = 16,
+	DotGap = 8,
+	CaptionPad = 14,
 	CaptionFont = Theme.Fonts.Tab,
 	ActionsWidth = Theme.Nav.ButtonHeight + Theme.Spacing.M * 3,
 	ActionsGap = Theme.Spacing.M
@@ -228,7 +228,7 @@ local function DefineFonts()
 		{ name = fonts.Body, size = 16, weight = 700 },
 		{ name = fonts.Control, size = 18, weight = 700 },
 		{ name = fonts.Title, size = 20, weight = 700 },
-		{ name = fonts.Tab, size = 26, weight = 700 },
+		{ name = fonts.Tab, size = 28, weight = 700 },
 		{ name = fonts.Menu, size = 28, weight = 700 }
 	}
 

@@ -37,20 +37,15 @@ local function WrapText( text, font, maxWidth )
 
 end
 
-local function DotsWidth( count )
+local function DotsHeight( count )
 
 	local t = GModMenuTheme
 	if ( count <= 0 ) then return 0 end
 
 	local ds = t.News.DotSize
 	local dg = t.News.DotGap
-	local width = 0
 
-	for i = 1, count do
-		width = width + ds + dg
-	end
-
-	return width - dg
+	return count * ds + ( count - 1 ) * dg
 
 end
 
@@ -81,16 +76,19 @@ local function PaintOverlay( overlay, w, h )
 	local item = self.Items[ self.Current + 1 ]
 	local pad = t.News.CaptionPad
 
+	local captionH = 0
+
+	local captionH = 0
+
 	if ( item ) then
 		local textX = pad
-		local dotReserve = math.min( DotsWidth( #self.Items ), GModMenuLayout.SnapEven( w * 0.4 ) )
-		local maxTextW = math.max( 0, w - pad - textX - dotReserve )
-		local title = GModMenuLayout.TruncateText( PlainText( item.Title ), t.News.CaptionFont, maxTextW )
-		local summary = WrapText( PlainText( item.SummaryHtml or item.Summary ), t.Fonts.Body, maxTextW )
+		local textW = math.max( 0, w - pad * 2 )
+		local title = GModMenuLayout.TruncateText( PlainText( item.Title ), t.News.CaptionFont, textW )
+		local summary = WrapText( PlainText( item.SummaryHtml or item.Summary ), t.Fonts.Control, textW )
 
 		surface.SetFont( t.News.CaptionFont )
 		local _, titleH = surface.GetTextSize( title )
-		surface.SetFont( t.Fonts.Body )
+		surface.SetFont( t.Fonts.Control )
 		local _, summaryH = surface.GetTextSize( "Wg" )
 
 		local lineCount = math.min( #summary, 2 )
@@ -101,7 +99,7 @@ local function PaintOverlay( overlay, w, h )
 			lineCount = lineCount - 1
 		end
 
-		local captionH = pad * 2 + titleH
+		captionH = pad * 2 + titleH
 		if ( lineCount > 0 ) then captionH = captionH + t.Spacing.S + lineCount * lineStep end
 		captionH = math.min( captionH, captionLimit )
 
@@ -112,7 +110,7 @@ local function PaintOverlay( overlay, w, h )
 		y = y + titleH + t.Spacing.S
 
 		for i = 1, lineCount do
-			draw.SimpleText( summary[ i ], t.Fonts.Body, textX, y, t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
+			draw.SimpleText( summary[ i ], t.Fonts.Control, textX, y, t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
 			y = y + lineStep
 		end
 	end
@@ -123,10 +121,19 @@ local function PaintOverlay( overlay, w, h )
 
 	local ds = t.News.DotSize
 	local dg = t.News.DotGap
-	local x = w - pad
+	local dotsH = DotsHeight( #self.Items )
+	local dotBottom = captionH > 0 and ( h - captionH - t.Spacing.S ) or ( h - pad )
+	local availH = math.max( 0, dotBottom - pad )
 
-	for i = #self.Items, 1, -1 do
-		local dw = ds
+	if ( dotsH > availH && #self.Items > 0 ) then
+		dg = math.max( 2, math.floor( dg * 0.5 ) )
+		ds = math.max( 6, math.floor( ( availH - dg * ( #self.Items - 1 ) ) / #self.Items ) )
+		dotsH = #self.Items * ds + ( #self.Items - 1 ) * dg
+	end
+
+	self.DotLayout = { x = w - pad - ds, y = pad, ds = ds, dg = dg }
+
+	for i = 1, #self.Items do
 		local color = t.Colors.NewsDot
 
 		if ( GModMenuNewsFeed.IsNew( self.Items[ i ] ) ) then color = t.Colors.NewsDotNew end
@@ -134,9 +141,7 @@ local function PaintOverlay( overlay, w, h )
 			color = GModMenuNewsFeed.IsNew( self.Items[ i ] ) and t.Colors.NewsDotSelectedNew or t.Colors.NewsDotSelected
 		end
 
-		x = x - dw
-		draw.RoundedBox( 6, x, h - pad - dw, dw, dw, color )
-		x = x - dg
+		draw.RoundedBox( 3, self.DotLayout.x, self.DotLayout.y + ( i - 1 ) * ( ds + dg ), ds, ds, color )
 	end
 
 end
@@ -240,23 +245,22 @@ function BANNER:OnMousePressed( mouse )
 	mx, my = self:ScreenToLocal( mx, my )
 
 	local t = GModMenuTheme
-	local ds = t.News.DotSize
-	local dg = t.News.DotGap
-	local pad = t.News.CaptionPad
-	local x = self:GetWide() - pad
+	local layout = self.DotLayout
+	if ( layout && layout.ds ) then
+		local ds, dg = layout.ds, layout.dg
+		local dotX, dotY = layout.x, layout.y
+		local dotsH = #self.Items * ds + ( #self.Items - 1 ) * dg
 
-	if ( my >= self:GetTall() - pad - ds - t.Spacing.XS && my <= self:GetTall() - pad + t.Spacing.XS ) then
-		for i = #self.Items, 1, -1 do
-			local dw = ds
-			local y = self:GetTall() - pad - dw
-			x = x - dw
-			if ( mx >= x && mx <= x + dw && my >= y - t.Spacing.XS && my <= y + dw + t.Spacing.XS ) then
-				self:SelectNewsDot( i )
-				return
+		if ( mx >= dotX - t.Spacing.XS && mx <= dotX + ds + t.Spacing.XS && my >= dotY - t.Spacing.XS && my <= dotY + dotsH + t.Spacing.XS ) then
+			for i = 1, #self.Items do
+				local y = dotY + ( i - 1 ) * ( ds + dg )
+				if ( my >= y && my <= y + ds ) then
+					self:SelectNewsDot( i )
+					return
+				end
 			end
-			x = x - dg
+			return
 		end
-		return
 	end
 
 	GModMenuNewsFeed.OpenItem( self.Items[ self.Current + 1 ] )
