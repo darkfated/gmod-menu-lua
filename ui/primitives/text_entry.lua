@@ -1,5 +1,10 @@
 local PANEL = {}
 
+local function TargetHeight( style )
+	local ng = GModMenuTheme.NewGame
+	return style == "search" && ng.SearchHeight || ng.TextHeight
+end
+
 function PANEL:Init()
 
 	local t = GModMenuTheme
@@ -7,9 +12,8 @@ function PANEL:Init()
 	self:SetFont( t.Fonts.Control )
 	self:SetTextColor( t.NewGame.InputText )
 	self:SetPaintBackground( false )
-	self:SetMouseInputEnabled( true )
-	self:SetKeyboardInputEnabled( true )
-	self.m_bLoseFocusOnClickAway = false
+	self:SetCursor( "beam" )
+	self.m_bLoseFocusOnClickAway = true
 	self.Placeholder = ""
 	self.InputStyle = "text"
 	self:SetTall( t.NewGame.TextHeight )
@@ -22,23 +26,18 @@ end
 
 function PANEL:SetInputStyle( style )
 
-	self.InputStyle = style or "text"
-	self:SetTall( GModMenuTheme.NewGame.TextHeight )
+	style = style or "text"
+	if ( self.InputStyle == style ) then return end
+
+	self.InputStyle = style
+	self:SetTall( TargetHeight( style ) )
+	self:InvalidateLayout()
 
 end
 
 function PANEL:PerformLayout()
 
-	local ng = GModMenuTheme.NewGame
-	self:SetTall( self.InputStyle == "search" && ng.SearchHeight || ng.TextHeight )
-
-end
-
-function PANEL:OnMousePressed( mouse )
-
-	DTextEntry.OnMousePressed( self, mouse )
-	self:RequestFocus()
-	return true
+	self:SetTall( TargetHeight( self.InputStyle ) )
 
 end
 
@@ -46,10 +45,9 @@ function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local border = ng.InputBorder
-	if ( self:HasFocus() ) then border = ng.FocusBorder end
-	if ( !self:IsEnabled() ) then border = ng.Disabled end
-
+	local focused = self:HasFocus()
+	local enabled = self:IsEnabled()
+	local border = focused && ng.FocusBorder || ( enabled && ng.InputBorder || ng.Disabled )
 	local inset = math.max( 1, math.floor( ng.SmallRadius / 2 ) )
 
 	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, border )
@@ -58,19 +56,30 @@ function PANEL:Paint( w, h )
 	local value = self:GetValue() or ""
 	local font = self:GetFont() or t.Fonts.Body
 	local textX = ng.HeaderInset / 2
-	local textW = 0
+	local maxW = math.max( 0, w - textX * 2 )
 
-	if ( value == "" && self.Placeholder != "" && !self:HasFocus() ) then
-		draw.SimpleText( self.Placeholder, font, textX, h / 2, ng.Placeholder, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	else
-		draw.SimpleText( value, font, textX, h / 2, self:GetTextColor(), draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		surface.SetFont( font )
-		textW = surface.GetTextSize( value )
+	surface.SetFont( font )
+
+	if ( value == "" && self.Placeholder != "" && !focused ) then
+		draw.SimpleText( GModMenuLayout.TruncateText( self.Placeholder, font, maxW ), font, textX, h / 2, ng.Placeholder, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		return true
 	end
 
-	if ( self:HasFocus() && math.floor( CurTime() * 2 ) % 2 == 0 ) then
+	local drawValue = value
+	local textW = surface.GetTextSize( drawValue )
+	while ( textW > maxW && #drawValue > 0 ) do
+		drawValue = string.sub( drawValue, 2 )
+		textW = surface.GetTextSize( drawValue )
+	end
+
+	draw.SimpleText( drawValue, font, textX, h / 2, enabled && self:GetTextColor() || ng.Disabled, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+	if ( focused && math.floor( CurTime() * 2 ) % 2 == 0 ) then
+		local caretX = math.min( w - textX - 1, textX + textW )
+		local caretW = math.max( 1, math.floor( ng.SmallRadius / 2 ) )
+		local caretH = math.floor( ng.Row / 2 )
 		surface.SetDrawColor( ng.FocusBorder )
-		surface.DrawRect( textX + textW, h / 2 - ng.Row / 4, math.max( 1, math.floor( ng.SmallRadius / 2 ) ), math.floor( ng.Row / 2 ) )
+		surface.DrawRect( caretX, math.floor( ( h - caretH ) / 2 ), caretW, caretH )
 	end
 
 	return true
