@@ -31,7 +31,7 @@ function ROW:Paint( w, h )
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local fill = ng.MapRowFill
-	if ( self.Active ) then fill = ng.CategoryActive elseif ( self.Hovered ) then fill = ng.CategoryHover end
+	if ( self.Active ) then fill = ng.CategoryActive end
 
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, fill )
 
@@ -64,7 +64,7 @@ function ROW:Paint( w, h )
 	local topY = math.floor( h / 2 - t.Spacing.M )
 	local bottomY = math.floor( h / 2 + t.Spacing.M )
 
-	draw.SimpleText( GModMenuLayout.TruncateText( self.Title, t.Fonts.Control, textW ), t.Fonts.Control, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( self.Title, t.Fonts.Title, textW ), t.Fonts.Title, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	draw.SimpleText( count, t.Fonts.Control, w - rightPad, topY, statInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	draw.SimpleText( players, t.Fonts.Body, w - rightPad, bottomY, statInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
