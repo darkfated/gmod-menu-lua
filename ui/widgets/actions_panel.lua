@@ -149,7 +149,7 @@ function PANEL:RefreshFromStore()
 
 	self.Gamemode:SetIcon( GModMenuAssets.GetGamemodeIcon( GModMenuStore.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
 	self.Settings:SetIcon( GModMenuAssets.GetFlag( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
-	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenuTheme.Colors.White )
 
 	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount or 0 ) )
 	local limit = t.ProblemsLimit
@@ -184,7 +184,8 @@ end
 function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
-	draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.ActionShadow )
+	local bg = Color( 255, 255, 255, 210 )
+	draw.RoundedBox( t.Radius, 0, 0, w, h, bg )
 
 end
 

@@ -91,17 +91,18 @@ function PANEL:RefreshVersionBadge()
 
 	local branch = GModMenuStore.Branch
 	local version = GModMenuStore.Version
-	local text = version
 	local onMain = GModMenuPages.GetActiveName() == "main"
+	local secondary = ""
+	local secondaryColor = GModMenuTheme.Colors.Muted
 
 	self.VersionBadge:SetVisible( onMain )
 	self.VersionBadge:SetMouseInputEnabled( onMain )
 
-	if ( branch != "" && branch != "unknown" && onMain ) then
-		text = "You are on the " .. branch .. " branch. Click here to find out more. ( " .. version .. " )"
+	if ( branch != "" && branch != "unknown" ) then
+		secondary = "You are on the " .. branch .. " branch. Click here to find out more."
 	end
 
-	self.VersionBadge:SetVersionText( text )
+	self.VersionBadge:SetVersionText( secondary != "" && "" or version, onMain && secondary or "", secondaryColor )
 	self:LayoutRoot()
 
 end
@@ -119,7 +120,8 @@ function PANEL:LayoutRoot()
 	GModMenuPages.LayoutActive()
 
 	self.VersionBadge:PerformLayout()
-	self.VersionBadge:SetPos( m.screenWidth - self.VersionBadge:GetWide() - t.Version.Right, m.veryShortHeight and t.Spacing.XS or t.Version.Top )
+	local right = math.max( t.Spacing.M, t.Version.Right )
+	self.VersionBadge:SetPos( m.screenWidth - self.VersionBadge:GetWide() - right, m.veryShortHeight and t.Spacing.XS or t.Version.Top )
 
 end
 

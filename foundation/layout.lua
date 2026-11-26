@@ -48,9 +48,9 @@ function Layout.GetMetrics()
 	local itemHeight = veryShortHeight and 32 or shortHeight and 36 or t.Rail.ItemHeight
 	local groupGap = veryShortHeight and t.Spacing.M or t.Spacing.M * 2
 
-	local newsY = veryShortHeight and 32 or tinyWidth and 42 or SnapEven( math.Clamp( screenHeight * 0.085, t.News.TopMin, t.News.TopMax ) )
-	local newsRight = tinyWidth and t.News.RightMin or SnapEven( math.Clamp( screenWidth * 0.04, t.News.RightMin, t.News.RightMax ) )
-	local newsWidth = tinyWidth and math.min( SnapEven( screenWidth - sidePad * 2 ), 300 ) or SnapEven( math.Clamp( screenWidth * 0.4, t.News.WidthMin, t.News.WidthMax ) )
+	local newsY = veryShortHeight and 36 or tinyWidth and 48 or SnapEven( math.Clamp( screenHeight * 0.09, t.News.TopMin, t.News.TopMax ) )
+	local newsRight = tinyWidth and t.News.RightMin or SnapEven( math.Clamp( screenWidth * 0.045, t.News.RightMin, t.News.RightMax ) )
+	local newsWidth = tinyWidth and math.min( SnapEven( screenWidth - sidePad * 2 ), 320 ) or SnapEven( math.Clamp( screenWidth * 0.38, t.News.WidthMin, t.News.WidthMax ) )
 	newsWidth = math.min( newsWidth, math.max( 180, screenWidth - railWidth - sidePad - newsRight - actionsWidth - actionsGap - t.Spacing.M ) )
 
 	local availableHeight = math.max( 90, screenHeight - bottomInset - newsY - t.Spacing.M )
@@ -75,7 +75,7 @@ function Layout.GetMetrics()
 		brandHeight = brandHeight,
 		itemHeight = itemHeight,
 		groupGap = groupGap,
-		optionFont = t.Fonts.Tab,
+		optionFont = t.Fonts.Menu,
 		newsX = math.max( 0, newsX ),
 		newsY = newsY,
 		newsWidth = newsWidth,

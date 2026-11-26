@@ -42,7 +42,7 @@ function PANEL:LayoutMenu()
 	local m = GModMenuLayout.GetMetrics()
 	local t = GModMenuTheme
 	local y = m.brandHeight
-	if ( y > 0 ) then y = y + m.groupGap end
+	if ( y > 0 ) then y = y + m.groupGap + t.Spacing.S end
 
 	for id, item in ipairs( self.Items ) do
 		if ( item.Spacer ) then item:SetVisible( !item.Follows || item.Follows:IsVisible() ) end

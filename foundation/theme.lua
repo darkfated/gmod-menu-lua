@@ -5,7 +5,8 @@ Theme.Fonts = {
 	Tab = "GModMenuFontTab",
 	Title = "GModMenuFontTitle",
 	Control = "GModMenuFontControl",
-	Body = "GModMenuFontBody"
+	Body = "GModMenuFontBody",
+	Menu = "GModMenuFontMenu"
 }
 
 Theme.Spacing = {
@@ -31,16 +32,16 @@ Theme.Icons = {
 }
 
 Theme.Rail = {
-	WidthMin = 240,
-	WidthMax = 330,
-	XMin = 28,
-	XMax = 56,
-	YMin = 44,
-	YMax = 82,
+	WidthMin = 300,
+	WidthMax = 420,
+	XMin = 56,
+	XMax = 88,
+	YMin = 60,
+	YMax = 100,
 	LogoMaxHeight = 140,
-	ItemHeight = 40,
-	ItemInset = 8,
-	ItemGap = 4
+	ItemHeight = 50,
+	ItemInset = 4,
+	ItemGap = 2
 }
 
 Theme.Popups = {
@@ -128,12 +129,12 @@ Theme.NewGame = {
 	InputRadius = Theme.Radius,
 	ButtonRadius = Theme.Radius,
 	HeaderInset = Theme.Spacing.M * 2,
-	CategoryWidth = Theme.Rail.WidthMin,
-	CategoryMinWidth = Theme.Rail.WidthMin - Theme.Nav.ButtonHeight,
+	CategoryWidth = 240,
+	CategoryMinWidth = 200,
 	CategoryGap = Theme.Spacing.M,
 	SearchHeight = Theme.Nav.ButtonHeight,
 	SettingsWidth = Theme.Popups.GamesWidth,
-	SettingsMinWidth = Theme.Rail.WidthMin,
+	SettingsMinWidth = 240,
 	ContentGap = Theme.Spacing.M * 2,
 	MapRowHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M * 2,
 	MapRowGap = Theme.Spacing.XS,
@@ -164,7 +165,7 @@ Theme.Servers = {
 	Edge = Theme.Nav.Edge * 2,
 	Gap = Theme.Spacing.M * 2,
 	Pad = Theme.Spacing.M * 2,
-	RailWidth = Theme.Rail.WidthMin,
+	RailWidth = 240,
 	RailRowHeight = Theme.Rail.ItemHeight,
 	RowHeight = 56,
 	ThumbSize = 24,
@@ -184,18 +185,18 @@ Theme.Servers = {
 }
 
 Theme.News = {
-	WidthMin = 340,
-	WidthMax = 560,
-	TopMin = 56,
-	TopMax = 88,
-	RightMin = 20,
-	RightMax = 56,
+	WidthMin = 360,
+	WidthMax = 600,
+	TopMin = 64,
+	TopMax = 96,
+	RightMin = 28,
+	RightMax = 64,
 	DotSize = 12,
 	DotGap = 6,
 	CaptionPad = 12,
 	CaptionFont = Theme.Fonts.Tab,
-	ActionsWidth = Theme.Nav.ButtonHeight + Theme.Spacing.M * 2,
-	ActionsGap = 0
+	ActionsWidth = Theme.Nav.ButtonHeight + Theme.Spacing.M * 3,
+	ActionsGap = Theme.Spacing.M
 }
 
 local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.5 )
@@ -214,10 +215,10 @@ Theme.Loading = {
 }
 
 Theme.Version = {
-	Height = 24,
-	PadX = 6,
-	Top = 8,
-	Right = 8
+	Height = 28,
+	PadX = 12,
+	Top = 12,
+	Right = 24
 }
 
 local function DefineFonts()
@@ -227,7 +228,8 @@ local function DefineFonts()
 		{ name = fonts.Body, size = 16, weight = 700 },
 		{ name = fonts.Control, size = 18, weight = 700 },
 		{ name = fonts.Title, size = 20, weight = 700 },
-		{ name = fonts.Tab, size = 26, weight = 700 }
+		{ name = fonts.Tab, size = 26, weight = 700 },
+		{ name = fonts.Menu, size = 30, weight = 700 }
 	}
 
 	for i = 1, #config do

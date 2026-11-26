@@ -174,7 +174,7 @@ function CATEGORY:Paint( w, h )
 		color = color,
 		xalign = draw.TEXT_ALIGN_LEFT,
 		yalign = draw.TEXT_ALIGN_CENTER
-	}, t.Border, 190 )
+	}, t.Border, 160 )
 
 end
 
