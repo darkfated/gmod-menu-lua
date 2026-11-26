@@ -64,6 +64,11 @@ function Layout.GetMetrics()
 	if ( !tinyWidth ) then newsX = math.max( newsX, sidePad + railWidth + t.Spacing.M ) end
 	local actionsX = screenWidth - newsRight - actionsWidth
 
+	local problemsGap = t.Spacing.M * 2
+	local problemsY = newsY + bannerHeight + problemsGap
+	local problemsW = newsWidth + actionsGap + actionsWidth
+	local problemsH = math.max( 140, screenHeight - bottomInset - problemsY - t.Spacing.M )
+
 	return {
 		screenWidth = screenWidth,
 		screenHeight = screenHeight,
@@ -85,6 +90,10 @@ function Layout.GetMetrics()
 		actionsY = newsY,
 		actionsWidth = actionsWidth,
 		actionsHeight = bannerHeight,
+		problemsX = math.max( 0, newsX ),
+		problemsY = problemsY,
+		problemsW = problemsW,
+		problemsH = problemsH,
 		compactWidth = compactWidth,
 		tinyWidth = tinyWidth,
 		shortHeight = shortHeight,

@@ -4,10 +4,12 @@ function PANEL:Init()
 
 	self.Menu = vgui.Create( "GModMenuSideMenu", self )
 	self.News = vgui.Create( "GModMenuNewsPanel", self )
+	self.Problems = vgui.Create( "GModMenuProblemsPanel", self )
 	self.Actions = vgui.Create( "GModMenuActionsPanel", self )
 
 	GModMenuContext.BindPanel( "SideMenu", self.Menu )
 	GModMenuContext.BindPanel( "News", self.News )
+	GModMenuContext.BindPanel( "Problems", self.Problems )
 	GModMenuContext.BindPanel( "Actions", self.Actions )
 
 	GModMenuContext.ForEachPopup( function( popup, name )
@@ -57,6 +59,7 @@ function PANEL:RefreshFromStore()
 	end
 
 	self.Menu:LayoutMenu()
+	if ( IsValid( self.Problems ) && self.Problems:IsVisible() ) then self.Problems:Refresh() end
 	self.Actions:RefreshFromStore()
 	self:LayoutPage()
 
@@ -68,6 +71,7 @@ function PANEL:LayoutPage()
 
 	self.Menu:ApplyFrame( m.railX, m.railY, m.railWidth, math.max( 120, m.screenHeight - m.bottomInset - m.railY - GModMenuTheme.Spacing.M ) )
 	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsHeight )
+	if ( IsValid( self.Problems ) ) then self.Problems:ApplyFrame( m.problemsX, m.problemsY, m.problemsW, m.problemsH ) end
 	self.Actions:ApplyFrame( m.actionsX, m.actionsY, m.actionsWidth, m.actionsHeight )
 
 end

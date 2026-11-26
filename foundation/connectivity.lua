@@ -39,6 +39,7 @@ end )
 BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocalization" )
 
 BindPanelMethod( "ProblemsChanged", "ActionsRefreshProblems", "Actions", "RefreshFromStore" )
+BindPanelMethod( "ProblemsChanged", "ProblemsPanelRefresh", "Problems", "Refresh" )
 BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
 BindPanelMethod( "ServerFavoriteChanged", "PageRefreshFavoriteState", "Page", "RefreshFromStore" )

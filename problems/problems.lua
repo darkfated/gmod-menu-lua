@@ -162,6 +162,17 @@ end )
 
 function OpenProblemsPanel()
 
+	local problems = GModMenuContext && GModMenuContext.Panel( "Problems" )
+	if ( IsValid( problems ) ) then
+		problems:SetVisible( true )
+		if ( problems.Refresh ) then problems:Refresh() end
+		local news = GModMenuContext.Panel( "News" )
+		if ( IsValid( news ) ) then news:SetVisible( false ) end
+		local actions = GModMenuContext.Panel( "Actions" )
+		if ( IsValid( actions ) && actions.RefreshFromStore ) then actions:RefreshFromStore() end
+		return
+	end
+
 	if ( IsValid( ProblemsPanel ) ) then ProblemsPanel:Remove() end
 
 	ProblemsPanel = vgui.Create( "ProblemsPanel" )

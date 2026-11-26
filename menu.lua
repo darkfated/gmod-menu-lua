@@ -37,6 +37,7 @@ include( "ui/widgets/actions_panel.lua" )
 include( "ui/widgets/side_menu.lua" )
 
 include( "content/news/panel.lua" )
+include( "content/problems/panel.lua" )
 include( "content/gamemodes/popup.lua" )
 include( "content/languages/popup.lua" )
 include( "content/games/popup.lua" )

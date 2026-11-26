@@ -18,6 +18,7 @@ function PANEL:Init()
 	self.PopupStyle = false
 	self.PrimaryStyle = false
 	self.IconOnly = false
+	self.Truncate = true
 	self.BadgeCount = 0
 	self.BadgeSeverity = 0
 	self.Active = false
@@ -39,6 +40,12 @@ function PANEL:UsePrimaryStyle( value )
 
 end
 
+function PANEL:SetPrimary( value )
+
+	self:UsePrimaryStyle( value )
+
+end
+
 function PANEL:SetFont( font )
 
 	self.Font = font
@@ -49,6 +56,13 @@ end
 function PANEL:GetTextFont()
 
 	return self.Font || ( self.PrimaryStyle && GModMenuTheme.NewGame.ButtonFont ) || GModMenuTheme.Fonts.Body
+
+end
+
+function PANEL:SetTruncate( value )
+
+	self.Truncate = value and true or false
+	self:InvalidateLayout()
 
 end
 
@@ -81,6 +95,7 @@ end
 
 function PANEL:GetPaddingX()
 
+	if ( self.PrimaryStyle ) then return GModMenuTheme.Spacing.M * 2 end
 	return self.PopupStyle and GModMenuTheme.Spacing.S or GModMenuTheme.Nav.ButtonPadX
 
 end
@@ -141,17 +156,24 @@ function PANEL:PerformLayout()
 
 end
 
-function PANEL:GetContentWidth()
+function PANEL:GetContentWidth( padding )
 
 	local t = GModMenuTheme
 	local iconW = self:HasIconTexture() and self.IconWidth or 0
-	if ( self.IconOnly ) then return iconW end
+	if ( self.IconOnly ) then return iconW + ( padding or 0 ) end
 
-	local pad = self:GetPaddingX()
+	local pad = padding or self:GetPaddingX()
 	if ( self.HideText || self.Text == "" ) then return iconW + pad * 2 end
 
 	local gap = iconW > 0 and t.Nav.TextGap or 0
 	return iconW + gap + GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() ) + pad * 2
+
+end
+
+function PANEL:SizeToContentsX( padding )
+
+	self:SetWide( math.ceil( self:GetContentWidth( padding ) ) )
+	return self:GetWide()
 
 end
 
@@ -169,7 +191,7 @@ function PANEL:MeasureContentForWidth( w )
 		local maxW = math.max( 0, w - iconW - gap - pad * 2 )
 		textW = GModMenuLayout.MeasureTextWidth( text, font )
 
-		if ( textW > maxW ) then
+		if ( textW > maxW && self.Truncate != false ) then
 			text = GModMenuLayout.TruncateText( text, font, maxW )
 			textW = GModMenuLayout.MeasureTextWidth( text, font )
 		end

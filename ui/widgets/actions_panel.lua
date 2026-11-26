@@ -102,7 +102,7 @@ function PANEL:Init()
 	self.Gamemode.Action = function() self:TogglePopup( "gamemodes" ) end
 
 	self.Problems = self:AddIcon()
-	self.Problems.Action = function() OpenProblemsPanel() end
+	self.Problems.Action = function() self:ToggleProblems() end
 
 	self.PopupAnchors.gamemodes = self.Gamemode
 	self.PopupAnchors.languages = self.Settings
@@ -139,6 +139,17 @@ function PANEL:ToggleNews()
 	if ( !IsValid( news ) ) then return end
 
 	news:SetVisible( !news:IsVisible() )
+	self:RefreshFromStore()
+
+end
+
+function PANEL:ToggleProblems()
+
+	local problems = GModMenuContext.Panel( "Problems" )
+	if ( !IsValid( problems ) ) then return end
+
+	problems:SetVisible( !problems:IsVisible() )
+	if ( problems:IsVisible() && problems.Refresh ) then problems:Refresh() end
 	self:RefreshFromStore()
 
 end
