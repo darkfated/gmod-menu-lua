@@ -103,8 +103,8 @@ function ROW:Paint( w, h )
 	local playersText = server.players .. " / " .. server.maxplayers
 	local pingText = math.floor( server.ping ) .. " ms"
 	local rightW = math.max( GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
-	local rightX = lockX - t.Spacing.M - rightW
-	local textW = math.max( 0, rightX - t.Spacing.M - textX )
+	local rightEdge = lockX - t.Spacing.M
+	local textW = math.max( 0, rightEdge - rightW - t.Spacing.M - textX )
 
 	local topY = math.floor( h / 2 - t.Spacing.M )
 	local bottomY = math.floor( h / 2 + t.Spacing.M )
@@ -115,8 +115,8 @@ function ROW:Paint( w, h )
 	local detail = server.map or ""
 	draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Body, textW ), t.Fonts.Body, textX, bottomY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
-	draw.SimpleText( playersText, t.Fonts.Control, rightX, topY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( pingText, t.Fonts.Body, rightX, bottomY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( playersText, t.Fonts.Control, rightEdge, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( pingText, t.Fonts.Body, rightEdge, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 
 	local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
 	if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
