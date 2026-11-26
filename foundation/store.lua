@@ -21,6 +21,7 @@ local Store = {
 	ServerGamemode = "",
 	ServerSearch = "",
 	ServerSort = "rank",
+	ServerGamemodeSort = "players",
 	ServerRefreshing = false,
 	ServerFilters = {
 		PlayerMin = 0,
@@ -221,6 +222,11 @@ end
 
 function Store.SetServerSort( value )
 	Store.ServerSort = value or "rank"
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetServerGamemodeSort( value )
+	Store.ServerGamemodeSort = value or "players"
 	Broadcast( "ServerViewChanged" )
 end
 

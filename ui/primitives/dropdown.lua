@@ -178,7 +178,8 @@ function PANEL:RefreshLabel()
 
 	for id, option in ipairs( self.Options ) do
 		if ( option.value == self.Selected ) then
-			self.Label:SetRowText( language.GetPhrase( option.text or tostring( option.value ) ) )
+			local text = option.label or language.GetPhrase( option.text or tostring( option.value ) )
+			self.Label:SetRowText( text )
 			self.Label:SetIcon( option.icon )
 			return
 		end
@@ -210,8 +211,9 @@ function PANEL:BuildList()
 	host:Clear()
 
 	for id, option in ipairs( self.Options ) do
+		local text = option.label or language.GetPhrase( option.text or tostring( option.value ) )
 		local item = vgui.Create( "GModMenuDropdownItem", host )
-		item:SetRowText( language.GetPhrase( option.text or tostring( option.value ) ) )
+		item:SetRowText( text )
 		item:SetIcon( option.icon )
 		item.Value = option.value
 		item.Selected = option.value == self.Selected

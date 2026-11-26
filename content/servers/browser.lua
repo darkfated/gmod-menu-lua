@@ -432,7 +432,15 @@ function Browser.GamemodeStats()
 
 	local list = {}
 	for name, entry in pairs( found ) do table.insert( list, entry ) end
+	local sort = GModMenuStore.ServerGamemodeSort or "players"
 	table.sort( list, function( a, b )
+		if ( sort == "servers" ) then
+			if ( a.count != b.count ) then return a.count > b.count end
+			if ( a.players != b.players ) then return a.players > b.players end
+		else
+			if ( a.players != b.players ) then return a.players > b.players end
+			if ( a.count != b.count ) then return a.count > b.count end
+		end
 		if ( a.title != b.title ) then return a.title < b.title end
 		return a.name < b.name
 	end )
