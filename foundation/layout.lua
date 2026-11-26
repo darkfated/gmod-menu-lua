@@ -45,7 +45,7 @@ function Layout.GetMetrics()
 	local brandHeight = 0
 	if ( !tinyWidth && !veryShortHeight ) then brandHeight = SnapEven( math.Clamp( screenHeight * 0.15, 80, t.Rail.LogoMaxHeight ) ) end
 
-	local itemHeight = veryShortHeight and 32 or shortHeight and 36 or t.Rail.ItemHeight
+	local itemHeight = veryShortHeight and 28 or shortHeight and 32 or math.min( 40, t.Rail.ItemHeight )
 	local groupGap = veryShortHeight and t.Spacing.M or t.Spacing.M * 2
 
 	local newsY = veryShortHeight and 36 or tinyWidth and 48 or SnapEven( math.Clamp( screenHeight * 0.09, t.News.TopMin, t.News.TopMax ) )

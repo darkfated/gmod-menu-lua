@@ -195,8 +195,7 @@ end
 function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
-	local bg = Color( 255, 255, 255, 210 )
-	draw.RoundedBox( t.Radius, 0, 0, w, h, bg )
+	draw.RoundedBox( t.Radius, 0, 0, w, h, Color( 255, 255, 255, 255 ) )
 
 end
 

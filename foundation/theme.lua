@@ -39,7 +39,7 @@ Theme.Rail = {
 	YMin = 60,
 	YMax = 100,
 	LogoMaxHeight = 140,
-	ItemHeight = 50,
+	ItemHeight = 40,
 	ItemInset = 4,
 	ItemGap = 2
 }
@@ -229,7 +229,7 @@ local function DefineFonts()
 		{ name = fonts.Control, size = 18, weight = 700 },
 		{ name = fonts.Title, size = 20, weight = 700 },
 		{ name = fonts.Tab, size = 26, weight = 700 },
-		{ name = fonts.Menu, size = 30, weight = 700 }
+		{ name = fonts.Menu, size = 28, weight = 700 }
 	}
 
 	for i = 1, #config do

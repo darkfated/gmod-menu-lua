@@ -57,7 +57,7 @@ function PANEL:LayoutMenu()
 				local h = item:GetContentHeight()
 				item:SetPos( 0, y )
 				item:SetSize( self.FrameW, h )
-				y = y + h + t.Rail.ItemGap
+				y = y + h
 			end
 		end
 	end
