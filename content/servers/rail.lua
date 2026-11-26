@@ -130,17 +130,17 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:SetSize( w, h )
 
 	local backY = h - ng.ButtonHeight
-	local searchY = backY - ng.CategoryGap - ng.SearchHeight
-	local buttonY = searchY - ng.CategoryGap - ng.Row
+	local refreshY = backY - ng.CategoryGap - ng.Row
+	local searchY = refreshY - ng.CategoryGap - ng.SearchHeight
 
 	self.Scroll:SetPos( 0, 0 )
-	self.Scroll:SetSize( w, math.max( 0, buttonY - ng.CategoryGap ) )
-
-	self.RefreshButton:SetPos( 0, buttonY )
-	self.RefreshButton:SetSize( w, ng.Row )
+	self.Scroll:SetSize( w, math.max( 0, searchY - ng.CategoryGap ) )
 
 	self.Search:SetPos( 0, searchY )
 	self.Search:SetSize( w, ng.SearchHeight )
+
+	self.RefreshButton:SetPos( 0, refreshY )
+	self.RefreshButton:SetSize( w, ng.Row )
 
 	self.Back:SetPos( 0, backY )
 	self.Back:SetSize( w, ng.ButtonHeight )
