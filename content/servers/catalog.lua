@@ -19,7 +19,7 @@ function ROW:SetData( entry, active )
 	self.Entry = entry
 	self.Active = active and true or false
 	self.Name = entry && entry.name or ""
-	self.Title = entry && entry.title or self.Name
+	self.Title = tostring( entry && ( entry.title or entry.name ) || self.Name )
 	self.Count = entry && entry.count or 0
 	self.Players = entry && entry.players or 0
 	self.Icon = entry && entry.icon or nil
@@ -150,7 +150,9 @@ function PANEL:Refresh()
 	local filtered = {}
 
 	for id, entry in ipairs( entries ) do
-		if ( search == "" || string.find( string.lower( entry.title .. " " .. entry.name ), search, 1, true ) ) then
+		local title = tostring( entry.title or entry.name or "" )
+		local name = tostring( entry.name or "" )
+		if ( search == "" || string.find( string.lower( title .. " " .. name ), search, 1, true ) ) then
 			table.insert( filtered, entry )
 		end
 	end

@@ -410,16 +410,97 @@ function Browser.GamemodeOptions()
 
 end
 
-function Browser.GamemodeStats()
+local function GamemodeTitles()
 
 	local titles = {}
 	for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
-		titles[ gamemode.name ] = gamemode.title or gamemode.name
+		local title = gamemode.title
+		if ( !isstring( title ) || title == "" ) then title = gamemode.name end
+		if ( isstring( gamemode.name ) && gamemode.name != "" ) then
+			titles[ gamemode.name ] = title
+		end
 	end
 
+	return titles
+
+end
+
+local function GamemodeTitleWeights()
+
+	local weights = {}
+
+	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+		local raw = tostring( server.gamemode or "" )
+		if ( raw == "" ) then continue end
+
+		local desc = string.Trim( tostring( server.desc or "" ) )
+		if ( desc == "" ) then continue end
+
+		local bucket = weights[ raw ]
+		if ( !bucket ) then
+			bucket = {}
+			weights[ raw ] = bucket
+		end
+
+		local weight = math.min( math.max( tonumber( server.players ) or 0, 0 ), 10 )
+		if ( desc == raw ) then
+			weight = 0
+		elseif ( weight < 1 ) then
+			weight = 1
+		end
+
+		bucket[ desc ] = ( bucket[ desc ] or 0 ) + weight
+	end
+
+	return weights
+
+end
+
+local function ResolveGamemodeTitle( raw, titles, weightsByGamemode )
+
+	local engineTitle = titles[ raw ]
+	if ( isstring( engineTitle ) && engineTitle != "" ) then return engineTitle end
+
+	local weights = weightsByGamemode[ raw ]
+	if ( weights ) then
+		local best, bestWeight = raw, 0
+		for title, weight in pairs( weights ) do
+			if ( weight > bestWeight || ( weight == bestWeight && title < best ) ) then
+				best = title
+				bestWeight = weight
+			end
+		end
+
+		if ( bestWeight > 0 ) then return best end
+
+		for title, weight in pairs( weights ) do
+			if ( string.lower( title ) == string.lower( raw ) && title != raw ) then
+				return title
+			end
+		end
+	end
+
+	return raw
+
+end
+
+function Browser.GetGamemodeTitle( name )
+
+	local raw = tostring( name or "" )
+	if ( raw == "" ) then return "" end
+
+	return ResolveGamemodeTitle( raw, GamemodeTitles(), GamemodeTitleWeights() )
+
+end
+
+function Browser.GamemodeStats()
+
+	local titles = GamemodeTitles()
+	local weightsByGamemode = GamemodeTitleWeights()
+
 	local found = {}
-	for id, server in ipairs( GModMenuStore.Servers ) do
-		local raw = server.gamemode or ""
+	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+		local raw = tostring( server.gamemode or "" )
 		local key = raw != "" && raw || "__unreachable__"
 		local name = raw != "" && raw || language.GetPhrase( "server_gamemode_unreachable" )
 
@@ -428,19 +509,20 @@ function Browser.GamemodeStats()
 			entry = {
 				name = raw != "" && raw || "__unknown__",
 				raw = raw,
-				title = raw != "" && ( titles[ raw ] or raw ) || name,
+				title = raw != "" && ResolveGamemodeTitle( raw, titles, weightsByGamemode ) || name,
 				count = 0,
 				players = 0,
 				icon = GModMenuAssets.GetGamemodeIcon( raw )
 			}
 			found[ key ] = entry
 		end
+
 		entry.count = entry.count + 1
-		entry.players = entry.players + server.players
+		entry.players = entry.players + ( tonumber( server.players ) or 0 )
 	end
 
 	local list = {}
-	for name, entry in pairs( found ) do table.insert( list, entry ) end
+	for key, entry in pairs( found ) do table.insert( list, entry ) end
 	local sort = GModMenuStore.ServerGamemodeSort or "players"
 	table.sort( list, function( a, b )
 		if ( sort == "servers" ) then

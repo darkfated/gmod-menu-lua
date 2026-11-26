@@ -256,12 +256,7 @@ function PANEL:Refresh()
 	if ( gm == "" || gm == "__unknown__" ) then
 		title = gm == "__unknown__" && language.GetPhrase( "server_gamemode_unreachable" ) || language.GetPhrase( "servers_servers" )
 	else
-		for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
-			if ( gamemode.name == gm ) then
-				title = gamemode.title or gm
-				break
-			end
-		end
+		title = GModMenuServerBrowser.GetGamemodeTitle and GModMenuServerBrowser.GetGamemodeTitle( gm ) or gm
 		icon = GModMenuAssets.GetGamemodeIcon( gm )
 	end
 
