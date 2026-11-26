@@ -14,7 +14,7 @@ function PANEL:Init()
 
 	self.Title = vgui.Create( "DLabel", self )
 	self.Title:SetFont( t.Fonts.Title )
-	self.Title:SetTextColor( t.NewGame.Text )
+	self.Title:SetTextColor( ng.Text )
 	self.Title:SetText( "Direct Connect" )
 
 	self.SortLabel = vgui.Create( "DLabel", self )
@@ -34,8 +34,7 @@ function PANEL:Init()
 	self.IPEntry:SetPlaceholderText( "IP:Port" )
 	self.IPEntry:SetTall( ng.TextHeight )
 	self.IPEntry.OnEnter = function()
-		local ip = string.Trim( self.IPEntry:GetValue() or "" )
-		if ( ip != "" ) then JoinServer( ip ) end
+		self:ConnectFromEntry()
 	end
 
 	self.JoinButton = vgui.Create( "GModMenuButton", self )
@@ -45,8 +44,7 @@ function PANEL:Init()
 	self.JoinButton:SetButtonText( "Join Server" )
 	self.JoinButton:SetTall( ng.ButtonHeight )
 	self.JoinButton.Action = function()
-		local ip = string.Trim( self.IPEntry:GetValue() or "" )
-		if ( ip != "" ) then JoinServer( ip ) end
+		self:ConnectFromEntry()
 	end
 
 	self.LegacyButton = vgui.Create( "GModMenuButton", self )
@@ -58,6 +56,13 @@ function PANEL:Init()
 	self.LegacyButton.Action = function()
 		RunGameUICommand( "OpenServerBrowser" )
 	end
+
+end
+
+function PANEL:ConnectFromEntry()
+
+	local ip = string.Trim( self.IPEntry:GetValue() or "" )
+	if ( ip != "" ) then JoinServer( ip ) end
 
 end
 
@@ -77,20 +82,23 @@ function PANEL:PerformLayout( w, h )
 	local innerW = math.max( 0, w - pad * 2 )
 	local btnH = ng.ButtonHeight
 	local gap = ng.ControlGap
+	local titleH = t.Spacing.M * 3
+	local y = pad
+
+	self.Title:SetPos( pad, y )
+	self.Title:SetSize( innerW, titleH )
+	y = y + titleH + gap
+
+	self.SortLabel:SetPos( pad, y )
+	self.SortLabel:SetSize( innerW, ng.CaptionHeight )
+	y = y + ng.CaptionHeight
+
+	self.Sort:SetPos( pad, y )
+	self.Sort:SetSize( innerW, ng.DropdownHeight )
+
 	local legacyY = h - pad - btnH
 	local joinY = legacyY - gap - btnH
 	local ipY = joinY - gap - ng.TextHeight
-	local sortLabelY = pad + 24 + gap
-	local sortY = sortLabelY + ng.CaptionHeight
-
-	self.Title:SetPos( pad, pad )
-	self.Title:SetSize( innerW, 24 )
-
-	self.SortLabel:SetPos( pad, sortLabelY )
-	self.SortLabel:SetSize( innerW, ng.CaptionHeight )
-
-	self.Sort:SetPos( pad, sortY )
-	self.Sort:SetSize( innerW, ng.DropdownHeight )
 
 	self.IPEntry:SetPos( pad, ipY )
 	self.IPEntry:SetSize( innerW, ng.TextHeight )
