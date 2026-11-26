@@ -6,15 +6,6 @@ local function Localize( key )
 	return text
 end
 
-local function LocalizeAny( ... )
-	for _, key in ipairs( { ... } ) do
-		local text = language.GetPhrase( key )
-		if ( text != key ) then return text end
-	end
-	local fallback = select( 1, ... ) or ""
-	return fallback
-end
-
 local function TextHeight( text, font, width )
 	surface.SetFont( font or GModMenuTheme.Fonts.Body )
 	local _, lineH = surface.GetTextSize( "Wg" )
