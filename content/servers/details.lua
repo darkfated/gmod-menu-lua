@@ -195,7 +195,7 @@ function PANEL:RefreshPlayers()
 	self.Players:PerformLayoutInternal()
 	local rowW = math.max( 0, self.Players:GetCanvas():GetWide() )
 
-	local header = vgui.Create( "EditablePanel", self.Players )
+	local header = vgui.Create( "EditablePanel", self.Players:GetCanvas() )
 	header:SetSize( rowW, t.Popups.CompactRowHeight )
 	header:SetPos( 0, 0 )
 	header.Paint = function( _, w, h )
@@ -211,7 +211,7 @@ function PANEL:RefreshPlayers()
 	end
 
 	for id, data in ipairs( rows ) do
-		local row = vgui.Create( "GModMenuServerPlayerRow", self.Players )
+		local row = vgui.Create( "GModMenuServerPlayerRow", self.Players:GetCanvas() )
 		row:SetSize( rowW, t.Popups.CompactRowHeight )
 		row:SetPos( 0, headerH + ( id - 1 ) * step )
 		row:SetPlayerData( data )

@@ -279,7 +279,7 @@ function PANEL:Refresh()
 	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
 
 	if ( #list == 0 ) then
-		local empty = vgui.Create( "EditablePanel", self.Scroll )
+		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
 		empty:SetSize( rowW, ng.MapRowHeight )
 		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
@@ -295,7 +295,7 @@ function PANEL:Refresh()
 	self.Scroll:GetCanvas():SetTall( canvasTall )
 
 	for id, server in ipairs( list ) do
-		local row = vgui.Create( "GModMenuServerRow", self.Scroll )
+		local row = vgui.Create( "GModMenuServerRow", self.Scroll:GetCanvas() )
 		row:SetSize( rowW, t.Servers.RowHeight )
 		row:SetPos( ng.Pad, ( id - 1 ) * step )
 		row:SetServer( server, server.address == GModMenuStore.ServerSelected )

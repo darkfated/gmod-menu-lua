@@ -120,7 +120,7 @@ function PANEL:Refresh()
 	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
 
 	if ( #favorites == 0 ) then
-		local empty = vgui.Create( "EditablePanel", self.Scroll )
+		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
 		empty:SetSize( rowW, rowH )
 		empty:SetPos( ng.Pad, ng.Pad )
 		empty.Paint = function( _, w, h )
@@ -130,7 +130,7 @@ function PANEL:Refresh()
 	end
 
 	for id, server in ipairs( favorites ) do
-		local row = vgui.Create( "GModMenuServerFavoriteRow", self.Scroll )
+		local row = vgui.Create( "GModMenuServerFavoriteRow", self.Scroll:GetCanvas() )
 		row:SetSize( rowW, rowH )
 		row:SetPos( ng.Pad, ng.Pad + ( id - 1 ) * ( rowH + gap ) )
 		row:SetServer( server )

@@ -171,7 +171,7 @@ function PANEL:Refresh()
 	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
 
 	if ( #filtered == 0 ) then
-		local empty = vgui.Create( "EditablePanel", self.Scroll )
+		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
 		empty:SetSize( rowW, ng.MapRowHeight )
 		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
@@ -180,7 +180,7 @@ function PANEL:Refresh()
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
 	else
 		for id, entry in ipairs( filtered ) do
-			local row = vgui.Create( "GModMenuServerGamemodeRow", self.Scroll )
+			local row = vgui.Create( "GModMenuServerGamemodeRow", self.Scroll:GetCanvas() )
 			row:SetSize( rowW, ng.MapRowHeight )
 			row:SetPos( ng.Pad, ( id - 1 ) * step )
 			row:SetData( entry, false )
