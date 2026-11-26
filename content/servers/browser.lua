@@ -72,7 +72,7 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 
 	local flag = string.lower( loc or "" )
 	if ( !string.match( flag, "^[a-z]+$" ) ) then flag = "" end
-	if ( flag == "eu" ) then flag = "en" end
+	if ( flag == "eu" ) then flag = "europeanunion" end
 
 	local currentVersion = Number( VERSION )
 	local version = Number( netVersion )
@@ -341,6 +341,15 @@ local function Matches( server )
 	if ( filters.HidePassword && server.pass ) then return false end
 	if ( filters.HideOutdated && server.version_c < 0 ) then return false end
 	if ( filters.Flags[ server.category ] ) then return false end
+
+	local countries = filters.Countries or {}
+	for code, allowed in pairs( countries ) do
+		if ( allowed == false ) then
+			local flag = server.flag or ""
+			if ( flag != "" && countries[ flag ] == false ) then return false end
+			break
+		end
+	end
 
 	return true
 

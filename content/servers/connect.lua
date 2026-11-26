@@ -15,7 +15,7 @@ function PANEL:Init()
 	self.Title = vgui.Create( "DLabel", self )
 	self.Title:SetFont( t.Fonts.Title )
 	self.Title:SetTextColor( ng.Text )
-	self.Title:SetText( "Direct Connect" )
+	self.Title:SetText( "Common" )
 
 	self.SortLabel = vgui.Create( "DLabel", self )
 	self.SortLabel:SetFont( ng.ControlFont )
@@ -27,6 +27,21 @@ function PANEL:Init()
 	self.Sort:SetSelected( GModMenuStore.ServerGamemodeSort or "players" )
 	self.Sort.OnSelect = function( value )
 		GModMenuStore.SetServerGamemodeSort( value )
+	end
+
+	self.Regions = vgui.Create( "GModMenuButton", self )
+	self.Regions:UsePopupStyle( true )
+	self.Regions:SetFont( ng.ControlFont )
+	self.Regions:SetButtonText( "Regions" )
+	self.Regions:SetTall( ng.ButtonHeight )
+	self.Regions.Action = function()
+		local popup = GModMenuContext.GetPopup( "regions" )
+		if ( IsValid( popup ) ) then
+			popup:BindAnchorButton( self.Regions, self.Regions )
+			popup:SetAnchorDirection( "below", "start" )
+			popup:SetAnchorWidth( self.Regions:GetWide() )
+			popup:Toggle()
+		end
 	end
 
 	self.IPEntry = vgui.Create( "GModMenuTextEntry", self )
@@ -95,6 +110,10 @@ function PANEL:PerformLayout( w, h )
 
 	self.Sort:SetPos( pad, y )
 	self.Sort:SetSize( innerW, ng.DropdownHeight )
+	y = y + ng.DropdownHeight + gap
+
+	self.Regions:SetPos( pad, y )
+	self.Regions:SetSize( innerW, btnH )
 
 	local legacyY = h - pad - btnH
 	local joinY = legacyY - gap - btnH

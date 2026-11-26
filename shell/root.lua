@@ -38,7 +38,8 @@ function PANEL:Init()
 		languages = vgui.Create( "GModMenuLanguageCatalogPopup", self ),
 		games = vgui.Create( "GModMenuGameCatalogPopup", self ),
 		kinect = vgui.Create( "GModMenuKinectPopup", self ),
-		filters = vgui.Create( "GModMenuServerFiltersPopup", self )
+		filters = vgui.Create( "GModMenuServerFiltersPopup", self ),
+		regions = vgui.Create( "GModMenuServerRegionsPopup", self )
 	}
 
 	for name, popup in pairs( self.Popups ) do

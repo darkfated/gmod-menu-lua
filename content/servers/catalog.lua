@@ -1,3 +1,65 @@
+local COUNTRY = {}
+
+function COUNTRY:Init()
+
+	self:SetSize( GModMenuTheme.Popups.FlagCellWidth, GModMenuTheme.Popups.FlagCellHeight )
+	self:SetMouseInputEnabled( true )
+	self.Code = ""
+
+end
+
+function COUNTRY:Paint( w, h )
+
+	local t = GModMenuTheme
+	local countries = GModMenuStore.ServerFilters.Countries or {}
+	local hasFilter = table.Count( countries ) > 0
+	local selected = !hasFilter || countries[ self.Code ] != false
+
+	if ( selected ) then
+		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupActive )
+	elseif ( self.Hovered ) then
+		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover )
+	end
+
+	local fx = math.floor( ( w - t.Icons.FlagWidth ) / 2 )
+	local fy = math.floor( ( h - t.Icons.FlagHeight ) / 2 )
+
+	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
+
+	local mat = GModMenuAssets.GetFlag( self.Code )
+	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+		surface.SetDrawColor( 255, 255, 255, selected && 255 || 100 )
+		surface.SetMaterial( mat )
+		surface.DrawTexturedRect( fx, fy, t.Icons.FlagWidth, t.Icons.FlagHeight )
+	end
+
+end
+
+function COUNTRY:OnCursorEntered()
+	self:SetCursor( "hand" )
+end
+
+function COUNTRY:OnCursorExited()
+	self:SetCursor( "arrow" )
+end
+
+function COUNTRY:OnMousePressed( mouse )
+
+	if ( mouse != MOUSE_LEFT || self.Code == "" ) then return end
+
+	local filters = table.Copy( GModMenuStore.ServerFilters )
+	filters.Countries = table.Copy( filters.Countries or {} )
+	local hasFilter = table.Count( filters.Countries ) > 0
+	local current = !hasFilter || filters.Countries[ self.Code ] != false
+	filters.Countries[ self.Code ] = !current
+	GModMenuStore.SetServerFilters( filters )
+
+	return true
+
+end
+
+vgui.Register( "GModMenuServerCountryFlag", COUNTRY, "EditablePanel" )
+
 local ROW = {}
 
 function ROW:Init()
@@ -100,6 +162,12 @@ function PANEL:Init()
 	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
 	self:SetHeaderText( language.GetPhrase( "servers_gamemodes" ) )
 
+	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
+	self.Toolbar:SetMode( "gamemodes" )
+	self.Toolbar.OnSearch = function( value )
+		self:SetSearchText( value or "" )
+	end
+
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
@@ -112,12 +180,17 @@ end
 function PANEL:ApplyFrame( x, y, w, h )
 
 	local ng = GModMenuTheme.NewGame
+	local gap = ng.CategoryGap
+	local toolbarY = ng.Row + gap
+	local toolbarH = ng.Row
+	local scrollY = toolbarY + toolbarH + gap * 2
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
 
-	self.Scroll:SetPos( 0, ng.Row )
-	self.Scroll:SetSize( w, math.max( 0, h - ng.Row ) )
+	self.Toolbar:ApplyFrame( 0, toolbarY, w, toolbarH )
+	self.Scroll:SetPos( 0, scrollY )
+	self.Scroll:SetSize( w, math.max( 0, h - scrollY ) )
 
 	self:Refresh()
 
@@ -152,8 +225,7 @@ function PANEL:Refresh()
 	self.Rows = {}
 
 	local step = ng.MapRowHeight + ng.MapRowGap
-	local canvasTall = #filtered == 0 && ( ng.Pad * 2 + ng.MapRowHeight ) || ( ng.Pad * 2 + #filtered * ng.MapRowHeight + math.max( 0, #filtered - 1 ) * ng.MapRowGap )
-	self.Scroll:GetCanvas():SetTall( canvasTall )
+
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
@@ -161,25 +233,24 @@ function PANEL:Refresh()
 	if ( #filtered == 0 ) then
 		local empty = vgui.Create( "EditablePanel", self.Scroll )
 		empty:SetSize( rowW, ng.MapRowHeight )
-		empty:SetPos( ng.Pad, ng.Pad )
+		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
 			draw.SimpleText( language.GetPhrase( "servers_gamemodes.subtitle" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		end
-		self.Scroll:GetVBar():SetScroll( 0 )
-		return
-	end
-
-	for id, entry in ipairs( filtered ) do
-		local row = vgui.Create( "GModMenuServerGamemodeRow", self.Scroll )
-		row:SetSize( rowW, ng.MapRowHeight )
-		row:SetPos( ng.Pad, ng.Pad + ( id - 1 ) * step )
-		row:SetData( entry, false )
-		row.OnSelect = function( name )
-			if ( self.OnSelect ) then self.OnSelect( name ) end
+		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
+	else
+		for id, entry in ipairs( filtered ) do
+			local row = vgui.Create( "GModMenuServerGamemodeRow", self.Scroll )
+			row:SetSize( rowW, ng.MapRowHeight )
+			row:SetPos( ng.Pad, ( id - 1 ) * step )
+			row:SetData( entry, false )
+			row.OnSelect = function( name )
+				if ( self.OnSelect ) then self.OnSelect( name ) end
+			end
+			table.insert( self.Rows, row )
 		end
-		table.insert( self.Rows, row )
+		self.Scroll:GetCanvas():SetTall( #filtered * ng.MapRowHeight + math.max( 0, #filtered - 1 ) * ng.MapRowGap + ng.Pad )
 	end
-
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
@@ -188,6 +259,7 @@ end
 
 function PANEL:RefreshLocalization()
 
+	self.Toolbar:RefreshLocalization()
 	self:Refresh()
 
 end

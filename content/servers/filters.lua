@@ -96,7 +96,7 @@ end
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Servers.FilterWidth )
+	self:SetWide( GModMenuTheme.Popups.Width )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 	self:RefreshContent()
@@ -125,7 +125,6 @@ function PANEL:RefreshContent()
 		{ key = "other", label = "gmfltr_hide_other" },
 		{ key = "none", label = "gmfltr_hide_none" }
 	}
-
 	local gap = t.Spacing.S
 	local contentH = #numbers * t.Popups.RowHeight + math.max( 0, #numbers - 1 ) * gap
 	contentH = contentH + t.Servers.Gap + #toggles * t.Popups.CompactRowHeight + math.max( 0, #toggles - 1 ) * gap
@@ -197,6 +196,8 @@ function PANEL:RefreshContent()
 		end
 		self.Scroll:AddItem( check )
 	end
+
+	-- Countries moved to server catalog page
 
 	self:UpdatePosition()
 

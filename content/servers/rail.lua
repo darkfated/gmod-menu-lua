@@ -79,34 +79,17 @@ function PANEL:Init()
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	self.RefreshButton = vgui.Create( "GModMenuButton", self )
-	self.RefreshButton:UsePopupStyle( true )
-	self.RefreshButton:SetFont( GModMenuTheme.Fonts.Control )
-	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
-	self.RefreshButton.Action = function()
-		if ( GModMenuServerBrowser.IsRefreshing() ) then
-			GModMenuServerBrowser.Stop()
-		else
-			GModMenuServerBrowser.Refresh()
-		end
-	end
-
-	self.Search = vgui.Create( "GModMenuTextEntry", self )
-	self.Search:SetFont( GModMenuTheme.Fonts.Title )
-	self.Search:SetPlaceholderText( language.GetPhrase( "gmsearch_placeholder" ) )
-	self.Search:SetInputStyle( "search" )
-	self.Search.OnChange = function()
-		if ( self.OnSearch ) then self.OnSearch( self.Search:GetValue() or "" ) end
-	end
-
 	self.Back = vgui.Create( "GModMenuButton", self )
 	self.Back:UsePopupStyle( true )
 	self.Back:SetFont( GModMenuTheme.Fonts.Title )
 	self.Back:BindLocalizationKey( "back_to_main_menu" )
 	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
 	self.Back.Action = function()
-		GModMenuStore.SetServerGamemode( "" )
-		GModMenuPages.Show( "main" )
+		if ( GModMenuStore.ServerGamemode != "" ) then
+			GModMenuStore.SetServerGamemode( "" )
+		else
+			GModMenuPages.Show( "main" )
+		end
 	end
 
 end
@@ -130,17 +113,9 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:SetSize( w, h )
 
 	local backY = h - ng.ButtonHeight
-	local refreshY = backY - ng.CategoryGap - ng.Row
-	local searchY = refreshY - ng.CategoryGap - ng.SearchHeight
 
 	self.Scroll:SetPos( 0, 0 )
-	self.Scroll:SetSize( w, math.max( 0, searchY - ng.CategoryGap ) )
-
-	self.Search:SetPos( 0, searchY )
-	self.Search:SetSize( w, ng.SearchHeight )
-
-	self.RefreshButton:SetPos( 0, refreshY )
-	self.RefreshButton:SetSize( w, ng.Row )
+	self.Scroll:SetSize( w, math.max( 0, backY - ng.CategoryGap ) )
 
 	self.Back:SetPos( 0, backY )
 	self.Back:SetSize( w, ng.ButtonHeight )
@@ -175,24 +150,17 @@ function PANEL:Refresh()
 	for id, item in ipairs( self.Items ) do
 		if ( item.Source != "" ) then item:SetActive( item.Source == source ) end
 	end
-	local refreshing = GModMenuServerBrowser.IsRefreshing()
-	self.RefreshButton:BindLocalizationKey( refreshing && "servers_stoprefresh" || "servers_refresh" )
+
+	local inServers = GModMenuStore.ServerGamemode != ""
+	self.Back:BindLocalizationKey( inServers && "return_to_gamemodes" || "back_to_main_menu" )
 	self:LayoutItems()
 
 end
 
 function PANEL:RefreshLocalization()
-
-	if ( GModMenuStore.ServerGamemode == "" ) then
-		self.Search:SetPlaceholderText( language.GetPhrase( "gmsearch_placeholder" ) )
-	else
-		self.Search:SetPlaceholderText( language.GetPhrase( "svsearch_placeholder" ) )
-	end
-
 end
 
 function PANEL:SetSearchText( text )
-	self.Search:SetText( text or "" )
 end
 
 vgui.Register( "GModMenuServerRail", PANEL, "GModMenuCard" )

@@ -21,13 +21,7 @@ function PANEL:Init()
 		item.Source = data.source
 	end
 
-	self.Rail.OnSearch = function( text )
-		if ( GModMenuStore.ServerGamemode == "" ) then
-			self.Catalog:SetSearchText( text )
-		else
-			GModMenuStore.SetServerSearch( text )
-		end
-	end
+	-- search moved to content toolbars
 
 	self.Catalog = vgui.Create( "GModMenuServerCatalog", self )
 	GModMenuContext.BindPanel( "ServerCatalog", self.Catalog )
@@ -57,9 +51,7 @@ function PANEL:Init()
 			self:InvalidateLayout( true )
 		end
 	end
-	self.List.Toolbar.OnBack = function()
-		GModMenuStore.SetServerGamemode( "" )
-	end
+	-- catalog owns its toolbar
 
 	self.List.OnSelect = function( address )
 		GModMenuStore.SetSelectedServer( address )
@@ -96,20 +88,21 @@ function PANEL:RefreshFromStore()
 	if ( gamemode != self.ViewGamemode ) then self.ShowRightPanel = false end
 	self.ViewGamemode = gamemode
 
+	-- catalog toolbar refreshes with catalog
+
 	if ( gamemode == "" ) then
-		self.Rail.Search:SetPlaceholderText( language.GetPhrase( "gmsearch_placeholder" ) )
 		self.Catalog:SetVisible( true )
 		self.List:SetVisible( false )
 		self.Details:SetVisible( false )
 		self.Details:SetServer( nil )
+		if ( self.FrameW > 0 ) then self:LayoutPage() end
+		self:InvalidateLayout( true )
 		return
 	end
 
-	self.Rail.Search:SetPlaceholderText( language.GetPhrase( "svsearch_placeholder" ) )
 	self.Catalog:SetVisible( false )
 	self.List:SetVisible( true )
 	self.Details:SetVisible( true )
-	self.List:Refresh()
 
 	local server = GModMenuStore.FindServer( GModMenuStore.ServerSelected )
 	if ( !server ) then
@@ -117,7 +110,10 @@ function PANEL:RefreshFromStore()
 		server = visible[ 1 ]
 		if ( server ) then GModMenuStore.SetSelectedServer( server.address ) end
 	end
+
+	if ( self.FrameW > 0 ) then self:LayoutPage() end
 	self.Details:SetServer( server )
+	self:InvalidateLayout( true )
 
 end
 

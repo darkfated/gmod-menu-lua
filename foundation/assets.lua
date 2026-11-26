@@ -77,10 +77,10 @@ function Assets.GetFlag( name )
 
 	if ( !name || name == "" ) then name = "unk_flag" end
 
-	local mat = Assets.GetMaterial( "gmod_menu_lua/flags/" .. name .. ".png" )
+	local mat = Assets.GetMaterial( "flags16/" .. name .. ".png" )
 	if ( Assets.IsMaterialReady( mat ) ) then return mat end
 
-	return Assets.GetMaterial( "gmod_menu_lua/flags/unk_flag.png" )
+	return Assets.GetMaterial( "flags16/unk_flag.png" )
 
 end
 

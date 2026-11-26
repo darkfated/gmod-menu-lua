@@ -51,6 +51,7 @@ include( "content/servers/details.lua" )
 include( "content/servers/connect.lua" )
 include( "content/servers/toolbar.lua" )
 include( "content/servers/filters.lua" )
+include( "content/servers/regions.lua" )
 
 include( "pages/base.lua" )
 include( "pages/main.lua" )

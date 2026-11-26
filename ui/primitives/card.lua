@@ -10,6 +10,9 @@ function PANEL:Init()
 	self.HeaderBadge = ""
 	self.HeaderFont = t.Fonts.Title
 	self.Frameless = false
+	self.HeaderIcon = nil
+	self.HeaderIconW = 0
+	self.HeaderIconH = 0
 
 end
 
@@ -54,9 +57,20 @@ function PANEL:Paint( w, h )
 		badgeX = w - badgeW - ng.HeaderInset
 	end
 
-	local labelW = math.max( 0, badgeX - ng.HeaderInset * 2 )
+	local iconX = ng.HeaderInset
+	local textX = ng.HeaderInset
+	local iconW = self.HeaderIconW or 0
+	local iconH = self.HeaderIconH or 0
+	if ( GModMenuAssets.IsMaterialReady( self.HeaderIcon ) && iconW > 0 && iconH > 0 ) then
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetMaterial( self.HeaderIcon )
+		surface.DrawTexturedRect( iconX, math.floor( ( self.HeaderHeight - iconH ) / 2 ), iconW, iconH )
+		textX = iconX + iconW + t.Spacing.S
+	end
+
+	local labelW = math.max( 0, badgeX - textX - ng.HeaderInset )
 	local label = GModMenuLayout.TruncateText( self.HeaderText, self.HeaderFont, labelW )
-	draw.SimpleText( label, self.HeaderFont, ng.HeaderInset, self.HeaderHeight / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( label, self.HeaderFont, textX, self.HeaderHeight / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	if ( self.HeaderBadge == "" ) then return end
 

@@ -174,17 +174,31 @@ end
 
 function PANEL:RefreshPlayers()
 
+	local scroll = self.Players:GetVBar():GetScroll()
 	self.Players:Clear()
 
 	local server = self.Server
-	if ( !server || GModMenuStore.ServerPlayersAddress != server.address ) then return end
+	if ( !server || GModMenuStore.ServerPlayersAddress != server.address ) then
+		self.Players:InvalidateLayout( true )
+		self.Players:PerformLayoutInternal()
+		self.Players:GetVBar():SetScroll( 0 )
+		return
+	end
+
+	local rows = GModMenuStore.ServerPlayers
+	local t = GModMenuTheme
+	local step = t.Popups.CompactRowHeight + t.Spacing.XS
+	local headerH = t.Popups.CompactRowHeight + t.Spacing.XS
+	local canvasTall = headerH + #rows * t.Popups.CompactRowHeight + math.max( 0, #rows - 1 ) * t.Spacing.XS
+
+	self.Players:InvalidateLayout( true )
+	self.Players:PerformLayoutInternal()
+	local rowW = math.max( 0, self.Players:GetCanvas():GetWide() )
 
 	local header = vgui.Create( "EditablePanel", self.Players )
-	header:SetTall( GModMenuTheme.Popups.CompactRowHeight )
-	header:Dock( TOP )
-	header:DockMargin( 0, 0, 0, GModMenuTheme.Spacing.XS )
+	header:SetSize( rowW, t.Popups.CompactRowHeight )
+	header:SetPos( 0, 0 )
 	header.Paint = function( _, w, h )
-		local t = GModMenuTheme
 		local ng = t.NewGame
 		local pad = t.Spacing.S
 		local scoreX = math.floor( w * 0.62 )
@@ -195,16 +209,18 @@ function PANEL:RefreshPlayers()
 		draw.SimpleText( language.GetPhrase( "playerlist_score" ), t.Fonts.Body, scoreX, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		draw.SimpleText( language.GetPhrase( "playerlist_time" ), t.Fonts.Body, timeX, h / 2, ng.Label, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
-	self.Players:AddItem( header )
 
-	local rows = GModMenuStore.ServerPlayers
 	for id, data in ipairs( rows ) do
 		local row = vgui.Create( "GModMenuServerPlayerRow", self.Players )
+		row:SetSize( rowW, t.Popups.CompactRowHeight )
+		row:SetPos( 0, headerH + ( id - 1 ) * step )
 		row:SetPlayerData( data )
-		row:Dock( TOP )
-		row:DockMargin( 0, 0, 0, id < #rows && GModMenuTheme.Spacing.XS || 0 )
-		self.Players:AddItem( row )
 	end
+
+	self.Players:GetCanvas():SetTall( canvasTall )
+	self.Players:InvalidateLayout( true )
+	self.Players:PerformLayoutInternal()
+	self.Players:GetVBar():SetScroll( math.min( scroll, self.Players:GetVBar().CanvasSize or scroll ) )
 
 end
 

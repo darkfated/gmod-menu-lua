@@ -82,6 +82,8 @@ BindPopupRefresh( "LanguageChanged", "LanguagesPopupApplyActive", "languages" )
 BindPopupRefresh( "KinectChanged", "KinectPopupApplyAvailability", "kinect" )
 BindPopupRefresh( "LanguageChanged", "KinectPopupApplyLanguage", "kinect" )
 BindPopupRefresh( "LanguageChanged", "ServerFiltersPopupApplyLanguage", "filters" )
+BindPopupRefresh( "ServerViewChanged", "ServerRegionsPopupApplyView", "regions" )
+BindPopupRefresh( "ServersChanged", "ServerRegionsPopupApplyServers", "regions" )
 
 GModMenuEvents.Listen( "ScreenResized", "PopupsUpdatePositions", function()
 	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )

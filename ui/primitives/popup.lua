@@ -10,6 +10,9 @@ function POPUP:Init()
 
 	self.AnchorButton = nil
 	self.AnchorOrigin = nil
+	self.AnchorDirection = "left"
+	self.AnchorAlign = "start"
+	self.AnchorWidth = nil
 	self.ContentPadding = GModMenuTheme.Spacing.S
 
 end
@@ -33,6 +36,22 @@ function POPUP:ApplyContentWidth( contentWidth )
 
 end
 
+function POPUP:SetAnchorDirection( direction, align )
+
+	self.AnchorDirection = direction or "left"
+	if ( align ) then self.AnchorAlign = align end
+	self:UpdatePosition()
+
+end
+
+function POPUP:SetAnchorWidth( width )
+
+	self.AnchorWidth = width
+	if ( width ) then self:SetWide( width ) end
+	self:UpdatePosition()
+
+end
+
 function POPUP:BindAnchorButton( button, origin )
 
 	self.AnchorButton = button
@@ -49,9 +68,23 @@ function POPUP:UpdatePosition()
 
 	if ( IsValid( self.AnchorButton ) && IsValid( self.AnchorOrigin ) ) then
 		local buttonX, buttonY = self.AnchorButton:LocalToScreen( 0, 0 )
-
 		local x = buttonX - w - t.Popups.AnchorGap
 		local y = buttonY
+
+		if ( self.AnchorDirection == "below" ) then
+			if ( self.AnchorWidth ) then w = self.AnchorWidth self:SetWide( w ) end
+			x = buttonX
+			if ( self.AnchorAlign == "end" ) then x = buttonX + self.AnchorButton:GetWide() - w end
+			y = buttonY + self.AnchorButton:GetTall() + t.Popups.AnchorGap
+		elseif ( self.AnchorDirection == "above" ) then
+			if ( self.AnchorWidth ) then w = self.AnchorWidth self:SetWide( w ) end
+			x = buttonX
+			if ( self.AnchorAlign == "end" ) then x = buttonX + self.AnchorButton:GetWide() - w end
+			y = buttonY - h - t.Popups.AnchorGap
+		elseif ( self.AnchorDirection == "right" ) then
+			x = buttonX + self.AnchorButton:GetWide() + t.Popups.AnchorGap
+			y = buttonY
+		end
 
 		self:SetPos(
 			math.Clamp( x, margin, math.max( margin, ScrW() - w - margin ) ),

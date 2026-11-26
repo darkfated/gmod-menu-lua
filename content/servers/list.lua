@@ -213,6 +213,7 @@ function PANEL:Init()
 	self:SetHeaderText( "Servers" )
 
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
+	self.Toolbar:SetMode( "servers" )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
@@ -232,7 +233,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 	local toolbarY = ng.Row + ng.CategoryGap
 	local toolbarH = ng.Row
-	local scrollY = toolbarY + toolbarH + ng.CategoryGap
+	local scrollY = toolbarY + toolbarH + ng.CategoryGap * 2
 
 	self.Toolbar:ApplyFrame( 0, toolbarY, w, toolbarH )
 
@@ -249,7 +250,29 @@ function PANEL:Refresh()
 	local ng = t.NewGame
 	local list = GModMenuServerBrowser.GetVisibleServers()
 
-	self:SetHeaderText( language.GetPhrase( "servers_servers" ) )
+	local gm = GModMenuStore.ServerGamemode or ""
+	local title = gm
+	local icon = nil
+	if ( gm == "" || gm == "__unknown__" ) then
+		title = gm == "__unknown__" && language.GetPhrase( "server_gamemode_unreachable" ) || language.GetPhrase( "servers_servers" )
+	else
+		for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
+			if ( gamemode.name == gm ) then
+				title = gamemode.title or gm
+				break
+			end
+		end
+		icon = GModMenuAssets.GetGamemodeIcon( gm )
+	end
+
+	self:SetHeaderText( title )
+	if ( GModMenuAssets.IsMaterialReady( icon ) ) then
+		self.HeaderIcon = icon
+		self.HeaderIconW = GModMenuTheme.Icons.Gamemode
+		self.HeaderIconH = GModMenuTheme.Icons.Gamemode
+	else
+		self.HeaderIcon = nil
+	end
 	self:SetHeaderBadge( #list .. " " .. language.GetPhrase( "servers_server" .. ( #list == 1 && "" || "s" ) ) )
 
 	local scroll = self.Scroll:GetVBar():GetScroll()
@@ -263,23 +286,23 @@ function PANEL:Refresh()
 	if ( #list == 0 ) then
 		local empty = vgui.Create( "EditablePanel", self.Scroll )
 		empty:SetSize( rowW, ng.MapRowHeight )
-		empty:SetPos( ng.Pad, ng.Pad )
+		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
 			draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		end
-		self.Scroll:GetCanvas():SetTall( ng.Pad * 2 + ng.MapRowHeight )
+		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
 		self.Scroll:GetVBar():SetScroll( 0 )
 		return
 	end
 
 	local step = t.Servers.RowHeight + ng.MapRowGap
-	local canvasTall = ng.Pad * 2 + #list * t.Servers.RowHeight + math.max( 0, #list - 1 ) * ng.MapRowGap
+	local canvasTall = #list * t.Servers.RowHeight + math.max( 0, #list - 1 ) * ng.MapRowGap + ng.Pad
 	self.Scroll:GetCanvas():SetTall( canvasTall )
 
 	for id, server in ipairs( list ) do
 		local row = vgui.Create( "GModMenuServerRow", self.Scroll )
 		row:SetSize( rowW, t.Servers.RowHeight )
-		row:SetPos( ng.Pad, ng.Pad + ( id - 1 ) * step )
+		row:SetPos( ng.Pad, ( id - 1 ) * step )
 		row:SetServer( server, server.address == GModMenuStore.ServerSelected )
 		row.OnSelect = function( address )
 			if ( self.OnSelect ) then self.OnSelect( address ) end

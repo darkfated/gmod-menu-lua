@@ -13,22 +13,34 @@ function PANEL:Init()
 	local t = GModMenuTheme
 
 	self:SetMouseInputEnabled( true )
-	self.OnBack = nil
-
-	self.Back = vgui.Create( "GModMenuButton", self )
-	self.Back:UsePopupStyle( true )
-	self.Back:SetFont( t.Fonts.Control )
-	self.Back:SetTall( t.NewGame.Row )
-	self.Back.Action = function()
-		if ( self.OnBack ) then self.OnBack() end
-	end
+	self.ShowSort = true
+	self.ShowFilters = true
+	self.SearchPlaceholderKey = "svsearch_placeholder"
+	self.OnSearch = nil
 
 	self.Search = vgui.Create( "GModMenuTextEntry", self )
 	self.Search:SetFont( t.Fonts.Control )
-	self.Search:SetPlaceholderText( language.GetPhrase( "svsearch_placeholder" ) )
+	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
-		GModMenuStore.SetServerSearch( self.Search:GetValue() )
+		local value = self.Search:GetValue() or ""
+		if ( self.OnSearch ) then
+			self.OnSearch( value )
+		else
+			GModMenuStore.SetServerSearch( value )
+		end
+	end
+
+	self.RefreshButton = vgui.Create( "GModMenuButton", self )
+	self.RefreshButton:UsePopupStyle( true )
+	self.RefreshButton:SetFont( t.Fonts.Control )
+	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
+	self.RefreshButton.Action = function()
+		if ( GModMenuServerBrowser.IsRefreshing() ) then
+			GModMenuServerBrowser.Stop()
+		else
+			GModMenuServerBrowser.Refresh()
+		end
 	end
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
@@ -43,7 +55,10 @@ function PANEL:Init()
 	self.Filters:SetButtonText( "Filters" )
 	self.Filters.Action = function()
 		local popup = GModMenuContext.GetPopup( "filters" )
-		if ( IsValid( popup ) ) then popup:Toggle() end
+		if ( IsValid( popup ) ) then
+			popup:SetAnchorDirection( "below", "end" )
+			popup:Toggle()
+		end
 	end
 	self.Filters.OnMousePressed = function( button, mouse )
 		if ( mouse != MOUSE_LEFT ) then return end
@@ -59,6 +74,17 @@ function PANEL:Init()
 
 end
 
+function PANEL:SetMode( mode )
+
+	self.ShowSort = mode != "gamemodes"
+	self.ShowFilters = mode != "gamemodes"
+	self.SearchPlaceholderKey = mode == "gamemodes" && "gmsearch_placeholder" || "svsearch_placeholder"
+	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey ) )
+	if ( IsValid( self.Sort ) ) then self.Sort:SetVisible( self.ShowSort ) end
+	if ( IsValid( self.Filters ) ) then self.Filters:SetVisible( self.ShowFilters ) end
+
+end
+
 function PANEL:ApplyFrame( x, y, w, h )
 
 	local t = GModMenuTheme
@@ -71,84 +97,50 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:Refresh()
 
 	local usable = math.max( 0, w - gap * 2 )
-	local hasIcon = self.Back:HasIconTexture()
-	local iconW = hasIcon && ( t.Icons.Gamemode + t.Nav.TextGap ) || 0
-	local backText = self.Back.Text or ""
-	local backW = math.Clamp( GModMenuLayout.MeasureTextWidth( backText, t.Fonts.Control ) + ng.HeaderInset * 2 + iconW, 96, 260 )
-	local filterW = math.min( 112, math.max( 88, math.floor( usable * 0.12 ) ) )
-	local sortW = math.min( 176, math.max( 136, math.floor( usable * 0.2 ) ) )
-	local gapTotal = gap * 2 + gap
-	local searchW = usable - backW - filterW - sortW - gapTotal
-
-	if ( searchW < 120 ) then
-		local overflow = 120 - searchW
-		local takeSort = math.min( overflow, math.max( 0, sortW - 112 ) )
-		sortW = sortW - takeSort
-		overflow = overflow - takeSort
-		local takeBack = math.min( overflow, math.max( 0, backW - 96 ) )
-		backW = backW - takeBack
-		overflow = overflow - takeBack
-		local takeFilter = math.min( overflow, math.max( 0, filterW - 80 ) )
-		filterW = filterW - takeFilter
-		searchW = math.max( 80, usable - backW - filterW - sortW - gapTotal )
-	end
+	local refreshLabel = language.GetPhrase( "servers_refresh" )
+	local stopLabel = language.GetPhrase( "servers_stoprefresh" )
+	local refreshW = math.Clamp( math.max( GModMenuLayout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( stopLabel, t.Fonts.Control ) ) + ng.HeaderInset * 2, 132, 196 )
+	local sortW = self.ShowSort && math.Clamp( refreshW, 132, 180 ) || 0
+	local filterW = self.ShowFilters && math.Clamp( refreshW, 132, 180 ) || 0
+	local controlCount = 1 + ( self.ShowSort && 1 || 0 ) + ( self.ShowFilters && 1 || 0 )
+	local searchW = math.max( 80, usable - refreshW - sortW - filterW - gap * controlCount )
 
 	local rowH = math.min( ng.Row, h )
 	local yCenter = math.floor( ( h - rowH ) / 2 )
 	local xPos = gap
 
-	self.Back:SetPos( xPos, yCenter )
-	self.Back:SetSize( backW, rowH )
-	xPos = xPos + backW + gap
-
 	self.Search:SetPos( xPos, yCenter )
 	self.Search:SetSize( searchW, rowH )
 	xPos = xPos + searchW + gap
 
-	self.Sort:SetPos( xPos, yCenter )
-	self.Sort:SetSize( sortW, rowH )
+	self.RefreshButton:SetPos( xPos, yCenter )
+	self.RefreshButton:SetSize( refreshW, rowH )
+	xPos = xPos + refreshW + gap
 
-	self.Filters:SetPos( w - gap - filterW, yCenter )
-	self.Filters:SetSize( filterW, rowH )
+	if ( self.ShowSort ) then
+		self.Sort:SetPos( xPos, yCenter )
+		self.Sort:SetSize( sortW, rowH )
+		xPos = xPos + sortW + gap
+	end
+
+	if ( self.ShowFilters ) then
+		self.Filters:SetPos( w - gap - filterW, yCenter )
+		self.Filters:SetSize( filterW, rowH )
+	end
 
 end
 
 function PANEL:Refresh()
 
-	local gm = GModMenuStore.ServerGamemode or ""
-	local text = gm
-	local iconName = gm
-	if ( gm == "" ) then
-		text = language.GetPhrase( "servers_gamemodes" )
-		iconName = ""
-	elseif ( gm == "__unknown__" ) then
-		text = language.GetPhrase( "server_gamemode_unreachable" )
-		iconName = ""
-	else
-		for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
-			if ( gamemode.name == gm ) then
-				text = gamemode.title or gm
-				break
-			end
-		end
-	end
-
-	local icon = iconName != "" && GModMenuAssets.GetGamemodeIcon( iconName ) || nil
-	if ( GModMenuAssets.IsMaterialReady( icon ) ) then
-		self.Back:SetIconMaterialAsset( icon, GModMenuTheme.Icons.Gamemode, GModMenuTheme.Icons.Gamemode, GModMenuTheme.Colors.White )
-	else
-		self.Back.Icon = nil
-		self.Back.IconColor = nil
-	end
-	self.Back:SetButtonText( text )
-	self.Back:InvalidateLayout( true )
 	self.Sort:SetSelected( GModMenuStore.ServerSort )
+	local refreshing = GModMenuServerBrowser.IsRefreshing()
+	self.RefreshButton:SetButtonText( language.GetPhrase( refreshing && "servers_stoprefresh" || "servers_refresh" ) )
 
 end
 
 function PANEL:RefreshLocalization()
 
-	self.Search:SetPlaceholderText( language.GetPhrase( "svsearch_placeholder" ) )
+	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey or "svsearch_placeholder" ) )
 	self:Refresh()
 
 end

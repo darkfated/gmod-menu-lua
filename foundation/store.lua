@@ -31,7 +31,8 @@ local Store = {
 		HideEmpty = false,
 		HidePassword = false,
 		HideOutdated = false,
-		Flags = { rp = false, pvp = false, pve = false, other = false, none = false }
+		Flags = { rp = false, pvp = false, pve = false, other = false, none = false },
+		Countries = {}
 	},
 	Maps = {},
 	Map = "gm_flatgrass",
@@ -235,6 +236,8 @@ function Store.SetServerFilters( filters )
 	for key, field in pairs( filters or {} ) do
 		if ( key == "Flags" ) then
 			value.Flags = table.Copy( field or {} )
+		elseif ( key == "Countries" ) then
+			value.Countries = table.Copy( field or {} )
 		else
 			value[ key ] = field
 		end
