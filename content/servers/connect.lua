@@ -89,6 +89,12 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 end
 
+function PANEL:HasRegions()
+
+	return #( GModMenuServerBrowser.GetRegionCodes and GModMenuServerBrowser.GetRegionCodes() or {} ) > 0
+
+end
+
 function PANEL:PerformLayout( w, h )
 
 	local t = GModMenuTheme
@@ -112,8 +118,15 @@ function PANEL:PerformLayout( w, h )
 	self.Sort:SetSize( innerW, ng.DropdownHeight )
 	y = y + ng.DropdownHeight + gap
 
-	self.Regions:SetPos( pad, y )
-	self.Regions:SetSize( innerW, btnH )
+	local showRegions = self:HasRegions()
+	self.Regions:SetVisible( showRegions )
+	if ( showRegions ) then
+		self.Regions:SetPos( pad, y )
+		self.Regions:SetSize( innerW, btnH )
+	else
+		local popup = GModMenuContext.GetPopup( "regions" )
+		if ( IsValid( popup ) ) then popup:Close() end
+	end
 
 	local legacyY = h - pad - btnH
 	local joinY = legacyY - gap - btnH

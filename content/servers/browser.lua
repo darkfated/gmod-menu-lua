@@ -458,6 +458,30 @@ function Browser.GamemodeStats()
 
 end
 
+function Browser.HasRegionFlag( flag )
+
+	return flag != "" && file.Exists( "materials/flags16/" .. flag .. ".png", "MOD" )
+
+end
+
+function Browser.GetRegionCodes()
+
+	local codes = {}
+	local seen = {}
+
+	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+		local flag = string.lower( server.flag or "" )
+		if ( flag != "" && !seen[ flag ] && Browser.HasRegionFlag( flag ) ) then
+			seen[ flag ] = true
+			table.insert( codes, flag )
+		end
+	end
+
+	table.sort( codes )
+	return codes
+
+end
+
 function Browser.IsRefreshing()
 	return GModMenuStore.ServerRefreshing
 end

@@ -319,6 +319,7 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
+	self.Toolbar:Refresh()
 
 end
 

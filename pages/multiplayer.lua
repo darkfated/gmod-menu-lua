@@ -111,7 +111,8 @@ function PANEL:RefreshFromStore()
 		if ( server ) then GModMenuStore.SetSelectedServer( server.address ) end
 	end
 
-	if ( self.FrameW > 0 ) then self:LayoutPage() end
+	if ( self:GetWide() > 0 ) then self:LayoutPage() end
+	self.List:Refresh()
 	self.Details:SetServer( server )
 	self:InvalidateLayout( true )
 

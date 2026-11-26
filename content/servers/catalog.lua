@@ -1,65 +1,3 @@
-local COUNTRY = {}
-
-function COUNTRY:Init()
-
-	self:SetSize( GModMenuTheme.Popups.FlagCellWidth, GModMenuTheme.Popups.FlagCellHeight )
-	self:SetMouseInputEnabled( true )
-	self.Code = ""
-
-end
-
-function COUNTRY:Paint( w, h )
-
-	local t = GModMenuTheme
-	local countries = GModMenuStore.ServerFilters.Countries or {}
-	local hasFilter = table.Count( countries ) > 0
-	local selected = !hasFilter || countries[ self.Code ] != false
-
-	if ( selected ) then
-		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupActive )
-	elseif ( self.Hovered ) then
-		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupHover )
-	end
-
-	local fx = math.floor( ( w - t.Icons.FlagWidth ) / 2 )
-	local fy = math.floor( ( h - t.Icons.FlagHeight ) / 2 )
-
-	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
-
-	local mat = GModMenuAssets.GetFlag( self.Code )
-	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
-		surface.SetDrawColor( 255, 255, 255, selected && 255 || 100 )
-		surface.SetMaterial( mat )
-		surface.DrawTexturedRect( fx, fy, t.Icons.FlagWidth, t.Icons.FlagHeight )
-	end
-
-end
-
-function COUNTRY:OnCursorEntered()
-	self:SetCursor( "hand" )
-end
-
-function COUNTRY:OnCursorExited()
-	self:SetCursor( "arrow" )
-end
-
-function COUNTRY:OnMousePressed( mouse )
-
-	if ( mouse != MOUSE_LEFT || self.Code == "" ) then return end
-
-	local filters = table.Copy( GModMenuStore.ServerFilters )
-	filters.Countries = table.Copy( filters.Countries or {} )
-	local hasFilter = table.Count( filters.Countries ) > 0
-	local current = !hasFilter || filters.Countries[ self.Code ] != false
-	filters.Countries[ self.Code ] = !current
-	GModMenuStore.SetServerFilters( filters )
-
-	return true
-
-end
-
-vgui.Register( "GModMenuServerCountryFlag", COUNTRY, "EditablePanel" )
-
 local ROW = {}
 
 function ROW:Init()
@@ -254,6 +192,7 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
+	self.Toolbar:Refresh()
 
 end
 
