@@ -159,7 +159,7 @@ function PANEL:RefreshFromStore()
 	local t = GModMenuTheme
 
 	self.Gamemode:SetIcon( GModMenuAssets.GetGamemodeIcon( GModMenuStore.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
-	self.Settings:SetIcon( GModMenuAssets.GetFlag( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
+	self.Settings:SetIcon( GModMenuAssets.GetLanguageIcon( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
 	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenuTheme.Colors.White )
 
 	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount or 0 ) )

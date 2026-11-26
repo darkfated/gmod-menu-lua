@@ -73,6 +73,17 @@ function Assets.GetGameIcon( folder )
 
 end
 
+function Assets.GetLanguageIcon( name )
+
+	if ( !name || name == "" ) then name = "en" end
+
+	local mat = Assets.GetMaterial( "resource/localization/" .. name .. ".png" )
+	if ( Assets.IsMaterialReady( mat ) ) then return mat end
+
+	return Assets.GetFlag( name )
+
+end
+
 function Assets.GetFlag( name )
 
 	if ( !name || name == "" ) then name = "unk_flag" end

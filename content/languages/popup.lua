@@ -24,7 +24,7 @@ function ROW:Paint( w, h )
 
 	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
 
-	local mat = GModMenuAssets.GetFlag( self.Lang )
+	local mat = GModMenuAssets.GetLanguageIcon( self.Lang )
 	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( mat )
