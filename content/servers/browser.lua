@@ -242,7 +242,6 @@ end
 function Browser.SetSource( source )
 
 	if ( !sources[ source ] ) then return end
-	if ( source == GModMenuStore.ServerSource && GModMenuStore.ServerRefreshing ) then return end
 
 	Browser.Stop()
 	GModMenuStore.SetServerGamemode( "" )
