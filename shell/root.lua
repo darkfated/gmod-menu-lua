@@ -14,6 +14,8 @@ function PANEL:Init()
 	self.LastIsFavorite = false
 	self.LastGameUIVisible = true
 	if ( gui.IsGameUIVisible ) then self.LastGameUIVisible = gui.IsGameUIVisible() end
+	self.LastScreenW = ScrW()
+	self.LastScreenH = ScrH()
 	self.NextStatePoll = 0
 
 	self.Background = vgui.Create( "GModMenuBackground", self )
@@ -125,11 +127,24 @@ function PANEL:LayoutRoot()
 
 end
 
+function PANEL:OnScreenSizeChanged()
+
+	self:ApplyScreenSize()
+
+end
+
 function PANEL:PerformLayout()
 	self:LayoutRoot()
 end
 
 function PANEL:Think()
+
+	local sw, sh = ScrW(), ScrH()
+	if ( sw != self.LastScreenW || sh != self.LastScreenH ) then
+		self.LastScreenW = sw
+		self.LastScreenH = sh
+		GModMenuEvents.Broadcast( "ScreenResized" )
+	end
 
 	if ( GModMenuBackdrop.HasAnimationOwner( "root" ) ) then
 		GModMenuBackdrop.Advance()

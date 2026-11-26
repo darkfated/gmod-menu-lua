@@ -213,12 +213,23 @@ function PANEL:Init()
 	end
 
 	self.SearchText = ""
+	self.ShowSettings = false
 
 	self.MapFrame = vgui.Create( "GModMenuCard", self )
 	self.MapFrame:SetFrameless( true )
 	self.Categories = vgui.Create( "GModMenuMapCategoryList", self )
 	self.Grid = vgui.Create( "GModMenuMapGrid", self )
 	self.Controls = vgui.Create( "GModMenuNewGameControls", self )
+
+	self.BackButton = vgui.Create( "GModMenuButton", self )
+	self.BackButton:UsePopupStyle( true )
+	self.BackButton:SetFont( GModMenuTheme.NewGame.ControlFont )
+	self.BackButton:SetTruncate( false )
+	self.BackButton:SetButtonText( "Back" )
+	self.BackButton.Action = function()
+		self.ShowSettings = false
+		self:InvalidateLayout( true )
+	end
 
 	GModMenuContext.BindPanel( "MapCategories", self.Categories )
 	GModMenuContext.BindPanel( "MapGrid", self.Grid )
@@ -234,6 +245,11 @@ function PANEL:Init()
 	end
 	self.Grid.OnStart = function()
 		self.Controls:StartGame()
+	end
+	self.Grid.OnSelect = function()
+		if ( !GModMenuLayout.GetNewGameMetrics( true ).narrow ) then return end
+		self.ShowSettings = true
+		self:InvalidateLayout( true )
 	end
 
 	GModMenuNewGameSettings.Load()
@@ -279,14 +295,38 @@ end
 
 function PANEL:LayoutPage()
 
-	local gm = GModMenuLayout.GetNewGameMetrics()
+	local narrow = GModMenuLayout.GetNewGameMetrics( true ).narrow
+	local showSettingsPanel = narrow && self.ShowSettings
+	local showListPanel = !showSettingsPanel
+	local gm = GModMenuLayout.GetNewGameMetrics( !narrow || showSettingsPanel )
 
-	self.MapFrame:SetPos( gm.mapX, gm.mapY )
-	self.MapFrame:SetSize( gm.mapW, gm.mapH )
+	self.MapFrame:SetVisible( showListPanel )
+	self.Categories:SetVisible( showListPanel )
+	self.Grid:SetVisible( showListPanel )
+	self.Controls:SetVisible( !narrow || showSettingsPanel )
+	self.BackButton:SetVisible( showSettingsPanel )
 
-	self.Categories:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
-	self.Grid:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH, gm )
-	self.Controls:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
+	if ( self.Controls:IsVisible() ) then
+		if ( showSettingsPanel ) then
+			local ng = GModMenuTheme.NewGame
+			local btnH = ng.ButtonHeight
+			local gap = ng.ControlGap
+			local btnW = math.max( 120, self.BackButton:GetContentWidth( ng.Pad ) )
+
+			self.BackButton:SetPos( gm.settingsX, gm.settingsY )
+			self.BackButton:SetSize( btnW, btnH )
+			self.Controls:ApplyFrame( gm.settingsX, gm.settingsY + btnH + gap, gm.settingsW, math.max( 0, gm.settingsH - btnH - gap ) )
+		else
+			self.Controls:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
+		end
+	end
+
+	if ( self.MapFrame:IsVisible() ) then
+		self.MapFrame:SetPos( gm.mapX, gm.mapY )
+		self.MapFrame:SetSize( gm.mapW, gm.mapH )
+		self.Categories:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
+		self.Grid:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH, gm )
+	end
 
 end
 

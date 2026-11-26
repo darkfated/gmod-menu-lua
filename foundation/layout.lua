@@ -102,33 +102,47 @@ function Layout.GetMetrics()
 
 end
 
-function Layout.GetNewGameMetrics()
+function Layout.GetNewGameMetrics( showSettings )
 
 	local m = Layout.GetMetrics()
 	local t = GModMenuTheme.NewGame
 
+	showSettings = showSettings != false
+
+	local narrow = ScrW() <= 800 || ScrH() <= 600
 	local top = t.Edge
 	local height = math.max( 160, SnapEven( m.screenHeight - m.bottomInset - t.Edge ) )
-	local settingsW = t.SettingsWidth
+	local settingsW = showSettings && t.SettingsWidth || 0
 	local categoryW = t.CategoryWidth
 	local pad = t.Pad
 	local minRowW = t.MapRowMinWidth + pad * 2
 
-	local function MapWidth()
-		return m.screenWidth - t.Edge * 2 - settingsW - t.Gap
+	if ( narrow ) then
+		if ( showSettings ) then
+			settingsW = m.screenWidth - t.Edge * 2
+			categoryW = 0
+		else
+			settingsW = 0
+		end
 	end
 
-	local minMapW = categoryW + pad * 2 + t.ContentGap + minRowW
-	if ( MapWidth() < minMapW ) then
-		settingsW = math.max( t.SettingsMinWidth, settingsW - ( minMapW - MapWidth() ) )
+	local function MapWidth()
+		return math.max( 0, m.screenWidth - t.Edge * 2 - settingsW - ( settingsW > 0 && t.Gap || 0 ) )
 	end
-	if ( MapWidth() < minMapW ) then
-		categoryW = math.max( t.CategoryMinWidth, categoryW - ( minMapW - MapWidth() ) )
+
+	if ( settingsW > 0 && !narrow ) then
+		local minMapW = categoryW + pad * 2 + t.ContentGap + minRowW
+		if ( MapWidth() < minMapW ) then
+			settingsW = math.max( t.SettingsMinWidth, settingsW - ( minMapW - MapWidth() ) )
+		end
+		if ( MapWidth() < minMapW ) then
+			categoryW = math.max( t.CategoryMinWidth, categoryW - ( minMapW - MapWidth() ) )
+		end
 	end
 
 	local mapW = MapWidth()
-	local gridW = math.max( minRowW, mapW - pad * 2 - categoryW - t.ContentGap )
-	local rowW = math.max( t.MapRowMinWidth, SnapEven( gridW - pad * 2 ) )
+	local gridW = math.max( 0, mapW - pad * 2 - categoryW - ( categoryW > 0 && t.ContentGap || 0 ) )
+	local rowW = math.max( t.MapRowMinWidth, SnapEven( math.max( minRowW, gridW - pad * 2 ) ) )
 
 	return {
 		y = top,
@@ -137,6 +151,8 @@ function Layout.GetNewGameMetrics()
 		gap = t.Gap,
 		pad = pad,
 		row = t.Row,
+		narrow = narrow,
+		showSettings = settingsW > 0,
 		mapX = t.Edge,
 		mapY = top,
 		mapW = mapW,
@@ -149,7 +165,7 @@ function Layout.GetNewGameMetrics()
 		gridY = top + pad,
 		gridW = gridW,
 		gridH = height - pad * 2,
-		settingsX = m.screenWidth - t.Edge - settingsW,
+		settingsX = settingsW > 0 && m.screenWidth - t.Edge - settingsW || 0,
 		settingsY = top,
 		settingsW = settingsW,
 		settingsH = height,
@@ -160,46 +176,9 @@ function Layout.GetNewGameMetrics()
 
 end
 
-function Layout.GetMultiplayerMetrics()
+function Layout.GetMultiplayerMetrics( showSettings )
 
-	local m = Layout.GetMetrics()
-	local s = GModMenuTheme.Servers
-	local edge = s.Edge
-	local gap = s.Gap
-	local contentX = edge + s.RailWidth + gap
-	local contentW = math.max( 0, m.screenWidth - edge - contentX )
-
-	local settingsW = GModMenuTheme.NewGame.SettingsWidth
-	local detailW = math.min( settingsW, math.floor( contentW * 0.4 ) )
-	detailW = SnapEven( math.max( 0, detailW ) )
-	if ( detailW > 0 && contentW - detailW - gap < 240 ) then detailW = math.max( 0, contentW - 240 - gap ) end
-	detailW = SnapEven( detailW )
-
-	local listW = math.max( 0, contentW - detailW - ( detailW > 0 && gap or 0 ) )
-	local toolbarY = edge
-	local bodyY = edge
-	local height = math.max( 160, m.screenHeight - m.bottomInset - bodyY )
-
-	return {
-		edge = edge,
-		gap = gap,
-		railX = edge,
-		railY = edge,
-		railW = s.RailWidth,
-		railH = math.max( 0, m.screenHeight - m.bottomInset - edge ),
-		toolbarX = contentX,
-		toolbarY = toolbarY,
-		toolbarW = contentW,
-		toolbarH = s.ToolbarHeight,
-		listX = contentX,
-		listY = bodyY,
-		listW = listW,
-		listH = height,
-		detailX = detailW > 0 && contentX + listW + gap or 0,
-		detailY = bodyY,
-		detailW = detailW,
-		detailH = height
-	}
+	return Layout.GetNewGameMetrics( showSettings )
 
 end
 

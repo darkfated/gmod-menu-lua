@@ -185,7 +185,7 @@ function PANEL:Init()
 	self:SetFrameless( true )
 	self.HeaderHeight = ng.Row
 	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
-	self:SetHeaderText( language.GetPhrase( "servers_servers" ) )
+	self:SetHeaderText( "Servers" )
 
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )

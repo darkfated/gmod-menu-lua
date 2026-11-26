@@ -29,11 +29,22 @@ local function ReleaseMaterial( materialAsset )
 
 end
 
+local function CoverBase( aspectRatio )
+
+	local screenAspect = ScrW() / math.max( 1, ScrH() )
+	if ( aspectRatio <= 0 ) then return 1 end
+
+	return math.max( 1, screenAspect / aspectRatio )
+
+end
+
 local function CreateState( materialAsset, imageName, lifetime )
 
+	local cover = CoverBase( GModMenuAssets.GetAspectRatio( materialAsset ) )
 	local state = {
 		AspectRatio = GModMenuAssets.GetAspectRatio( materialAsset ),
-		Size = 1,
+		CoverBase = cover,
+		Size = cover,
 		Angle = 0,
 		AngleVelocity = -( 5 / 30 ),
 		SizeVelocity = 0.3 / 30,
@@ -43,10 +54,6 @@ local function CreateState( materialAsset, imageName, lifetime )
 		MaterialAsset = materialAsset,
 		ImageName = imageName
 	}
-
-	if ( state.AspectRatio < ScrW() / ScrH() ) then
-		state.Size = state.Size + ( ScrW() / ScrH() ) - state.AspectRatio
-	end
 
 	return state
 
@@ -83,6 +90,15 @@ local function AdvanceState( state, outgoing )
 end
 
 local function MakeLayer( state )
+
+	local aspectRatio = GModMenuAssets.GetAspectRatio( state.MaterialAsset ) or state.AspectRatio
+	local coverBase = CoverBase( aspectRatio )
+	local oldBase = state.CoverBase or 1
+	local zoom = oldBase > 0 && state.Size / oldBase || 1
+
+	state.AspectRatio = aspectRatio
+	state.CoverBase = coverBase
+	state.Size = coverBase * math.max( 1, zoom )
 
 	return {
 		Material = state.MaterialAsset,

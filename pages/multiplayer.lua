@@ -40,8 +40,22 @@ function PANEL:Init()
 
 	self.Connect = vgui.Create( "GModMenuServerConnectPanel", self )
 
+	self.BackButton = vgui.Create( "GModMenuButton", self )
+	self.BackButton:UsePopupStyle( true )
+	self.BackButton:SetFont( GModMenuTheme.NewGame.ControlFont )
+	self.BackButton:SetTruncate( false )
+	self.BackButton:SetButtonText( "Back" )
+	self.BackButton.Action = function()
+		self.ShowRightPanel = false
+		self:InvalidateLayout( true )
+	end
+
 	self.Catalog.OnSelect = function( name )
 		GModMenuStore.SetServerGamemode( name )
+		if ( GModMenuLayout.GetNewGameMetrics( true ).narrow ) then
+			self.ShowRightPanel = false
+			self:InvalidateLayout( true )
+		end
 	end
 	self.List.Toolbar.OnBack = function()
 		GModMenuStore.SetServerGamemode( "" )
@@ -49,6 +63,10 @@ function PANEL:Init()
 
 	self.List.OnSelect = function( address )
 		GModMenuStore.SetSelectedServer( address )
+		if ( GModMenuLayout.GetNewGameMetrics( true ).narrow ) then
+			self.ShowRightPanel = true
+			self:InvalidateLayout( true )
+		end
 	end
 	self.List.OnFavorite = function( address )
 		GModMenuServerBrowser.ToggleFavorite( address )
@@ -62,6 +80,7 @@ function PANEL:Init()
 	end
 
 	self.ViewGamemode = ""
+	self.ShowRightPanel = false
 
 	GModMenuServerBrowser.Refresh()
 	self:RefreshFromStore()
@@ -74,6 +93,7 @@ function PANEL:RefreshFromStore()
 	self.Catalog:Refresh()
 
 	local gamemode = GModMenuStore.ServerGamemode
+	if ( gamemode != self.ViewGamemode ) then self.ShowRightPanel = false end
 	self.ViewGamemode = gamemode
 
 	if ( gamemode == "" ) then
@@ -127,22 +147,48 @@ end
 
 function PANEL:LayoutPage()
 
-	local m = GModMenuLayout.GetNewGameMetrics()
-
-	self.Rail:ApplyFrame( m.categoryX, m.categoryY, m.categoryW, m.categoryH )
-
+	local narrow = GModMenuLayout.GetNewGameMetrics( true ).narrow
 	local inCatalog = GModMenuStore.ServerGamemode == ""
-	self.Catalog:SetVisible( inCatalog )
-	self.Connect:SetVisible( inCatalog )
-	self.List:SetVisible( !inCatalog )
-	self.Details:SetVisible( !inCatalog )
+	local showRightPanel = narrow && !inCatalog && self.ShowRightPanel
+	local showLeftPanel = !showRightPanel
+	local gm = GModMenuLayout.GetNewGameMetrics( !narrow || showRightPanel )
 
-	if ( inCatalog ) then
-		self.Catalog:ApplyFrame( m.gridX, m.gridY, m.gridW, m.gridH )
-		self.Connect:ApplyFrame( m.settingsX, m.settingsY, m.settingsW, m.settingsH )
-	else
-		self.List:ApplyFrame( m.gridX, m.gridY, m.gridW, m.gridH )
-		self.Details:ApplyFrame( m.settingsX, m.settingsY, m.settingsW, m.settingsH )
+	self.Rail:SetVisible( showLeftPanel )
+	self.Catalog:SetVisible( showLeftPanel && inCatalog )
+	self.List:SetVisible( showLeftPanel && !inCatalog )
+	self.Connect:SetVisible( !narrow && inCatalog )
+	self.Details:SetVisible( !narrow && !inCatalog || showRightPanel )
+	self.BackButton:SetVisible( showRightPanel )
+
+	if ( self.Rail:IsVisible() ) then
+		self.Rail:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
+	end
+
+	if ( self.Catalog:IsVisible() ) then
+		self.Catalog:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH )
+	end
+
+	if ( self.Connect:IsVisible() ) then
+		self.Connect:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
+	end
+
+	if ( self.List:IsVisible() ) then
+		self.List:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH )
+	end
+
+	if ( self.Details:IsVisible() ) then
+		if ( showRightPanel ) then
+			local ng = GModMenuTheme.NewGame
+			local btnH = ng.ButtonHeight
+			local gap = ng.ControlGap
+			local btnW = math.max( 120, self.BackButton:GetContentWidth( ng.Pad ) )
+
+			self.BackButton:SetPos( gm.settingsX, gm.settingsY )
+			self.BackButton:SetSize( btnW, btnH )
+			self.Details:ApplyFrame( gm.settingsX, gm.settingsY + btnH + gap, gm.settingsW, math.max( 0, gm.settingsH - btnH - gap ) )
+		else
+			self.Details:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
+		end
 	end
 
 end

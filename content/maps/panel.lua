@@ -121,6 +121,7 @@ function ROW:OnMousePressed( mouse )
 	self.LastClick = now
 
 	if ( IsValid( self.Grid ) ) then self.Grid:SelectMap( self.MapName ) end
+	if ( IsValid( self.Grid ) && self.Grid.OnSelect ) then self.Grid.OnSelect( self.MapName, doubleClick ) end
 	if ( doubleClick && IsValid( self.Grid ) && self.Grid.OnStart ) then self.Grid.OnStart() end
 
 	return true

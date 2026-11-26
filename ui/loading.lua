@@ -99,6 +99,8 @@ function PANEL:Init()
 	self.Active = false
 	self.CheckedSingleplayer = false
 	self.Web = nil
+	self.LastScreenW = ScrW()
+	self.LastScreenH = ScrH()
 
 	self.Background = vgui.Create( "GModMenuBackground", self )
 	self.Background:SetZPos( 0 )
@@ -266,6 +268,13 @@ end
 function PANEL:Think()
 
 	if ( !self.Active && !self:IsVisible() ) then return end
+
+	local sw, sh = ScrW(), ScrH()
+	if ( sw != self.LastScreenW || sh != self.LastScreenH ) then
+		self.LastScreenW = sw
+		self.LastScreenH = sh
+		self:OnScreenSizeChanged()
+	end
 
 	if ( !IsValid( self.Web ) && IsValid( self.Background ) ) then
 		GModMenuBackdrop.Advance()
