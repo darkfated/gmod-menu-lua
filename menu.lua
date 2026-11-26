@@ -48,6 +48,7 @@ include( "content/servers/rail.lua" )
 include( "content/servers/catalog.lua" )
 include( "content/servers/list.lua" )
 include( "content/servers/details.lua" )
+include( "content/servers/connect.lua" )
 include( "content/servers/toolbar.lua" )
 include( "content/servers/filters.lua" )
 

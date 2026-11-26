@@ -38,6 +38,8 @@ function PANEL:Init()
 	self.Details = vgui.Create( "GModMenuServerDetails", self )
 	GModMenuContext.BindPanel( "ServerDetails", self.Details )
 
+	self.Connect = vgui.Create( "GModMenuServerConnectPanel", self )
+
 	self.Catalog.OnSelect = function( name )
 		GModMenuStore.SetServerGamemode( name )
 	end
@@ -129,14 +131,15 @@ function PANEL:LayoutPage()
 
 	self.Rail:ApplyFrame( m.categoryX, m.categoryY, m.categoryW, m.categoryH )
 
-	local fullW = m.gridW + m.gap + m.settingsW
 	local inCatalog = GModMenuStore.ServerGamemode == ""
 	self.Catalog:SetVisible( inCatalog )
+	self.Connect:SetVisible( inCatalog )
 	self.List:SetVisible( !inCatalog )
 	self.Details:SetVisible( !inCatalog )
 
 	if ( inCatalog ) then
-		self.Catalog:ApplyFrame( m.gridX, m.gridY, fullW, m.gridH )
+		self.Catalog:ApplyFrame( m.gridX, m.gridY, m.gridW, m.gridH )
+		self.Connect:ApplyFrame( m.settingsX, m.settingsY, m.settingsW, m.settingsH )
 	else
 		self.List:ApplyFrame( m.gridX, m.gridY, m.gridW, m.gridH )
 		self.Details:ApplyFrame( m.settingsX, m.settingsY, m.settingsW, m.settingsH )
