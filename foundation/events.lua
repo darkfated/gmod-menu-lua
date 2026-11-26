@@ -14,6 +14,11 @@ local names = {
 	ServerSettingsChanged = "GModMenu.ServerSettingsChanged",
 	InGameChanged = "GModMenu.InGameChanged",
 	ServerFavoriteChanged = "GModMenu.ServerFavoriteChanged",
+	ServersChanged = "GModMenu.ServersChanged",
+	ServerSelectionChanged = "GModMenu.ServerSelectionChanged",
+	ServerPlayersChanged = "GModMenu.ServerPlayersChanged",
+	ServerSourceChanged = "GModMenu.ServerSourceChanged",
+	ServerViewChanged = "GModMenu.ServerViewChanged",
 	ScreenResized = "GModMenu.ScreenResized",
 	PageChanged = "GModMenu.PageChanged"
 }

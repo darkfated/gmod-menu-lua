@@ -63,6 +63,12 @@ BindPanelMethod( "ServerSettingsChanged", "PageRefreshSettings", "Page", "Refres
 BindPanelMethod( "GamemodeChanged", "PageReloadNewGame", "Page", "RefreshGamemode" )
 BindPanelMethod( "GamemodesChanged", "PageReloadNewGameList", "Page", "RefreshGamemode" )
 
+BindPanelMethod( "ServersChanged", "PageRefreshServers", "Page", "RefreshFromStore" )
+BindPanelMethod( "ServerSourceChanged", "PageRefreshServerSource", "Page", "RefreshFromStore" )
+BindPanelMethod( "ServerViewChanged", "PageRefreshServerView", "Page", "RefreshFromStore" )
+BindPanelMethod( "ServerSelectionChanged", "PageRefreshServerSelection", "Page", "RefreshSelection" )
+BindPanelMethod( "ServerPlayersChanged", "PageRefreshServerPlayers", "Page", "RefreshPlayers" )
+
 BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
 BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )
 
@@ -74,7 +80,13 @@ BindPopupRefresh( "LanguagesChanged", "LanguagesPopupApplyData", "languages" )
 BindPopupRefresh( "LanguageChanged", "LanguagesPopupApplyActive", "languages" )
 BindPopupRefresh( "KinectChanged", "KinectPopupApplyAvailability", "kinect" )
 BindPopupRefresh( "LanguageChanged", "KinectPopupApplyLanguage", "kinect" )
+BindPopupRefresh( "LanguageChanged", "ServerFiltersPopupApplyLanguage", "filters" )
 
 GModMenuEvents.Listen( "ScreenResized", "PopupsUpdatePositions", function()
 	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )
+end )
+
+GModMenuEvents.Listen( "PageChanged", "ServerBrowserApplyPage", function( name )
+	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
+	if ( name != "multiplayer" ) then GModMenuServerBrowser.Stop() end
 end )

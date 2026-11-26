@@ -9,6 +9,7 @@ function PANEL:Init()
 	self.Icon = nil
 	self.IconWidth = GModMenuTheme.Icons.Medium
 	self.IconHeight = GModMenuTheme.Icons.Medium
+	self.IconColor = nil
 	self.Text = ""
 	self.TextKey = ""
 	self.Font = nil
@@ -20,6 +21,7 @@ function PANEL:Init()
 	self.BadgeCount = 0
 	self.BadgeSeverity = 0
 	self.Active = false
+	self.Disabled = false
 
 end
 
@@ -56,6 +58,19 @@ function PANEL:UseIconOnly( value )
 	if ( self.IconOnly ) then self.HideText = true end
 	self:InvalidateLayout()
 
+end
+
+function PANEL:SetDisabled( value )
+
+	self.Disabled = value and true or false
+	self:SetMouseInputEnabled( !self.Disabled )
+	if ( self.Disabled ) then self:SetCursor( "arrow" ) end
+	self:InvalidateLayout()
+
+end
+
+function PANEL:IsEnabled()
+	return !self.Disabled
 end
 
 function PANEL:HasIconTexture()
@@ -103,11 +118,12 @@ function PANEL:SetIconByName( name, size )
 
 end
 
-function PANEL:SetIconMaterialAsset( mat, w, h )
+function PANEL:SetIconMaterialAsset( mat, w, h, color )
 
 	self.Icon = mat
 	self.IconWidth = w or GModMenuTheme.Icons.Medium
 	self.IconHeight = h or self.IconWidth
+	self.IconColor = color
 	self:PerformLayout()
 
 end
@@ -173,7 +189,8 @@ function PANEL:Paint( w, h )
 
 	if ( self.PrimaryStyle ) then
 		local fill = t.NewGame.ButtonFill
-		if ( self.Hovered ) then fill = t.NewGame.ButtonHoverFill end
+		if ( self.Hovered && self:IsEnabled() ) then fill = t.NewGame.ButtonHoverFill end
+		if ( !self:IsEnabled() ) then fill = t.NewGame.Category end
 		draw.RoundedBox( t.NewGame.ButtonRadius, 0, 0, w, h, fill )
 	elseif ( !self.IconOnly ) then
 		if ( self.PopupStyle ) then
@@ -197,12 +214,14 @@ function PANEL:Paint( w, h )
 	local startX = math.floor( ( w - totalW ) / 2 )
 
 	if ( iconW > 0 ) then
-		local iconColor = t.Colors.White
-		if ( self.PopupStyle ) then iconColor = t.Colors.PopupIcon end
-		if ( self.IconOnly ) then
-			iconColor = t.Colors.Paper
-			if ( self.Hovered && self:IsEnabled() ) then iconColor = t.Colors.White end
-			if ( !self:IsEnabled() ) then iconColor = t.Colors.RowDisabled end
+		local iconColor = self.IconColor or t.Colors.White
+		if ( !self.IconColor ) then
+			if ( self.PopupStyle ) then iconColor = t.Colors.PopupIcon end
+			if ( self.IconOnly ) then
+				iconColor = t.Colors.Paper
+				if ( self.Hovered && self:IsEnabled() ) then iconColor = t.Colors.White end
+				if ( !self:IsEnabled() ) then iconColor = t.Colors.RowDisabled end
+			end
 		end
 
 		surface.SetDrawColor( iconColor )
@@ -213,7 +232,7 @@ function PANEL:Paint( w, h )
 	if ( text != "" ) then
 		local ink
 		if ( self.PrimaryStyle ) then
-			ink = t.NewGame.ButtonText
+			ink = self:IsEnabled() && t.NewGame.ButtonText || t.NewGame.Label
 		elseif ( self.PopupStyle ) then
 			ink = t.Colors.PopupText
 			if ( self.Active ) then ink = t.Colors.Accent end
@@ -250,6 +269,7 @@ function PANEL:Paint( w, h )
 end
 
 function PANEL:OnCursorEntered()
+	if ( !self:IsEnabled() ) then return end
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
 end
@@ -260,7 +280,7 @@ end
 
 function PANEL:OnMousePressed( mouse )
 
-	if ( mouse != MOUSE_LEFT ) then return end
+	if ( mouse != MOUSE_LEFT || !self:IsEnabled() ) then return end
 
 	surface.PlaySound( "garrysmod/ui_click.wav" )
 	if ( self.Action ) then self:Action() end

@@ -90,4 +90,3 @@ function PANEL:Paint( w, h )
 end
 
 vgui.Register( "GModMenuSideMenu", PANEL, "EditablePanel" )
-

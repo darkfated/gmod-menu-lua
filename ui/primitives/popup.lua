@@ -5,6 +5,7 @@ function POPUP:Init()
 	self:SetSize( GModMenuTheme.Popups.Width, 80 )
 	self:SetVisible( false )
 	self:SetMouseInputEnabled( true )
+	self:SetKeyboardInputEnabled( true )
 	self:SetZPos( 900 )
 
 	self.AnchorButton = nil
@@ -76,6 +77,7 @@ function POPUP:Open()
 	self:SetVisible( true )
 	self:RefreshContent()
 	self:UpdatePosition()
+	self.WasMouseDown = true
 
 end
 
@@ -93,8 +95,31 @@ end
 function POPUP:RefreshContent()
 end
 
+function POPUP:Think()
+
+	if ( !self:IsVisible() ) then
+		self.WasMouseDown = false
+		return
+	end
+
+	local down = input.IsMouseDown( MOUSE_LEFT ) || input.IsMouseDown( MOUSE_RIGHT )
+	if ( down && !self.WasMouseDown ) then
+		local mx, my = gui.MouseX(), gui.MouseY()
+		local x, y = self:LocalToScreen( 0, 0 )
+		local inside = mx >= x && mx < x + self:GetWide() && my >= y && my < y + self:GetTall()
+		local onAnchor = false
+		if ( !inside && IsValid( self.AnchorButton ) ) then
+			local ax, ay = self.AnchorButton:LocalToScreen( 0, 0 )
+			onAnchor = mx >= ax && mx < ax + self.AnchorButton:GetWide() && my >= ay && my < ay + self.AnchorButton:GetTall()
+		end
+		if ( !inside && !onAnchor ) then self:Close() end
+	end
+
+	self.WasMouseDown = down
+
+end
+
 function POPUP:OnMousePressed( mouse )
-	if ( mouse == MOUSE_LEFT ) then self:Close() end
 end
 
 function POPUP:Paint()

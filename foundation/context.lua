@@ -11,7 +11,11 @@ local pageRoles = {
 	Actions = true,
 	MapCategories = true,
 	MapGrid = true,
-	NewGameControls = true
+	NewGameControls = true,
+	ServerRail = true,
+	ServerCatalog = true,
+	ServerList = true,
+	ServerDetails = true
 }
 
 function Context.BindPanel( role, panel )

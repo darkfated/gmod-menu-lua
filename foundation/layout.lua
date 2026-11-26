@@ -151,6 +151,48 @@ function Layout.GetNewGameMetrics()
 
 end
 
+function Layout.GetMultiplayerMetrics()
+
+	local m = Layout.GetMetrics()
+	local s = GModMenuTheme.Servers
+	local edge = s.Edge
+	local gap = s.Gap
+	local contentX = edge + s.RailWidth + gap
+	local contentW = math.max( 0, m.screenWidth - edge - contentX )
+
+	local detailW = math.min( s.DetailWidth, math.floor( contentW * 0.4 ) )
+	detailW = SnapEven( math.max( 0, detailW ) )
+	if ( detailW > 0 && contentW - detailW - gap < 240 ) then detailW = math.max( 0, contentW - 240 - gap ) end
+	detailW = SnapEven( detailW )
+
+	local listW = math.max( 0, contentW - detailW - ( detailW > 0 && gap or 0 ) )
+	local toolbarY = edge
+	local bodyY = edge
+	local height = math.max( 160, m.screenHeight - m.bottomInset - bodyY )
+
+	return {
+		edge = edge,
+		gap = gap,
+		railX = edge,
+		railY = edge,
+		railW = s.RailWidth,
+		railH = math.max( 0, m.screenHeight - m.bottomInset - edge ),
+		toolbarX = contentX,
+		toolbarY = toolbarY,
+		toolbarW = contentW,
+		toolbarH = s.ToolbarHeight,
+		listX = contentX,
+		listY = bodyY,
+		listW = listW,
+		listH = height,
+		detailX = detailW > 0 && contentX + listW + gap or 0,
+		detailY = bodyY,
+		detailW = detailW,
+		detailH = height
+	}
+
+end
+
 function Layout.GetFallbackPopupPosition( margin, height )
 
 	local metrics = Layout.GetMetrics()

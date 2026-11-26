@@ -29,11 +29,18 @@ end
 
 function Assets.GetGamemodeIcon( name )
 
-	if ( !name || name == "" ) then return Assets.GetIcon( "gmod_logo_brave" ) end
+	if ( !name || name == "" ) then
+		return FindFirstValidMaterial( {
+			"gamemodes/base/icon24.png",
+			"../gamemodes/base/icon24.png"
+		} ) or Assets.GetIcon( "gmod_logo_brave" )
+	end
 
 	local mat = FindFirstValidMaterial( {
 		"gamemodes/" .. name .. "/icon24.png",
-		"../gamemodes/" .. name .. "/icon24.png"
+		"../gamemodes/" .. name .. "/icon24.png",
+		"gamemodes/base/icon24.png",
+		"../gamemodes/base/icon24.png"
 	} )
 	if ( mat ) then return mat end
 

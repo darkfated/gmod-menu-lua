@@ -13,6 +13,25 @@ local Store = {
 	ShowFavButton = false,
 	IsCurrentServerFav = false,
 	ShowBack = false,
+	ServerSource = "internet",
+	Servers = {},
+	ServerSelected = nil,
+	ServerPlayers = {},
+	ServerPlayersAddress = "",
+	ServerGamemode = "",
+	ServerSearch = "",
+	ServerSort = "rank",
+	ServerRefreshing = false,
+	ServerFilters = {
+		PlayerMin = 0,
+		PlayerMax = 0,
+		MaxPing = 0,
+		HideFull = false,
+		HideEmpty = false,
+		HidePassword = false,
+		HideOutdated = false,
+		Flags = { rp = false, pvp = false, pve = false, other = false, none = false }
+	},
 	Maps = {},
 	Map = "gm_flatgrass",
 	MapCategory = "Sandbox",
@@ -167,6 +186,67 @@ function Store.SetServerFavorite( canAdd, isFav )
 	Store.IsCurrentServerFav = isFav and true or false
 	Broadcast( "ServerFavoriteChanged", Store.ShowFavButton, Store.IsCurrentServerFav )
 
+end
+
+function Store.SetServerSource( value )
+	Store.ServerSource = value or "internet"
+	Broadcast( "ServerSourceChanged", Store.ServerSource )
+end
+
+function Store.SetServers( list )
+	Store.Servers = list or {}
+	Broadcast( "ServersChanged", Store.Servers )
+end
+
+function Store.SetSelectedServer( address )
+	Store.ServerSelected = address or nil
+	Broadcast( "ServerSelectionChanged", Store.ServerSelected )
+end
+
+function Store.SetServerPlayers( address, list )
+	Store.ServerPlayersAddress = address or ""
+	Store.ServerPlayers = list or {}
+	Broadcast( "ServerPlayersChanged", Store.ServerPlayersAddress, Store.ServerPlayers )
+end
+
+function Store.SetServerGamemode( value )
+	Store.ServerGamemode = value or ""
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetServerSearch( value )
+	Store.ServerSearch = value or ""
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetServerSort( value )
+	Store.ServerSort = value or "rank"
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetServerFilters( filters )
+	local value = table.Copy( Store.ServerFilters )
+	for key, field in pairs( filters or {} ) do
+		if ( key == "Flags" ) then
+			value.Flags = table.Copy( field or {} )
+		else
+			value[ key ] = field
+		end
+	end
+	Store.ServerFilters = value
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetServerRefreshing( value )
+	Store.ServerRefreshing = value and true or false
+	Broadcast( "ServerViewChanged" )
+end
+
+function Store.FindServer( address )
+	if ( !address ) then return end
+	for id, server in ipairs( Store.Servers ) do
+		if ( server.address == address ) then return server end
+	end
 end
 
 GModMenuStore = Store

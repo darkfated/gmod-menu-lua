@@ -160,6 +160,29 @@ Theme.NewGame = {
 	MapLabelFont = Theme.Fonts.Control
 }
 
+Theme.Servers = {
+	Edge = Theme.Nav.Edge * 2,
+	Gap = Theme.Spacing.M * 2,
+	Pad = Theme.Spacing.M * 2,
+	RailWidth = Theme.Rail.WidthMin,
+	RailRowHeight = Theme.Rail.ItemHeight,
+	RowHeight = 56,
+	ThumbSize = 24,
+	ThumbRadius = Theme.Spacing.XS,
+	ToolbarHeight = Theme.Nav.ButtonHeight,
+	DetailWidth = 320,
+	DetailInfoHeight = 120,
+	FilterWidth = Theme.Popups.GamesWidth,
+	FilterEntryWidth = Theme.Popups.FlagCellWidth * 2 + Theme.Spacing.XS,
+	PollInterval = 10,
+	RankEmpty = 72,
+	RankPassword = 300,
+	RankAnonymous = 1000,
+	JoinDelay = 400,
+	RevealStep = Theme.Spacing.M,
+	RevealDuration = 0.24
+}
+
 Theme.News = {
 	WidthMin = 340,
 	WidthMax = 560,

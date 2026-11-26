@@ -15,6 +15,8 @@ include( "content/languages/catalog.lua" )
 include( "content/games/catalog.lua" )
 include( "content/maps/catalog.lua" )
 include( "content/newgame/settings.lua" )
+include( "content/servers/browser.lua" )
+include( "content/servers/favorites.lua" )
 
 include( "problems/problems.lua" )
 
@@ -41,10 +43,17 @@ include( "content/games/popup.lua" )
 include( "content/kinect/popup.lua" )
 include( "content/maps/panel.lua" )
 include( "content/maps/category_list.lua" )
+include( "content/servers/rail.lua" )
+include( "content/servers/catalog.lua" )
+include( "content/servers/list.lua" )
+include( "content/servers/details.lua" )
+include( "content/servers/toolbar.lua" )
+include( "content/servers/filters.lua" )
 
 include( "pages/base.lua" )
 include( "pages/main.lua" )
 include( "pages/new_game.lua" )
+include( "pages/multiplayer.lua" )
 
 include( "shell/root.lua" )
 
