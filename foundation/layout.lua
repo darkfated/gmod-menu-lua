@@ -169,7 +169,8 @@ function Layout.GetMultiplayerMetrics()
 	local contentX = edge + s.RailWidth + gap
 	local contentW = math.max( 0, m.screenWidth - edge - contentX )
 
-	local detailW = math.min( s.DetailWidth, math.floor( contentW * 0.4 ) )
+	local settingsW = GModMenuTheme.NewGame.SettingsWidth
+	local detailW = math.min( settingsW, math.floor( contentW * 0.4 ) )
 	detailW = SnapEven( math.max( 0, detailW ) )
 	if ( detailW > 0 && contentW - detailW - gap < 240 ) then detailW = math.max( 0, contentW - 240 - gap ) end
 	detailW = SnapEven( detailW )

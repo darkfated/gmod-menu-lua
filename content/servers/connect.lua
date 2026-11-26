@@ -8,6 +8,7 @@ local SORT_OPTIONS = {
 function PANEL:Init()
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 
 	self:SetMouseInputEnabled( true )
 
@@ -17,8 +18,8 @@ function PANEL:Init()
 	self.Title:SetText( "Direct Connect" )
 
 	self.SortLabel = vgui.Create( "DLabel", self )
-	self.SortLabel:SetFont( t.NewGame.ControlFont )
-	self.SortLabel:SetTextColor( t.NewGame.Label )
+	self.SortLabel:SetFont( ng.ControlFont )
+	self.SortLabel:SetTextColor( ng.Label )
 	self.SortLabel:SetText( "Sort by" )
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
@@ -29,9 +30,9 @@ function PANEL:Init()
 	end
 
 	self.IPEntry = vgui.Create( "GModMenuTextEntry", self )
-	self.IPEntry:SetFont( t.Fonts.Control )
+	self.IPEntry:SetFont( ng.ControlFont )
 	self.IPEntry:SetPlaceholderText( "IP:Port" )
-	self.IPEntry:SetTall( t.Nav.ButtonHeight )
+	self.IPEntry:SetTall( ng.TextHeight )
 	self.IPEntry.OnEnter = function()
 		local ip = string.Trim( self.IPEntry:GetValue() or "" )
 		if ( ip != "" ) then JoinServer( ip ) end
@@ -39,10 +40,10 @@ function PANEL:Init()
 
 	self.JoinButton = vgui.Create( "GModMenuButton", self )
 	self.JoinButton:UsePrimaryStyle( true )
-	self.JoinButton:SetFont( t.Fonts.Control )
+	self.JoinButton:SetFont( ng.ControlFont )
 	self.JoinButton:SetTruncate( false )
 	self.JoinButton:SetButtonText( "Join Server" )
-	self.JoinButton:SetTall( t.NewGame.ButtonHeight )
+	self.JoinButton:SetTall( ng.ButtonHeight )
 	self.JoinButton.Action = function()
 		local ip = string.Trim( self.IPEntry:GetValue() or "" )
 		if ( ip != "" ) then JoinServer( ip ) end
@@ -50,10 +51,10 @@ function PANEL:Init()
 
 	self.LegacyButton = vgui.Create( "GModMenuButton", self )
 	self.LegacyButton:UsePopupStyle( true )
-	self.LegacyButton:SetFont( t.Fonts.Control )
+	self.LegacyButton:SetFont( ng.ControlFont )
 	self.LegacyButton:SetTruncate( false )
 	self.LegacyButton:SetButtonText( "Legacy Browser" )
-	self.LegacyButton:SetTall( t.NewGame.ButtonHeight )
+	self.LegacyButton:SetTall( ng.ButtonHeight )
 	self.LegacyButton.Action = function()
 		RunGameUICommand( "OpenServerBrowser" )
 	end
@@ -72,13 +73,13 @@ function PANEL:PerformLayout( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local pad = t.Servers.Pad
+	local pad = ng.Pad
 	local innerW = math.max( 0, w - pad * 2 )
 	local btnH = ng.ButtonHeight
-	local gap = t.Spacing.S
+	local gap = ng.ControlGap
 	local legacyY = h - pad - btnH
 	local joinY = legacyY - gap - btnH
-	local ipY = joinY - gap - t.Nav.ButtonHeight
+	local ipY = joinY - gap - ng.TextHeight
 	local sortLabelY = pad + 24 + gap
 	local sortY = sortLabelY + ng.CaptionHeight
 
@@ -92,7 +93,7 @@ function PANEL:PerformLayout( w, h )
 	self.Sort:SetSize( innerW, ng.DropdownHeight )
 
 	self.IPEntry:SetPos( pad, ipY )
-	self.IPEntry:SetSize( innerW, t.Nav.ButtonHeight )
+	self.IPEntry:SetSize( innerW, ng.TextHeight )
 
 	self.JoinButton:SetPos( pad, joinY )
 	self.JoinButton:SetSize( innerW, btnH )

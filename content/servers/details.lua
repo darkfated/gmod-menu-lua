@@ -77,8 +77,9 @@ end
 function PANEL:GetFavoriteBounds( w, h )
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	local s = t.Icons.Small
-	local inset = t.Servers.Pad
+	local inset = ng.Pad
 	return w - inset - s, inset, s, s
 
 end
@@ -88,14 +89,15 @@ function PANEL:ApplyFrame( x, y, w, h )
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local config = t.Servers
-	local pad = config.Pad
+	local pad = ng.Pad
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
 
 	local joinY = h - pad - ng.ButtonHeight
 	local passwordY = joinY - ng.ControlGap - ng.TextHeight
-	local listY = pad + config.DetailInfoHeight + t.Spacing.M
+	local infoRows = 4
+	local listY = pad + t.Icons.Gamemode + ng.ControlGap + infoRows * ng.CaptionHeight + ng.ControlGap
 
 	self.Players:SetPos( pad, listY )
 	self.Players:SetSize( math.max( 0, w - pad * 2 ), math.max( 0, passwordY - ng.ControlGap - listY ) )
@@ -125,10 +127,10 @@ function PANEL:Paint( w, h )
 	end
 
 	local config = t.Servers
-	local pad = config.Pad
+	local pad = ng.Pad
 	local iconSize = t.Icons.Gamemode
 	local favX, favY, favSize = self:GetFavoriteBounds( w, h )
-	local titleW = math.max( 0, favX - t.Spacing.M - pad - iconSize - t.Spacing.M )
+	local titleW = math.max( 0, favX - ng.ControlGap - pad - iconSize - t.Spacing.M )
 
 	local gamemodeIcon = GModMenuAssets.GetGamemodeIcon( server.gamemode )
 	if ( GModMenuAssets.IsMaterialReady( gamemodeIcon ) ) then
@@ -152,15 +154,15 @@ function PANEL:Paint( w, h )
 		{ label = "IP", value = server.address or "" }
 	}
 
-	local y = pad + iconSize + t.Spacing.M * 2
+	local y = pad + iconSize + ng.ControlGap
 	local labelW = 72
-	local rowH = ng.ControlGap * 2 + t.Spacing.S
+	local rowH = ng.CaptionHeight
 	for id, row in ipairs( info ) do
 		local ry = y + ( id - 1 ) * rowH
-		draw.SimpleText( row.label, t.Fonts.Body, pad, ry, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( row.label, ng.ControlFont, pad, ry + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		local valueW = math.max( 0, w - pad * 2 - labelW )
-		local value = GModMenuLayout.TruncateText( row.value, t.Fonts.Control, valueW )
-		draw.SimpleText( value, t.Fonts.Control, pad + labelW, ry, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		local value = GModMenuLayout.TruncateText( row.value, ng.ControlFont, valueW )
+		draw.SimpleText( value, ng.ControlFont, pad + labelW, ry + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( server.version_c < 0 ) then
