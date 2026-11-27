@@ -16,7 +16,6 @@ include( "content/games/catalog.lua" )
 include( "content/maps/catalog.lua" )
 include( "content/newgame/settings.lua" )
 include( "content/servers/browser.lua" )
-include( "content/servers/favorites.lua" )
 
 include( "problems/problems.lua" )
 

@@ -9,13 +9,15 @@ local pageRoles = {
 	SideMenu = true,
 	News = true,
 	Actions = true,
+	Problems = true,
 	MapCategories = true,
 	MapGrid = true,
 	NewGameControls = true,
 	ServerRail = true,
 	ServerCatalog = true,
 	ServerList = true,
-	ServerDetails = true
+	ServerDetails = true,
+	ServerConnect = true
 }
 
 function Context.BindPanel( role, panel )

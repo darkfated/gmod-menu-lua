@@ -10,8 +10,6 @@ function PANEL:Init()
 	self:SetZPos( -1000 )
 
 	self.LastInGame = false
-	self.LastCanFavorite = false
-	self.LastIsFavorite = false
 	self.LastGameUIVisible = true
 	if ( gui.IsGameUIVisible ) then self.LastGameUIVisible = gui.IsGameUIVisible() end
 	self.LastScreenW = ScrW()
@@ -173,20 +171,6 @@ function PANEL:PollEngineState()
 	if ( self.LastInGame != ingame ) then
 		self.LastInGame = ingame
 		GModMenuStore.SetInGame( ingame )
-	end
-
-	local canAdd = false
-	local isFav = false
-
-	if ( ingame ) then
-		canAdd = CanAddServerToFavorites()
-		isFav = serverlist.IsCurrentServerFavorite()
-	end
-
-	if ( self.LastCanFavorite != canAdd || self.LastIsFavorite != isFav ) then
-		self.LastCanFavorite = canAdd
-		self.LastIsFavorite = isFav
-		GModMenuStore.SetServerFavorite( canAdd, isFav )
 	end
 
 end

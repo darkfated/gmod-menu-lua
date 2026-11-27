@@ -13,7 +13,6 @@ local names = {
 	MapChanged = "GModMenu.MapChanged",
 	ServerSettingsChanged = "GModMenu.ServerSettingsChanged",
 	InGameChanged = "GModMenu.InGameChanged",
-	ServerFavoriteChanged = "GModMenu.ServerFavoriteChanged",
 	ServersChanged = "GModMenu.ServersChanged",
 	ServerSelectionChanged = "GModMenu.ServerSelectionChanged",
 	ServerPlayersChanged = "GModMenu.ServerPlayersChanged",

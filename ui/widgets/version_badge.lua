@@ -20,10 +20,6 @@ function PANEL:SetVersionText( text, secondary, secondaryColor )
 
 end
 
-function PANEL:GetVersionText()
-	return self.Value
-end
-
 function PANEL:PerformLayout()
 
 	local t = GModMenuTheme

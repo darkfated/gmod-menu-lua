@@ -36,7 +36,6 @@ function Pages.Show( name )
 
 	if ( IsValid( activePanel ) ) then activePanel:Remove() end
 
-	GModMenuStore.SetShowBack( name != "main" )
 	GModMenuContext.PrepareForNewPage()
 
 	activePanel = vgui.Create( class, container )

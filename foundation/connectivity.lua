@@ -42,7 +42,6 @@ BindPanelMethod( "ProblemsChanged", "ActionsRefreshProblems", "Actions", "Refres
 BindPanelMethod( "ProblemsChanged", "ProblemsPanelRefresh", "Problems", "Refresh" )
 BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
-BindPanelMethod( "ServerFavoriteChanged", "PageRefreshFavoriteState", "Page", "RefreshFromStore" )
 
 GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
 	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuBackdrop.ShowMap( map ) end

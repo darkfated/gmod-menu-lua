@@ -10,9 +10,8 @@ local Store = {
 	Language = "en",
 	Games = {},
 	InGame = false,
-	ShowFavButton = false,
-	IsCurrentServerFav = false,
-	ShowBack = false,
+
+
 	ServerSource = "internet",
 	Servers = {},
 	ServerSelected = nil,
@@ -163,10 +162,6 @@ function Store.SetServerSettings( settings )
 
 end
 
-function Store.SetShowBack( value )
-	Store.ShowBack = value and true or false
-end
-
 function Store.SetNews( list )
 
 	Store.NewsList = list or {}
@@ -179,14 +174,6 @@ function Store.SetInGame( value )
 
 	Store.InGame = value and true or false
 	Broadcast( "InGameChanged", Store.InGame )
-
-end
-
-function Store.SetServerFavorite( canAdd, isFav )
-
-	Store.ShowFavButton = canAdd and true or false
-	Store.IsCurrentServerFav = isFav and true or false
-	Broadcast( "ServerFavoriteChanged", Store.ShowFavButton, Store.IsCurrentServerFav )
 
 end
 

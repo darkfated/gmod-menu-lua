@@ -342,13 +342,8 @@ local function Matches( server )
 	if ( filters.Flags[ server.category ] ) then return false end
 
 	local countries = filters.Countries or {}
-	for code, allowed in pairs( countries ) do
-		if ( allowed == false ) then
-			local flag = server.flag or ""
-			if ( flag != "" && countries[ flag ] == false ) then return false end
-			break
-		end
-	end
+	local flag = server.flag or ""
+	if ( flag != "" && countries[ flag ] == false ) then return false end
 
 	return true
 

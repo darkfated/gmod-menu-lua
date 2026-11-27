@@ -7,7 +7,6 @@ function ITEM:Init()
 	self.Source = ""
 	self.TextKey = ""
 	self.Text = ""
-	self.Count = nil
 	self.Active = false
 	self.Action = nil
 

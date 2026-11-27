@@ -19,8 +19,6 @@ function PANEL:Init()
 	self.PrimaryStyle = false
 	self.IconOnly = false
 	self.Truncate = true
-	self.BadgeCount = 0
-	self.BadgeSeverity = 0
 	self.Active = false
 	self.Disabled = false
 
@@ -143,13 +141,6 @@ function PANEL:SetIconMaterialAsset( mat, w, h, color )
 
 end
 
-function PANEL:SetProblemBadge( count, severity )
-
-	self.BadgeCount = count or 0
-	self.BadgeSeverity = severity or 0
-
-end
-
 function PANEL:PerformLayout()
 
 	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() )
@@ -263,28 +254,6 @@ function PANEL:Paint( w, h )
 			ink = self.Active and t.Colors.BadgeText or t.Colors.Ink
 		end
 		draw.SimpleText( text, font, startX + iconW + gap, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	end
-
-	if ( self.BadgeCount > 0 ) then
-		local clipping = DisableClipping( true )
-		local color = t.Colors.Badge
-		if ( self.BadgeSeverity == 1 ) then color = t.Colors.Severity1 end
-		if ( self.BadgeSeverity == 2 ) then color = t.Colors.Severity2 end
-
-		local value = tostring( self.BadgeCount )
-		surface.SetFont( t.Fonts.Body )
-		local textW, textH = surface.GetTextSize( value )
-
-		local bw = GModMenuLayout.SnapEven( math.max( t.Spacing.S * 2 + t.Spacing.S, textW + t.Spacing.XS * 2 ) )
-		local bh = GModMenuLayout.SnapEven( textH + t.Spacing.XS * 2 )
-		local bx = -t.Spacing.S
-		local by = -t.Spacing.S - t.Border
-		local ink = self.BadgeSeverity == 2 and t.Colors.BadgeText or t.Colors.BadgeInk
-
-		draw.RoundedBox( t.Spacing.XS, bx, by, bw, bh, color )
-		draw.SimpleText( value, t.Fonts.Body, bx + bw / 2, by + bh / 2, ink, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-		DisableClipping( clipping )
 	end
 
 end
