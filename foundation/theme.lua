@@ -200,7 +200,7 @@ Theme.News = {
 	ActionsGap = Theme.Spacing.M
 }
 
-local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.5 )
+local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.25 )
 
 Theme.Loading = {
 	Fill = Theme.NewGame.MapRowFill,

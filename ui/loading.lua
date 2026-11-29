@@ -43,15 +43,15 @@ function CARD:Paint( w, h )
 
 	surface.SetFont( font )
 	local _, fontH = surface.GetTextSize( "Wg" )
-	local band = math.max( fontH + t.Spacing.XS, icon / 4 )
 
-	local players = panel.MaxPlayers > 0 && ( panel.MaxPlayersVisible .. " / " .. panel.MaxPlayers ) || tostring( panel.MaxPlayersVisible )
 	local rows = {
 		{ "Server:", panel.ServerName },
 		{ "Map:", panel.ServerMap },
-		{ "Gamemode:", panel.NiceGamemode },
-		{ "Players:", players }
+		{ "Gamemode:", panel.NiceGamemode }
 	}
+	local band = fontH + t.Spacing.M * 3
+	local blockH = ( #rows - 1 ) * band + fontH
+	local textY = pad + math.max( 0, ( icon - blockH ) / 2 )
 
 	draw.RoundedBox( t.Radius, 0, 0, w, h, load.Fill )
 
@@ -66,7 +66,7 @@ function CARD:Paint( w, h )
 
 	for i, row in ipairs( rows ) do
 
-		local y = pad + ( i - 1 ) * band + ( band - fontH ) / 2
+		local y = textY + ( i - 1 ) * band
 		local label = GModMenuLayout.TruncateText( row[ 1 ], font, textW )
 		local labelW = GModMenuLayout.MeasureTextWidth( label, font )
 		local value = GModMenuLayout.TruncateText( row[ 2 ], font, math.max( 0, textW - labelW - t.Spacing.S ) )
@@ -94,8 +94,6 @@ function PANEL:Init()
 	self.ServerMap = ""
 	self.Gamemode = ""
 	self.NiceGamemode = ""
-	self.MaxPlayers = 0
-	self.MaxPlayersVisible = 0
 	self.Active = false
 	self.CheckedSingleplayer = false
 	self.Web = nil
@@ -215,10 +213,6 @@ function PANEL:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visible
 			break
 		end
 	end
-
-	self.MaxPlayers = math.max( 0, math.floor( tonumber( maxPlayers ) or 0 ) )
-	self.MaxPlayersVisible = math.max( 0, math.floor( tonumber( visiblePlayers ) or 1 ) )
-	if ( self.MaxPlayers > 0 ) then self.MaxPlayersVisible = math.min( self.MaxPlayersVisible, self.MaxPlayers ) end
 
 end
 
