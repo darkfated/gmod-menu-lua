@@ -43,6 +43,11 @@ local Store = {
 		p2p_friendsonly = false,
 		settings = {}
 	},
+	Addons = {},
+	AddonCategory = "subscribed",
+	AddonSearch = "",
+	AddonSort = "added",
+	AddonSelected = nil,
 	NewsList = {},
 	CurrentNews = nil,
 	KinectAvailable = false,
@@ -234,6 +239,31 @@ end
 function Store.SetServerRefreshing( value )
 	Store.ServerRefreshing = value and true or false
 	Broadcast( "ServerViewChanged" )
+end
+
+function Store.SetAddons( list )
+	Store.Addons = list or {}
+	Broadcast( "AddonsChanged", Store.Addons )
+end
+
+function Store.SetAddonCategory( value )
+	Store.AddonCategory = value or "subscribed"
+	Broadcast( "AddonViewChanged" )
+end
+
+function Store.SetAddonSearch( value )
+	Store.AddonSearch = value or ""
+	Broadcast( "AddonViewChanged" )
+end
+
+function Store.SetAddonSort( value )
+	Store.AddonSort = value or "added"
+	Broadcast( "AddonViewChanged" )
+end
+
+function Store.SetSelectedAddon( id )
+	Store.AddonSelected = id or nil
+	Broadcast( "AddonSelectionChanged", Store.AddonSelected )
 end
 
 function Store.FindServer( address )

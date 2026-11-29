@@ -14,6 +14,10 @@ hook.Add( "GameContentChanged", "GModMenuRefreshContent", function()
 
 end )
 
+hook.Add( "WorkshopSubscriptionsChanged", "GModMenuRefreshAddons", function()
+	GModMenuAddonsBrowser.Refresh()
+end )
+
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
 	local root = GModMenuContext.Panel( "Root" )

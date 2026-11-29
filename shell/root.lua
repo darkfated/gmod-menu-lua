@@ -37,7 +37,8 @@ function PANEL:Init()
 		games = vgui.Create( "GModMenuGameCatalogPopup", self ),
 		kinect = vgui.Create( "GModMenuKinectPopup", self ),
 		filters = vgui.Create( "GModMenuServerFiltersPopup", self ),
-		regions = vgui.Create( "GModMenuServerRegionsPopup", self )
+		regions = vgui.Create( "GModMenuServerRegionsPopup", self ),
+		addonsconfirm = vgui.Create( "GModMenuAddonsConfirmPopup", self )
 	}
 
 	for name, popup in pairs( self.Popups ) do
@@ -79,6 +80,7 @@ function PANEL:RefreshAllData()
 	GModMenuMapCatalog.Load()
 	GModMenuNewGameSettings.Load()
 	GModMenuNewsFeed.LoadOnce()
+	GModMenuAddonsBrowser.Refresh()
 
 	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
 	GModMenuStore.SetVersion( VERSIONSTR )

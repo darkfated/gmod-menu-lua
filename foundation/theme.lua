@@ -169,6 +169,22 @@ Theme.Servers = {
 	JoinDelay = 400
 }
 
+Theme.Addons = {
+	TileMinWidth = 200,
+	TileMaxWidth = 300,
+	TileMinHeight = 200,
+	TileAspect = 1,
+	TilePad = Theme.Spacing.XS,
+	TileTextPad = Theme.Spacing.M,
+	TileGap = Theme.Spacing.M,
+	ChipHeight = 20,
+	StatusOn = Color( 46, 176, 92, 210 ),
+	StatusOff = Color( 208, 64, 64, 210 ),
+	DetailsPreview = 120,
+	DetailsPad = Theme.Spacing.M * 2,
+	ConfirmWidth = 360
+}
+
 Theme.News = {
 	WidthMin = 360,
 	WidthMax = 600,

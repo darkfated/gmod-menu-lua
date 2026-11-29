@@ -18,6 +18,10 @@ local names = {
 	ServerPlayersChanged = "GModMenu.ServerPlayersChanged",
 	ServerSourceChanged = "GModMenu.ServerSourceChanged",
 	ServerViewChanged = "GModMenu.ServerViewChanged",
+	AddonsChanged = "GModMenu.AddonsChanged",
+	AddonViewChanged = "GModMenu.AddonViewChanged",
+	AddonSelectionChanged = "GModMenu.AddonSelectionChanged",
+	AddonIconChanged = "GModMenu.AddonIconChanged",
 	ScreenResized = "GModMenu.ScreenResized",
 	PageChanged = "GModMenu.PageChanged"
 }

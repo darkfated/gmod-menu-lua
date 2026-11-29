@@ -17,7 +17,10 @@ local pageRoles = {
 	ServerCatalog = true,
 	ServerList = true,
 	ServerDetails = true,
-	ServerConnect = true
+	ServerConnect = true,
+	AddonRail = true,
+	AddonCatalog = true,
+	AddonDetails = true
 }
 
 function Context.BindPanel( role, panel )

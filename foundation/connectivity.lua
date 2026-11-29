@@ -71,6 +71,11 @@ BindPanelMethod( "ServerViewChanged", "ServerConnectRefreshOnView", "ServerConne
 BindPanelMethod( "ServerSelectionChanged", "PageRefreshServerSelection", "Page", "RefreshSelection" )
 BindPanelMethod( "ServerPlayersChanged", "PageRefreshServerPlayers", "Page", "RefreshPlayers" )
 
+BindPanelMethod( "AddonsChanged", "PageRefreshAddons", "Page", "RefreshFromStore" )
+BindPanelMethod( "AddonViewChanged", "PageRefreshAddonView", "Page", "RefreshFromStore" )
+BindPanelMethod( "AddonSelectionChanged", "PageRefreshAddonSelection", "Page", "RefreshSelection" )
+BindPanelMethod( "AddonIconChanged", "PageRefreshAddonIcon", "Page", "RefreshIcons" )
+
 BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
 BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )
 
