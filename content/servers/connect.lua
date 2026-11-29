@@ -77,7 +77,9 @@ end
 function PANEL:ConnectFromEntry()
 
 	local ip = string.Trim( self.IPEntry:GetValue() or "" )
-	if ( ip != "" ) then JoinServer( ip ) end
+	if ( ip == "" ) then return end
+	GModMenuServerBrowser.Stop()
+	JoinServer( ip )
 
 end
 

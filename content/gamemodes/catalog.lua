@@ -37,16 +37,7 @@ end
 
 function Catalog.ApplyActive( name )
 
-	local title = name
-
-	for id, gamemode in ipairs( GModMenuStore.Gamemodes ) do
-		if ( gamemode.name == name ) then
-			title = gamemode.title
-			break
-		end
-	end
-
-	GModMenuStore.SetGamemode( name, title )
+	GModMenuStore.SetGamemode( name )
 
 end
 

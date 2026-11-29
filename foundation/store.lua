@@ -4,7 +4,6 @@ local Store = {
 	ProblemCount = 0,
 	ProblemSeverity = 0,
 	Gamemode = "",
-	GamemodeTitle = "",
 	Gamemodes = {},
 	Languages = {},
 	Language = "en",
@@ -81,11 +80,10 @@ function Store.SetGamemodes( list )
 
 end
 
-function Store.SetGamemode( name, title )
+function Store.SetGamemode( name )
 
 	Store.Gamemode = name or ""
-	Store.GamemodeTitle = title or Store.Gamemode
-	Broadcast( "GamemodeChanged", Store.Gamemode, Store.GamemodeTitle )
+	Broadcast( "GamemodeChanged", Store.Gamemode )
 
 end
 

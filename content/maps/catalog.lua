@@ -403,10 +403,6 @@ function Catalog.Refresh( skip )
 
 end
 
-function Catalog.GetList()
-	return MapList
-end
-
 function Catalog.MatchesSearch( map, search )
 
 	search = string.lower( search or "" )

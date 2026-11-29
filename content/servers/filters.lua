@@ -197,8 +197,6 @@ function PANEL:RefreshContent()
 		self.Scroll:AddItem( check )
 	end
 
-	-- Countries moved to server catalog page
-
 	self:UpdatePosition()
 
 end

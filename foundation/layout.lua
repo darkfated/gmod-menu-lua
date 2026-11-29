@@ -1,8 +1,10 @@
 local Layout = {}
 
-local function SnapEven( value )
+function Layout.SnapEven( value )
 	return math.floor( ( value or 0 ) / 2 ) * 2
 end
+
+local SnapEven = Layout.SnapEven
 
 local function IsCompactWidth()
 	return ScrW() <= 1180
@@ -18,10 +20,6 @@ end
 
 local function IsVeryShortHeight()
 	return ScrH() <= 500
-end
-
-function Layout.SnapEven( value )
-	return SnapEven( value )
 end
 
 function Layout.GetMetrics()
@@ -173,12 +171,6 @@ function Layout.GetNewGameMetrics( showSettings )
 		mapRowH = t.MapRowHeight,
 		mapRowGap = t.MapRowGap
 	}
-
-end
-
-function Layout.GetMultiplayerMetrics( showSettings )
-
-	return Layout.GetNewGameMetrics( showSettings )
 
 end
 

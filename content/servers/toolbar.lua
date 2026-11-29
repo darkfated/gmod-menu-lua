@@ -113,10 +113,6 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Search:SetSize( searchW, rowH )
 	xPos = xPos + searchW + gap
 
-	self.RefreshButton:SetPos( xPos, yCenter )
-	self.RefreshButton:SetSize( refreshW, rowH )
-	xPos = xPos + refreshW + gap
-
 	if ( self.ShowSort ) then
 		self.Sort:SetPos( xPos, yCenter )
 		self.Sort:SetSize( sortW, rowH )
@@ -124,9 +120,12 @@ function PANEL:ApplyFrame( x, y, w, h )
 	end
 
 	if ( self.ShowFilters ) then
-		self.Filters:SetPos( w - gap - filterW, yCenter )
+		self.Filters:SetPos( xPos, yCenter )
 		self.Filters:SetSize( filterW, rowH )
 	end
+
+	self.RefreshButton:SetPos( w - gap - refreshW, yCenter )
+	self.RefreshButton:SetSize( refreshW, rowH )
 
 end
 

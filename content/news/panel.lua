@@ -78,8 +78,6 @@ local function PaintOverlay( overlay, w, h )
 
 	local captionH = 0
 
-	local captionH = 0
-
 	if ( item ) then
 		local textX = pad
 		local textW = math.max( 0, w - pad * 2 )

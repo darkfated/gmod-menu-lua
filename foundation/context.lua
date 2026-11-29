@@ -50,12 +50,4 @@ function Context.PrepareForNewPage()
 
 end
 
-function Context.Reset()
-
-	panelsByRole = {
-		Popups = {}
-	}
-
-end
-
 GModMenuContext = Context

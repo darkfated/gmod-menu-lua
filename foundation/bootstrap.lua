@@ -16,7 +16,12 @@ end )
 
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
-	GModMenuEvents.Broadcast( "ScreenResized" )
+	local root = GModMenuContext.Panel( "Root" )
+	if ( IsValid( root ) && isfunction( root.HandleScreenSize ) ) then
+		root:HandleScreenSize()
+	else
+		GModMenuEvents.Broadcast( "ScreenResized" )
+	end
 
 end )
 

@@ -192,6 +192,12 @@ function PANEL:Refresh()
 
 end
 
+function PANEL:CloseMenus()
+
+	if ( IsValid( self.Toolbar ) && IsValid( self.Toolbar.Sort ) ) then self.Toolbar.Sort:CloseList() end
+
+end
+
 function PANEL:RefreshLocalization()
 
 	self.Toolbar:RefreshLocalization()

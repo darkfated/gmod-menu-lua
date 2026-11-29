@@ -243,7 +243,6 @@ function Browser.SetSource( source )
 
 	if ( !sources[ source ] ) then return end
 
-	Browser.Stop()
 	GModMenuStore.SetServerGamemode( "" )
 	GModMenuStore.SetServerSource( source )
 	Browser.Refresh()
@@ -253,7 +252,9 @@ end
 function Browser.RequestPlayers( address )
 
 	if ( !address || address == "" ) then return end
+	local query = activeQuery
 	serverlist.PlayerList( address, function( players )
+		if ( query != activeQuery || stopped ) then return end
 		if ( GModMenuStore.ServerSelected != address ) then return end
 
 		local rows = {}
@@ -285,20 +286,31 @@ function Browser.ToggleFavorite( address )
 		serverlist.RemoveServerFromFavorites( address )
 	end
 
+	local remove = GModMenuStore.ServerSource == "favorite" && !favorite
 	local list = table.Copy( GModMenuStore.Servers )
-	for id, item in ipairs( list ) do
-		if ( item.address == address ) then
-			local updated = table.Copy( item )
-			updated.favorite = favorite
-			list[ id ] = updated
+	for id = #list, 1, -1 do
+		if ( list[ id ].address == address ) then
+			if ( remove ) then
+				table.remove( list, id )
+			else
+				local updated = table.Copy( list[ id ] )
+				updated.favorite = favorite
+				list[ id ] = updated
+			end
 		end
 	end
 	if ( pendingServers ) then
 		local pid = indexByAddress[ address ]
 		if ( pid && pendingServers[ pid ] ) then
-			local updated = table.Copy( pendingServers[ pid ] )
-			updated.favorite = favorite
-			pendingServers[ pid ] = updated
+			if ( remove ) then
+				table.remove( pendingServers, pid )
+				indexByAddress = {}
+				for id, item in ipairs( pendingServers ) do indexByAddress[ item.address ] = id end
+			else
+				local updated = table.Copy( pendingServers[ pid ] )
+				updated.favorite = favorite
+				pendingServers[ pid ] = updated
+			end
 		end
 	end
 	GModMenuStore.SetServers( list )
@@ -353,7 +365,7 @@ local function SortValue( server )
 
 	local sort = GModMenuStore.ServerSort
 	if ( sort == "ping" ) then return server.ping end
-	if ( sort == "players" ) then return server.players end
+	if ( sort == "players" ) then return -server.players end
 	if ( sort == "name" ) then return server.name end
 	if ( sort == "map" ) then return server.map end
 	return server.rank
@@ -378,39 +390,20 @@ function Browser.GetVisibleServers()
 
 end
 
-function Browser.GamemodeOptions()
-
-	local found = {}
-	local names = {}
-	for id, server in ipairs( GModMenuStore.Servers ) do
-		if ( server.gamemode != "" && !found[ server.gamemode ] ) then
-			found[ server.gamemode ] = true
-			table.insert( names, server.gamemode )
-		end
-	end
-	table.sort( names )
-
-	local options = {}
-	for id, name in ipairs( names ) do
-		table.insert( options, {
-			value = name,
-			text = name,
-			icon = GModMenuAssets.GetGamemodeIcon( name )
-		} )
-	end
-
-	table.insert( options, 1, { value = "", text = "all", icon = GModMenuAssets.GetIcon( "gmod_logo_brave" ) } )
-	return options
-
-end
-
 local function GamemodeTitles()
 
 	local titles = {}
+	local source = engine.GetGamemodes && engine.GetGamemodes() or {}
+	for id, gamemode in pairs( source ) do
+		local name = gamemode and gamemode.name
+		local title = gamemode and gamemode.title
+		if ( !isstring( title ) || title == "" ) then title = name end
+		if ( isstring( name ) && name != "" ) then titles[ name ] = title end
+	end
 	for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
-		local title = gamemode.title
-		if ( !isstring( title ) || title == "" ) then title = gamemode.name end
-		if ( isstring( gamemode.name ) && gamemode.name != "" ) then
+		if ( isstring( gamemode.name ) && gamemode.name != "" && titles[ gamemode.name ] == nil ) then
+			local title = gamemode.title
+			if ( !isstring( title ) || title == "" ) then title = gamemode.name end
 			titles[ gamemode.name ] = title
 		end
 	end

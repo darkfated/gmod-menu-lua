@@ -40,7 +40,6 @@ Theme.Rail = {
 	YMax = 100,
 	LogoMaxHeight = 140,
 	ItemHeight = 40,
-	ItemInset = 4,
 	ItemGap = 2
 }
 
@@ -72,12 +71,9 @@ Theme.Colors = {
 	Accent = Color( 35, 135, 237, 255 ),
 	Card = Color( 16, 18, 22, 248 ),
 	Caption = Color( 0, 0, 0, 168 ),
-	ActionShadow = Color( 0, 0, 0, 100 ),
-	Badge = Color( 217, 217, 217, 255 ),
 	Severity1 = Color( 255, 200, 0, 255 ),
 	Severity2 = Color( 255, 64, 0, 255 ),
 	BadgeText = Color( 255, 255, 255, 255 ),
-	BadgeInk = Color( 51, 51, 51, 255 ),
 	NewsDot = Color( 112, 118, 126, 255 ),
 	NewsDotNew = Color( 252, 96, 96, 255 ),
 	NewsDotSelected = Color( 240, 242, 244, 255 ),
@@ -162,26 +158,15 @@ Theme.NewGame = {
 }
 
 Theme.Servers = {
-	Edge = Theme.Nav.Edge * 2,
 	Gap = Theme.Spacing.M * 2,
-	Pad = Theme.Spacing.M * 2,
-	RailWidth = 240,
-	RailRowHeight = Theme.Rail.ItemHeight,
 	RowHeight = 56,
 	ThumbSize = 24,
-	ThumbRadius = Theme.Spacing.XS,
-	ToolbarHeight = Theme.Nav.ButtonHeight,
-	DetailWidth = 320,
-	DetailInfoHeight = 148,
-	FilterWidth = Theme.Popups.GamesWidth,
 	FilterEntryWidth = Theme.Popups.FlagCellWidth * 2 + Theme.Spacing.XS,
 	PollInterval = 10,
 	RankEmpty = 72,
 	RankPassword = 300,
 	RankAnonymous = 1000,
-	JoinDelay = 400,
-	RevealStep = Theme.Spacing.M,
-	RevealDuration = 0.24
+	JoinDelay = 400
 }
 
 Theme.News = {

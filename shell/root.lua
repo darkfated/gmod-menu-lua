@@ -126,9 +126,20 @@ function PANEL:LayoutRoot()
 
 end
 
+function PANEL:HandleScreenSize()
+
+	local sw, sh = ScrW(), ScrH()
+	if ( sw == self.LastScreenW && sh == self.LastScreenH ) then return false end
+
+	self.LastScreenW, self.LastScreenH = sw, sh
+	GModMenuEvents.Broadcast( "ScreenResized" )
+	return true
+
+end
+
 function PANEL:OnScreenSizeChanged()
 
-	self:ApplyScreenSize()
+	self:HandleScreenSize()
 
 end
 
@@ -138,12 +149,7 @@ end
 
 function PANEL:Think()
 
-	local sw, sh = ScrW(), ScrH()
-	if ( sw != self.LastScreenW || sh != self.LastScreenH ) then
-		self.LastScreenW = sw
-		self.LastScreenH = sh
-		GModMenuEvents.Broadcast( "ScreenResized" )
-	end
+	self:HandleScreenSize()
 
 	if ( GModMenuBackdrop.HasAnimationOwner( "root" ) ) then
 		GModMenuBackdrop.Advance()

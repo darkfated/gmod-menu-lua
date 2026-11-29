@@ -143,9 +143,11 @@ function PANEL:Paint( w, h )
 	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.Fonts.Title, titleW ), t.Fonts.Title, titleX, pad + iconSize / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-	surface.SetDrawColor( 255, 255, 255, 255 )
-	surface.SetMaterial( favIcon )
-	surface.DrawTexturedRect( favX, favY, favSize, favSize )
+	if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
+		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetMaterial( favIcon )
+		surface.DrawTexturedRect( favX, favY, favSize, favSize )
+	end
 
 	local info = {
 		{ label = language.GetPhrase( "server_mapname" ), value = server.map or "" },

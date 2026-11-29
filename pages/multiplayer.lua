@@ -21,8 +21,6 @@ function PANEL:Init()
 		item.Source = data.source
 	end
 
-	-- search moved to content toolbars
-
 	self.Catalog = vgui.Create( "GModMenuServerCatalog", self )
 	GModMenuContext.BindPanel( "ServerCatalog", self.Catalog )
 
@@ -52,7 +50,6 @@ function PANEL:Init()
 			self:InvalidateLayout( true )
 		end
 	end
-	-- catalog owns its toolbar
 
 	self.List.OnSelect = function( address )
 		GModMenuStore.SetSelectedServer( address )
@@ -83,20 +80,16 @@ end
 function PANEL:RefreshFromStore()
 
 	self.Rail:Refresh()
-	self.Catalog:Refresh()
 
 	local gamemode = GModMenuStore.ServerGamemode
 	if ( gamemode != self.ViewGamemode ) then self.ShowRightPanel = false end
 	self.ViewGamemode = gamemode
-
-	-- catalog toolbar refreshes with catalog
 
 	if ( gamemode == "" ) then
 		self.Catalog:SetVisible( true )
 		self.List:SetVisible( false )
 		self.Details:SetVisible( false )
 		self.Details:SetServer( nil )
-		if ( self.FrameW > 0 ) then self:LayoutPage() end
 		self:InvalidateLayout( true )
 		return
 	end
@@ -112,8 +105,6 @@ function PANEL:RefreshFromStore()
 		if ( server ) then GModMenuStore.SetSelectedServer( server.address ) end
 	end
 
-	if ( self:GetWide() > 0 ) then self:LayoutPage() end
-	self.List:Refresh()
 	self.Details:SetServer( server )
 	self:InvalidateLayout( true )
 
@@ -156,6 +147,9 @@ function PANEL:LayoutPage()
 	self.Connect:SetVisible( !narrow && inCatalog )
 	self.Details:SetVisible( !narrow && !inCatalog || showRightPanel )
 	self.BackButton:SetVisible( showRightPanel )
+
+	if ( !self.Catalog:IsVisible() ) then self.Catalog:CloseMenus() end
+	if ( !self.List:IsVisible() ) then self.List:CloseMenus() end
 
 	if ( self.Rail:IsVisible() ) then
 		self.Rail:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )

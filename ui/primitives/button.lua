@@ -270,10 +270,12 @@ end
 
 function PANEL:OnMousePressed( mouse )
 
-	if ( mouse != MOUSE_LEFT || !self:IsEnabled() ) then return end
+	if ( mouse != MOUSE_LEFT || !self:IsEnabled() ) then return false end
 
 	surface.PlaySound( "garrysmod/ui_click.wav" )
 	if ( self.Action ) then self:Action() end
+
+	return true
 
 end
 
