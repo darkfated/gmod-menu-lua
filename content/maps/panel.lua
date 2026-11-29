@@ -22,7 +22,7 @@ local function DrawThumbnail( row, x, y, size )
 		end
 	end
 
-	GModMenuTheme.DrawGradientBox( x, y, size, size, ng.Category, ng.Panel, ng.MapThumbRadius )
+	draw.RoundedBox( ng.SmallRadius, x, y, size, size, ng.Category )
 
 	local parts = string.Split( row.MapName, "_" )
 	local monogram = ""
@@ -45,10 +45,6 @@ function ROW:Init()
 
 end
 
-function ROW:SetRowSize( w, h )
-	self:SetSize( w, h )
-end
-
 function ROW:SetMapName( name )
 
 	self.MapName = name or ""
@@ -61,45 +57,48 @@ function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local thumbSize = ng.MapThumbSize
-	local iconSize = ng.FavoriteIconSize
-	local thumbInset = math.floor( ( h - thumbSize ) / 2 )
-	local iconInset = math.floor( ( h - iconSize ) / 2 )
-	local textX = thumbInset + thumbSize + t.Spacing.M
-	local iconX = w - iconInset - iconSize
-	local iconY = iconInset
+	local cfg = t.Addons
+	local pad = cfg.TilePad
+	local fill = self.Selected && ng.CategoryActive || ng.Panel
 
-	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.MapRowFill )
+	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
+	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	DrawThumbnail( self, thumbInset, thumbInset, thumbSize )
+	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - pad * 2 )
+	local previewSize = math.max( 0, math.min( w - pad * 2, h - captionH - pad * 3 ) )
+	local previewX = math.floor( ( w - previewSize ) / 2 )
+	DrawThumbnail( self, previewX, pad, previewSize )
 
-	local ink = ng.Text
-	if ( self.Selected ) then ink = ng.ButtonFill end
-	local textW = math.max( t.Spacing.M, iconX - textX - t.Spacing.S )
-	local label = GModMenuLayout.TruncateText( self.MapName, ng.MapLabelFont, textW )
-	draw.SimpleText( label, ng.MapLabelFont, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	local chip = cfg.ChipHeight
+	local chipX = w - pad - chip
+	draw.RoundedBox( ng.SmallRadius, chipX, pad, chip, chip, self.Favorite && cfg.StatusOn || t.Colors.Caption )
 
 	local icon = self.Favorite && self.FavoriteIcon || self.FavoriteOffIcon
 	surface.SetDrawColor( 255, 255, 255, 255 )
 	surface.SetMaterial( icon )
-	surface.DrawTexturedRect( iconX, iconY, iconSize, iconSize )
+	surface.DrawTexturedRect( chipX + 2, pad + 2, chip - 4, chip - 4 )
+
+	local textPad = cfg.TileTextPad
+	local textY = pad + previewSize + pad
+	local font = ng.MapLabelFont
+	local title = GModMenuLayout.TruncateText( self.MapName, font, math.max( 0, w - textPad * 2 ) )
+	draw.SimpleText( title, font, textPad, textY + captionH / 2 - 1, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
 function ROW:IsFavoriteHotspot( x, y )
 
-	local ng = GModMenuTheme.NewGame
-	local iconSize = ng.FavoriteIconSize
-	local iconInset = math.floor( ( self:GetTall() - iconSize ) / 2 )
-	local iconX = self:GetWide() - iconInset - iconSize
-	local iconY = iconInset
+	local pad = GModMenuTheme.Addons.TilePad
+	local chip = GModMenuTheme.Addons.ChipHeight
+	local chipX = self:GetWide() - pad - chip
 
-	return x >= iconX && x <= iconX + iconSize && y >= iconY && y <= iconY + iconSize
+	return x >= chipX && x <= chipX + chip && y >= pad && y <= pad + chip
 
 end
 
 function ROW:OnCursorEntered()
 	self:SetCursor( "hand" )
+	surface.PlaySound( "garrysmod/ui_hover.wav" )
 end
 
 function ROW:OnCursorExited()
@@ -109,6 +108,8 @@ end
 function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
+
+	surface.PlaySound( "garrysmod/ui_click.wav" )
 
 	local x, y = self:ScreenToLocal( gui.MouseX(), gui.MouseY() )
 	if ( self:IsFavoriteHotspot( x, y ) ) then
@@ -128,7 +129,7 @@ function ROW:OnMousePressed( mouse )
 
 end
 
-vgui.Register( "GModMenuMapRow", ROW, "EditablePanel" )
+vgui.Register( "GModMenuMapCard", ROW, "EditablePanel" )
 
 local PANEL = {}
 
@@ -142,26 +143,21 @@ function PANEL:Init()
 	self:SetHeaderText( language.GetPhrase( "new_game" ) )
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
-	self.Rows = {}
+	self.Scroll.Paint = function() end
+
+	self.Cards = {}
 	self.Category = ""
 	self.Search = ""
-	self.RowW = ng.MapRowMinWidth
-	self.RowH = ng.MapRowHeight
-	self.RowGap = ng.MapRowGap
 	self.OnStart = nil
 
 end
 
-function PANEL:ApplyFrame( x, y, w, h, gm )
+function PANEL:ApplyFrame( x, y, w, h )
 
 	local ng = GModMenuTheme.NewGame
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
-
-	self.RowW = gm.mapRowW
-	self.RowH = gm.mapRowH
-	self.RowGap = gm.mapRowGap
 
 	self.Scroll:SetPos( 0, ng.Row )
 	self.Scroll:SetSize( w, math.max( 0, h - ng.Row ) )
@@ -184,8 +180,13 @@ end
 
 function PANEL:Refresh()
 
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local cfg = t.Addons
+	local scroll = self.Scroll:GetVBar():GetScroll()
+
 	self.Scroll:Clear()
-	self.Rows = {}
+	self.Cards = {}
 
 	local list = table.Copy( GModMenuStore.Maps[ self.Category ] or {} )
 	table.sort( list )
@@ -205,47 +206,66 @@ function PANEL:Refresh()
 	self:SetHeaderText( categoryName )
 	self:SetHeaderBadge( #filtered .. " " .. language.GetPhrase( #filtered == 1 && "newgame_map" || "newgame_maps" ) )
 
+	self.Scroll:InvalidateLayout( true )
+	self.Scroll:PerformLayoutInternal()
+
+	local canvasW = math.max( 0, self.Scroll:GetCanvas():GetWide() )
+	local pad = ng.Pad
+	local available = math.max( 0, canvasW - pad * 2 )
+	local columns = math.max( 1, math.floor( ( available + cfg.TileGap ) / ( cfg.TileMinWidth + cfg.TileGap ) ) )
+	local fittedW = math.max( cfg.TileMinWidth, math.floor( ( available - cfg.TileGap * ( columns - 1 ) ) / columns ) )
+	local cardW = math.min( cfg.TileMaxWidth, fittedW )
+	local cardH = math.max( cfg.TileMinHeight, math.floor( cardW * cfg.TileAspect ) )
+	local rowW = columns * cardW + cfg.TileGap * ( columns - 1 )
+	local startX = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) )
+	local stepX = cardW + cfg.TileGap
+	local stepY = cardH + cfg.TileGap
+
+	if ( #filtered == 0 ) then
+		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
+		empty:SetSize( available, ng.MapRowHeight )
+		empty:SetPos( pad, pad )
+		empty.Paint = function( _, w, h )
+			draw.SimpleText( language.GetPhrase( "addons.none" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+		end
+		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + pad * 2 )
+		self.Scroll:GetVBar():SetScroll( 0 )
+		return
+	end
+
+	local rows = math.ceil( #filtered / columns )
+	self.Scroll:GetCanvas():SetTall( pad * 2 + rows * cardH + math.max( 0, rows - 1 ) * cfg.TileGap )
+
 	for id, name in ipairs( filtered ) do
-		local row = vgui.Create( "GModMenuMapRow", self.Scroll )
-		row:SetRowSize( self.RowW, self.RowH )
-		row:SetMapName( name )
-		row.Favorite = favorites[ name ] and true or false
-		row.Selected = name == string.Trim( GModMenuStore.Map )
-		row.Grid = self
-		table.insert( self.Rows, row )
+		local col = ( id - 1 ) % columns
+		local row = math.floor( ( id - 1 ) / columns )
+		local card = vgui.Create( "GModMenuMapCard", self.Scroll:GetCanvas() )
+		card:SetSize( cardW, cardH )
+		card:SetPos( startX + col * stepX, pad + row * stepY )
+		card:SetMapName( name )
+		card.Favorite = favorites[ name ] and true or false
+		card.Selected = name == string.Trim( GModMenuStore.Map )
+		card.Grid = self
+		self.Cards[ id ] = card
 	end
 
-	self:LayoutRows()
-
-end
-
-function PANEL:LayoutRows()
-
-	local ng = GModMenuTheme.NewGame
-	local count = #self.Rows
-	local step = self.RowH + self.RowGap
-
-	for id, row in ipairs( self.Rows ) do
-		row:SetPos( ng.Pad, ng.Pad + ( id - 1 ) * step )
-	end
-
-	self.Scroll:GetCanvas():SetTall( ng.Pad * 2 + count * self.RowH + math.max( 0, count - 1 ) * self.RowGap )
+	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
 
 end
 
 function PANEL:RefreshSelection()
 
-	for id, row in ipairs( self.Rows ) do
-		row.Selected = row.MapName == string.Trim( GModMenuStore.Map )
+	for id, card in ipairs( self.Cards ) do
+		card.Selected = card.MapName == string.Trim( GModMenuStore.Map )
 	end
 
 end
 
 function PANEL:ScrollToSelection()
 
-	for id, row in ipairs( self.Rows ) do
-		if ( row.Selected ) then
-			self.Scroll:ScrollToChild( row )
+	for id, card in ipairs( self.Cards ) do
+		if ( card.Selected ) then
+			self.Scroll:ScrollToChild( card )
 			return
 		end
 	end

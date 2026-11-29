@@ -325,7 +325,7 @@ function PANEL:LayoutPage()
 		self.MapFrame:SetPos( gm.mapX, gm.mapY )
 		self.MapFrame:SetSize( gm.mapW, gm.mapH )
 		self.Categories:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
-		self.Grid:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH, gm )
+		self.Grid:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH )
 	end
 
 end
