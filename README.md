@@ -18,15 +18,16 @@ The goal of this project is to bring the functionality and familiar experience o
   - [x] Navigation elements
   - [x] Filters
   - [x] Server information
-- [ ] **Addons**
-- [ ] **Dupes**
-- [ ] **Saves**
+- [x] **Addons**
+- [x] **Dupes**
+- [x] **Saves**
 - [ ] **Demos**
 - [ ] **SpawnMenu Elements**
   - [ ] Saves
   - [ ] Dupes
 
 ## Installation
+
 1. [Download the archive](https://github.com/darkfated/gmod-menu-lua).
 2. Delete the `garrysmod/lua/menu` folder (back it up first if needed).
 3. Extract the archive into the `garrysmod` folder.
