@@ -102,14 +102,6 @@ Theme.List = {
 	SubFont = Theme.Fonts.Body
 }
 
-Theme.GamemodePopup = {
-	Width = 360,
-	RowHeight = Theme.List.RowHeight,
-	IconSize = Theme.Icons.Gamemode + Theme.Spacing.M,
-	TitleFont = Theme.List.TitleFont,
-	SubFont = Theme.List.SubFont
-}
-
 Theme.NewGame = {
 	Panel = Color( 255, 255, 255, 255 ),
 	Shadow = Color( 0, 0, 0, 44 ),
