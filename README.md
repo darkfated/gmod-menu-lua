@@ -27,11 +27,10 @@ The goal of this project is to bring the functionality and familiar experience o
   - [ ] Dupes
 
 ## Installation
-1. [Download the archive](https://github.com).
-2. Navigate to the `garrysmod/lua/menu` directory.
-3. Delete all files located there (making a backup beforehand is recommended).
-4. Move the contents of the `gmod-menu-lua-master` folder from the archive into it.
-5. Done.
+1. [Download the archive](https://github.com/darkfated/gmod-menu-lua).
+2. Delete the `garrysmod/lua/menu` folder (back it up first if needed).
+3. Extract the archive into the `garrysmod` folder.
+4. Run Garry's Mod.
 
 ## Possible Future
 

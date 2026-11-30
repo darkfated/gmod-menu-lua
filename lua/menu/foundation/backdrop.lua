@@ -119,7 +119,7 @@ end
 
 function Backdrop.GetGradient()
 
-	if ( !gradientMaterial ) then gradientMaterial = GModMenuAssets.GetMaterial( "gmod_menu_lua/gradient.png" ) end
+	if ( !gradientMaterial ) then gradientMaterial = GModMenuAssets.GetMaterial( "menu/gradient.png" ) end
 	return gradientMaterial
 
 end

@@ -1,1 +1,13 @@
-docs/
+*
+!.gitignore
+!README.md
+!LICENSE
+!lua/
+!lua/menu/
+!lua/menu/**
+!materials/
+!materials/menu/
+!materials/menu/**
+!resource/
+!resource/fonts/
+!resource/fonts/Inter.ttf

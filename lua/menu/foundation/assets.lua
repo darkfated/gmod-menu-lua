@@ -15,7 +15,7 @@ function Assets.GetMaterial( path )
 end
 
 function Assets.GetIcon( name )
-	return Assets.GetMaterial( "gmod_menu_lua/" .. name .. ".png" )
+	return Assets.GetMaterial( "menu/" .. name .. ".png" )
 end
 
 local function FindFirstValidMaterial( paths )
