@@ -2,7 +2,7 @@ local ROW = {}
 
 function ROW:Init()
 
-	self:SetTall( GModMenuTheme.Popups.RowHeight )
+	self:SetTall( GModMenuTheme.GamemodePopup.RowHeight )
 	self:SetMouseInputEnabled( true )
 	self.Gamemode = nil
 	self.Active = false
@@ -12,25 +12,40 @@ end
 function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
+	local p = t.GamemodePopup
 	local fill = self.Active && t.Colors.PopupActive
 	if ( self.Hovered && !self.Active ) then fill = t.Colors.PopupHover end
 
 	if ( fill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, fill ) end
+	if ( self.Active ) then draw.RoundedBox( t.Spacing.XS, 0, 0, t.Spacing.S, h, t.Colors.Accent ) end
+
+	local iconX = t.Spacing.M
+	local iconY = math.floor( ( h - p.IconSize ) / 2 )
+	draw.RoundedBox( p.IconSize / 2, iconX, iconY, p.IconSize, p.IconSize, t.Colors.PopupIcon )
 
 	local mat = GModMenuAssets.GetGamemodeIcon( self.Gamemode && self.Gamemode.name )
 	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
-		surface.SetDrawColor( 255, 255, 255, 255 )
+		surface.SetDrawColor( t.Colors.White )
 		surface.SetMaterial( mat )
-		surface.DrawTexturedRect( t.Spacing.S, math.floor( ( h - t.Icons.Gamemode ) / 2 ), t.Icons.Gamemode, t.Icons.Gamemode )
+		surface.DrawTexturedRect( iconX + t.Spacing.XS, iconY + t.Spacing.XS, p.IconSize - t.Spacing.XS * 2, p.IconSize - t.Spacing.XS * 2 )
 	end
 
-	local title = self.Gamemode && ( self.Gamemode.title or self.Gamemode.name ) or ""
+	local name = self.Gamemode && self.Gamemode.name or ""
+	local title = self.Gamemode && ( self.Gamemode.title or name ) or ""
 	local color = t.Colors.PopupText
 	if ( self.Active ) then color = t.Colors.Accent end
 	if ( self.Hovered && !self.Active ) then color = t.Colors.Ink end
-	local textX = t.Spacing.S * 2 + t.Icons.Gamemode
 
-	draw.SimpleText( GModMenuLayout.TruncateText( title, t.Fonts.Control, w - textX - t.Spacing.S ), t.Fonts.Control, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	local textX = iconX + p.IconSize + t.Spacing.M
+	local textW = math.max( 0, w - textX - t.Spacing.M )
+	local oneLine = title == name || name == ""
+	local titleY = oneLine && h / 2 || math.floor( h / 2 - t.Spacing.M )
+
+	draw.SimpleText( GModMenuLayout.TruncateText( title, p.TitleFont, textW ), p.TitleFont, textX, titleY, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
+	if ( !oneLine ) then
+		draw.SimpleText( GModMenuLayout.TruncateText( name, p.SubFont, textW ), p.SubFont, textX, math.floor( h / 2 + t.Spacing.M ), t.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	end
 
 end
 
@@ -59,7 +74,8 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Popups.Width )
+	local t = GModMenuTheme
+	self:SetWide( math.min( t.GamemodePopup.Width, ScrW() - t.Spacing.M * 2 ) )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
@@ -72,8 +88,9 @@ function PANEL:RefreshContent()
 	self.Scroll:Clear()
 
 	local t = GModMenuTheme
+	local p = t.GamemodePopup
 	local list = GModMenuStore.Gamemodes
-	local contentHeight = #list > 0 and #list * t.Popups.RowHeight + ( #list - 1 ) * t.Spacing.S or 0
+	local contentHeight = #list > 0 and #list * p.RowHeight + ( #list - 1 ) * t.Spacing.M or 0
 
 	self:ApplyContentHeight( math.min( contentHeight, ScrH() * t.Popups.MaxHeightRatio ) )
 
@@ -84,7 +101,7 @@ function PANEL:RefreshContent()
 	for id, gm in ipairs( list ) do
 		local row = vgui.Create( "GModMenuGamemodeRow", self.Scroll )
 		row:Dock( TOP )
-		row:DockMargin( 0, 0, 0, id < #list and t.Spacing.S or 0 )
+		row:DockMargin( 0, 0, 0, id < #list and t.Spacing.M or 0 )
 		row.Gamemode = gm
 		row.Active = gm.name == GModMenuStore.Gamemode
 		row.Popup = self

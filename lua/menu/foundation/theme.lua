@@ -95,6 +95,20 @@ Theme.Colors = {
 	ScrollGrip = Color( 35, 135, 237, 140 )
 }
 
+Theme.List = {
+	RowHeight = Theme.Nav.ButtonHeight + Theme.Spacing.M * 2,
+	TitleFont = Theme.Fonts.Title,
+	SubFont = Theme.Fonts.Body
+}
+
+Theme.GamemodePopup = {
+	Width = 360,
+	RowHeight = Theme.List.RowHeight,
+	IconSize = Theme.Icons.Gamemode + Theme.Spacing.M,
+	TitleFont = Theme.List.TitleFont,
+	SubFont = Theme.List.SubFont
+}
+
 Theme.NewGame = {
 	Panel = Color( 255, 255, 255, 255 ),
 	Shadow = Color( 0, 0, 0, 44 ),
@@ -159,8 +173,10 @@ Theme.NewGame = {
 
 Theme.Servers = {
 	Gap = Theme.Spacing.M * 2,
-	RowHeight = 56,
+	RowHeight = Theme.List.RowHeight,
 	ThumbSize = 24,
+	MapColumnRatio = 0.36,
+	MapColumnMax = 180,
 	FilterEntryWidth = Theme.Popups.FlagCellWidth * 2 + Theme.Spacing.XS,
 	PollInterval = 10,
 	RankEmpty = 72,

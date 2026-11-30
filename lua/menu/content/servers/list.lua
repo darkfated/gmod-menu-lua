@@ -134,16 +134,21 @@ function ROW:Paint( w, h )
 	local pingText = math.floor( server.ping ) .. " ms"
 	local infoW = math.max( 56, GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
 	local infoRight = right
-	local textW = math.max( 0, infoRight - infoW - gap - textX )
+	local availableW = math.max( 0, infoRight - infoW - gap - textX )
+	local mapW = math.Clamp( math.floor( availableW * config.MapColumnRatio ), 0, config.MapColumnMax )
+	local mapX = infoRight - infoW - gap - mapW / 2
+	local nameW = math.max( 0, mapX - mapW / 2 - gap - textX )
 
 	local topY = math.floor( h / 2 - 8 )
 	local bottomY = math.floor( h / 2 + 8 )
 
 	local nameColor = self.Selected && t.Colors.Ink || ink
-	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.Fonts.Control, textW ), t.Fonts.Control, textX, topY, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.List.TitleFont, nameW ), t.List.TitleFont, textX, h / 2, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
-	local detail = server.map or ""
-	draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Body, textW ), t.Fonts.Body, textX, bottomY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	if ( mapW > 0 ) then
+		local detail = server.map or ""
+		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, mapW ), t.Fonts.Control, mapX, h / 2, subInk, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	end
 
 	draw.SimpleText( playersText, t.Fonts.Control, infoRight, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	draw.SimpleText( pingText, t.Fonts.Body, infoRight, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
