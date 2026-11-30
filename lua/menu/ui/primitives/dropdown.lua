@@ -38,7 +38,7 @@ end
 function ITEM:Paint( w, h )
 
 	local t = GModMenuTheme
-	local fill = self.Selected && t.Colors.PopupActive || nil
+	local fill = self.Selected && t.Colors.PopupActive
 	if ( self.Hovered && !self.Selected ) then fill = t.Colors.PopupHover end
 
 	local ink = t.Colors.PopupText
@@ -132,7 +132,7 @@ end
 function LABEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
-	if ( IsValid( self.Dropdown ) ) then self.Dropdown:ToggleList() end
+	self.Dropdown:ToggleList()
 	return true
 
 end
@@ -157,7 +157,7 @@ function PANEL:Init()
 end
 
 function PANEL:SetOptions( options )
-	self.Options = options or {}
+	self.Options = options
 	self:RefreshLabel()
 	if ( IsValid( self.List ) ) then self:BuildList() end
 end

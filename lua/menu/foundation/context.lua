@@ -48,7 +48,7 @@ end
 function Context.ForEachPopup( callback )
 
 	for name, popup in pairs( panelsByRole.Popups ) do
-		if ( IsValid( popup ) ) then callback( popup, name ) end
+		callback( popup, name )
 	end
 
 end

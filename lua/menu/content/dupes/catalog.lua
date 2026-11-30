@@ -15,7 +15,7 @@ end
 
 function TILE:SetDupe( dupe, selected )
 	self.Dupe = dupe
-	self.Icon = dupe && GModMenuDupesBrowser.GetIcon( dupe.id ) || nil
+	self.Icon = dupe && GModMenuDupesBrowser.GetIcon( dupe.id )
 	self.Selected = selected && true || false
 end
 
@@ -83,8 +83,8 @@ function TILE:OnMousePressed( mouse )
 	local doubleClick = now - self.LastClick < 0.3
 	self.LastClick = now
 
-	if ( self.OnSelect ) then self.OnSelect( self.Dupe.id ) end
-	if ( doubleClick && self.OnStart ) then self.OnStart( self.Dupe.id ) end
+	self.OnSelect( self.Dupe.id )
+	if ( doubleClick ) then self.OnStart( self.Dupe.id ) end
 	return true
 end
 
@@ -180,10 +180,10 @@ function PANEL:Refresh()
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetDupe( dupe, dupe.id == GModMenuStore.DupeSelected )
 		tile.OnSelect = function( selectedId )
-			if ( self.OnSelect ) then self.OnSelect( selectedId ) end
+			self.OnSelect( selectedId )
 		end
 		tile.OnStart = function( selectedId )
-			if ( self.OnStart ) then self.OnStart( selectedId ) end
+			self.OnStart( selectedId )
 		end
 		self.Tiles[ id ] = tile
 	end

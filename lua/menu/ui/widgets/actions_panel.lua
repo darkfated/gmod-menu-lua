@@ -149,7 +149,7 @@ function PANEL:ToggleProblems()
 	if ( !IsValid( problems ) ) then return end
 
 	problems:SetVisible( !problems:IsVisible() )
-	if ( problems:IsVisible() && problems.Refresh ) then problems:Refresh() end
+	if ( problems:IsVisible() ) then problems:Refresh() end
 	self:RefreshFromStore()
 
 end
@@ -162,7 +162,7 @@ function PANEL:RefreshFromStore()
 	self.Settings:SetIcon( GModMenuAssets.GetLanguageIcon( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
 	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenuTheme.Colors.White )
 
-	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount or 0 ) )
+	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount ) )
 	local limit = t.ProblemsLimit
 	self.Problems:SetValueText( count > limit and ( tostring( limit ) .. "+" ) or ( count > 0 and tostring( count ) or "" ) )
 	self.Problems:SetValueColor( GModMenuStore.ProblemSeverity == 2 and t.Colors.Severity2 or GModMenuStore.ProblemSeverity == 1 and t.Colors.Severity1 or t.NewGame.InputBorder )

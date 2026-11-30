@@ -12,7 +12,7 @@ end
 function ROW:Paint( w, h )
 
 	local t = GModMenuTheme
-	local fill = self.Active && t.Colors.PopupActive || nil
+	local fill = self.Active && t.Colors.PopupActive
 	if ( self.Hovered && !self.Active ) then fill = t.Colors.PopupHover end
 
 	if ( fill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, fill ) end
@@ -47,7 +47,7 @@ function ROW:OnMousePressed( mouse )
 	if ( mouse != MOUSE_LEFT || !self.Gamemode ) then return end
 
 	GModMenuGamemodeCatalog.Select( self.Gamemode.name )
-	if ( IsValid( self.Popup ) ) then self.Popup:Close() end
+	self.Popup:Close()
 
 	return true
 

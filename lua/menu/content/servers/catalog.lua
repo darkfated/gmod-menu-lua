@@ -22,7 +22,7 @@ function ROW:SetData( entry, active )
 	self.Title = tostring( entry && ( entry.title or entry.name ) || self.Name )
 	self.Count = entry && entry.count or 0
 	self.Players = entry && entry.players or 0
-	self.Icon = entry && entry.icon or nil
+	self.Icon = entry && entry.icon
 
 end
 
@@ -82,7 +82,7 @@ end
 function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || !self.Entry ) then return end
-	if ( self.OnSelect ) then self.OnSelect( self.Entry.name ) end
+	self.OnSelect( self.Entry.name )
 	return true
 
 end
@@ -196,7 +196,7 @@ end
 
 function PANEL:CloseMenus()
 
-	if ( IsValid( self.Toolbar ) && IsValid( self.Toolbar.Sort ) ) then self.Toolbar.Sort:CloseList() end
+	self.Toolbar.Sort:CloseList()
 
 end
 

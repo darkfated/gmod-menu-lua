@@ -205,7 +205,7 @@ function Store.SetServers( list )
 end
 
 function Store.SetSelectedServer( address )
-	Store.ServerSelected = address or nil
+	Store.ServerSelected = address
 	Broadcast( "ServerSelectionChanged", Store.ServerSelected )
 end
 
@@ -237,11 +237,11 @@ end
 
 function Store.SetServerFilters( filters )
 	local value = table.Copy( Store.ServerFilters )
-	for key, field in pairs( filters or {} ) do
+	for key, field in pairs( filters ) do
 		if ( key == "Flags" ) then
-			value.Flags = table.Copy( field or {} )
+			value.Flags = table.Copy( field )
 		elseif ( key == "Countries" ) then
-			value.Countries = table.Copy( field or {} )
+			value.Countries = table.Copy( field )
 		else
 			value[ key ] = field
 		end
@@ -276,7 +276,7 @@ function Store.SetAddonSort( value )
 end
 
 function Store.SetSelectedAddon( id )
-	Store.AddonSelected = id or nil
+	Store.AddonSelected = id
 	Broadcast( "AddonSelectionChanged", Store.AddonSelected )
 end
 
@@ -309,7 +309,7 @@ function Store.SetDupeLoading( value )
 end
 
 function Store.SetSelectedDupe( id )
-	Store.DupeSelected = id or nil
+	Store.DupeSelected = id
 	Broadcast( "DupeSelectionChanged", Store.DupeSelected )
 end
 
@@ -342,7 +342,7 @@ function Store.SetSaveLoading( value )
 end
 
 function Store.SetSelectedSave( id )
-	Store.SaveSelected = id or nil
+	Store.SaveSelected = id
 	Broadcast( "SaveSelectionChanged", Store.SaveSelected )
 end
 

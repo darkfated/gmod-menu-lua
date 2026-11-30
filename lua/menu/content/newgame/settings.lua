@@ -2,11 +2,11 @@ local Settings = {}
 
 local function CopySettings()
 
-	local source = GModMenuStore.ServerSettings or {}
+	local source = GModMenuStore.ServerSettings
 	local data = table.Copy( source )
 	data.settings = {}
 
-	for key, option in pairs( source.settings or {} ) do
+	for key, option in pairs( source.settings ) do
 		data.settings[ key ] = table.Copy( option )
 	end
 

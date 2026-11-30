@@ -13,7 +13,7 @@ end
 
 function TILE:SetAddon( addon, selected )
 	self.Addon = addon
-	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id ) || nil
+	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id )
 	self.Selected = selected && true || false
 end
 
@@ -68,7 +68,7 @@ end
 function TILE:OnMousePressed( mouse )
 	if ( mouse != MOUSE_LEFT || !self.Addon ) then return end
 	surface.PlaySound( "garrysmod/ui_click.wav" )
-	if ( self.OnSelect ) then self.OnSelect( self.Addon.id ) end
+	self.OnSelect( self.Addon.id )
 	return true
 end
 
@@ -163,7 +163,7 @@ function PANEL:Refresh()
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetAddon( addon, addon.id == GModMenuStore.AddonSelected )
 		tile.OnSelect = function( selectedId )
-			if ( self.OnSelect ) then self.OnSelect( selectedId ) end
+			self.OnSelect( selectedId )
 		end
 		self.Tiles[ id ] = tile
 	end
@@ -189,7 +189,7 @@ function PANEL:RefreshIcons()
 end
 
 function PANEL:CloseMenus()
-	if ( IsValid( self.Toolbar ) ) then self.Toolbar:CloseMenus() end
+	self.Toolbar:CloseMenus()
 end
 
 function PANEL:RefreshLocalization()

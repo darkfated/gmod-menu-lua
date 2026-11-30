@@ -59,8 +59,8 @@ function PANEL:Paint( w, h )
 
 	local iconX = ng.HeaderInset
 	local textX = ng.HeaderInset
-	local iconW = self.HeaderIconW or 0
-	local iconH = self.HeaderIconH or 0
+	local iconW = self.HeaderIconW
+	local iconH = self.HeaderIconH
 	if ( GModMenuAssets.IsMaterialReady( self.HeaderIcon ) && iconW > 0 && iconH > 0 ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( self.HeaderIcon )

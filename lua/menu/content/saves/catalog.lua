@@ -15,7 +15,7 @@ end
 
 function TILE:SetSave( save, selected )
 	self.Save = save
-	self.Icon = save && GModMenuSavesBrowser.GetIcon( save.id ) || nil
+	self.Icon = save && GModMenuSavesBrowser.GetIcon( save.id )
 	self.Selected = selected && true || false
 end
 
@@ -83,8 +83,8 @@ function TILE:OnMousePressed( mouse )
 	local doubleClick = now - self.LastClick < 0.3
 	self.LastClick = now
 
-	if ( self.OnSelect ) then self.OnSelect( self.Save.id ) end
-	if ( doubleClick && self.OnStart ) then self.OnStart( self.Save.id ) end
+	self.OnSelect( self.Save.id )
+	if ( doubleClick ) then self.OnStart( self.Save.id ) end
 	return true
 end
 
@@ -180,10 +180,10 @@ function PANEL:Refresh()
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetSave( save, save.id == GModMenuStore.SaveSelected )
 		tile.OnSelect = function( selectedId )
-			if ( self.OnSelect ) then self.OnSelect( selectedId ) end
+			self.OnSelect( selectedId )
 		end
 		tile.OnStart = function( selectedId )
-			if ( self.OnStart ) then self.OnStart( selectedId ) end
+			self.OnStart( selectedId )
 		end
 		self.Tiles[ id ] = tile
 	end

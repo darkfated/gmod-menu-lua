@@ -33,7 +33,7 @@ local function DrawFlagIcon( row, x, y, size )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local flag = row.Server && GModMenuAssets.GetFlag( row.Server.flag ) || nil
+	local flag = row.Server && GModMenuAssets.GetFlag( row.Server.flag )
 	local fw, fh = t.Icons.FlagWidth, t.Icons.FlagHeight
 
 	if ( GModMenuAssets.IsMaterialReady( flag ) ) then
@@ -182,19 +182,19 @@ function ROW:OnMousePressed( mouse )
 	local mx, my = gui.MouseX() - px, gui.MouseY() - py
 	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide(), self:GetTall() )
 	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH ) then
-		if ( self.OnFavorite ) then self.OnFavorite( self.Server.address ) end
+		self.OnFavorite( self.Server.address )
 		return true
 	end
 
 	local now = CurTime() * 1000
 	if ( self.LastClick > 0 && now - self.LastClick < GModMenuTheme.Servers.JoinDelay ) then
 		self.LastClick = 0
-		if ( self.OnJoin ) then self.OnJoin( self.Server.address ) end
+		self.OnJoin( self.Server.address )
 		return true
 	end
 	self.LastClick = now
 
-	if ( self.OnSelect ) then self.OnSelect( self.Server.address ) end
+	self.OnSelect( self.Server.address )
 	return true
 
 end
@@ -331,7 +331,7 @@ end
 
 function PANEL:CloseMenus()
 
-	if ( IsValid( self.Toolbar ) && IsValid( self.Toolbar.Sort ) ) then self.Toolbar.Sort:CloseList() end
+	self.Toolbar.Sort:CloseList()
 
 end
 

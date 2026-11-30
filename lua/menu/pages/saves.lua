@@ -61,7 +61,7 @@ function PANEL:RefreshFromStore()
 
 	if ( !inView ) then
 		selected = visible[ 1 ]
-		GModMenuStore.SetSelectedSave( selected && selected.id || nil )
+		GModMenuStore.SetSelectedSave( selected && selected.id )
 	end
 
 	self.Catalog:Refresh()

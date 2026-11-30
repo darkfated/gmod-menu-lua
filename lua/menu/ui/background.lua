@@ -54,7 +54,7 @@ function PANEL:ClearURL()
 	self.URL = nil
 	self.URLRadius = 0
 
-	if ( !hadURL || !IsValid( self.Web ) ) then return end
+	if ( !hadURL ) then return end
 
 	self.Web:SetHTML( "" )
 	self.Web:SetVisible( false )
@@ -77,7 +77,7 @@ function PANEL:SetLayers( layers )
 	self:ClearURL()
 	self.Layers = {}
 
-	for _, layer in ipairs( layers or {} ) do
+	for _, layer in ipairs( layers ) do
 
 		if ( GModMenuAssets.IsMaterialReady( layer.Material ) ) then
 			table.insert( self.Layers, MakeLayer( layer.Material, layer ) )

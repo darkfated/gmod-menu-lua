@@ -353,7 +353,7 @@ local function Matches( server )
 	if ( filters.HideOutdated && server.version_c < 0 ) then return false end
 	if ( filters.Flags[ server.category ] ) then return false end
 
-	local countries = filters.Countries or {}
+	local countries = filters.Countries
 	local flag = server.flag or ""
 	if ( flag != "" && countries[ flag ] == false ) then return false end
 
@@ -393,14 +393,14 @@ end
 local function GamemodeTitles()
 
 	local titles = {}
-	local source = engine.GetGamemodes && engine.GetGamemodes() or {}
+	local source = engine.GetGamemodes()
 	for id, gamemode in pairs( source ) do
 		local name = gamemode and gamemode.name
 		local title = gamemode and gamemode.title
 		if ( !isstring( title ) || title == "" ) then title = name end
 		if ( isstring( name ) && name != "" ) then titles[ name ] = title end
 	end
-	for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
+	for id, gamemode in ipairs( GModMenuStore.Gamemodes ) do
 		if ( isstring( gamemode.name ) && gamemode.name != "" && titles[ gamemode.name ] == nil ) then
 			local title = gamemode.title
 			if ( !isstring( title ) || title == "" ) then title = gamemode.name end
@@ -416,7 +416,7 @@ local function GamemodeTitleWeights()
 
 	local weights = {}
 
-	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+	for id, server in ipairs( GModMenuStore.Servers ) do
 		local raw = tostring( server.gamemode or "" )
 		if ( raw == "" ) then continue end
 
@@ -486,7 +486,7 @@ function Browser.GamemodeStats()
 	local weightsByGamemode = GamemodeTitleWeights()
 
 	local found = {}
-	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+	for id, server in ipairs( GModMenuStore.Servers ) do
 		local raw = tostring( server.gamemode or "" )
 		local key = raw != "" && raw || "__unreachable__"
 		local name = raw != "" && raw || language.GetPhrase( "server_gamemode_unreachable" )
@@ -548,7 +548,7 @@ function Browser.GetRegionCodes()
 	local codes = {}
 	local seen = {}
 
-	for id, server in ipairs( GModMenuStore.Servers or {} ) do
+	for id, server in ipairs( GModMenuStore.Servers ) do
 		local flag = string.lower( server.flag or "" )
 		if ( flag != "" && !seen[ flag ] && Browser.HasRegionFlag( flag ) ) then
 			seen[ flag ] = true

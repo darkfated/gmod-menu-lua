@@ -115,7 +115,7 @@ end
 
 function PANEL:ApplyLocalizedText()
 
-	if ( !self.TextKey || self.TextKey == "" ) then return end
+	if ( self.TextKey == "" ) then return end
 
 	self.Text = language.GetPhrase( self.TextKey )
 	self:PerformLayout()
@@ -182,7 +182,7 @@ function PANEL:MeasureContentForWidth( w )
 		local maxW = math.max( 0, w - iconW - gap - pad * 2 )
 		textW = GModMenuLayout.MeasureTextWidth( text, font )
 
-		if ( textW > maxW && self.Truncate != false ) then
+		if ( textW > maxW && self.Truncate ) then
 			text = GModMenuLayout.TruncateText( text, font, maxW )
 			textW = GModMenuLayout.MeasureTextWidth( text, font )
 		end

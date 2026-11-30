@@ -46,7 +46,7 @@ function ROW:OnMousePressed( mouse )
 	if ( mouse != MOUSE_LEFT || self.Lang == "" ) then return end
 
 	GModMenuLanguageCatalog.Select( self.Lang )
-	if ( IsValid( self.Popup ) ) then self.Popup:Close() end
+	self.Popup:Close()
 
 	return true
 

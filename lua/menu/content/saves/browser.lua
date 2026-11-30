@@ -44,7 +44,7 @@ end
 
 local function ResultKeys( results )
 	local keys = {}
-	for key in pairs( results or {} ) do
+	for key in pairs( results ) do
 		if ( tonumber( key ) ) then table.insert( keys, key ) end
 	end
 	table.sort( keys )
@@ -165,7 +165,7 @@ local function WorkshopEntry( wsid )
 end
 
 local function LoadLocal()
-	local files = file.Find( "saves/*.gms", "MOD", "datedesc" ) or {}
+	local files = file.Find( "saves/*.gms", "MOD", "datedesc" )
 	local list = {}
 
 	for _, name in ipairs( files ) do

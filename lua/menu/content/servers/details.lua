@@ -9,7 +9,7 @@ function PLAYER:Init()
 end
 
 function PLAYER:SetPlayerData( data )
-	self.Player = data or {}
+	self.Player = data
 end
 
 function PLAYER:Paint( w, h )
@@ -56,7 +56,7 @@ function PANEL:Init()
 	self.Join:BindLocalizationKey( "servers_join_server" )
 	self.Join:SetTall( t.NewGame.ButtonHeight )
 	self.Join.Action = function()
-		if ( self.OnJoin ) then self.OnJoin( self.Password:GetValue() ) end
+		self.OnJoin( self.Password:GetValue() )
 	end
 
 end
@@ -235,7 +235,7 @@ function PANEL:OnMousePressed( mouse )
 	local px, py = self:LocalToScreen( 0, 0 )
 	local mx, my = gui.MouseX() - px, gui.MouseY() - py
 	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide(), self:GetTall() )
-	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH && self.OnFavorite ) then
+	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH ) then
 		self.OnFavorite( self.Server.address )
 		return true
 	end

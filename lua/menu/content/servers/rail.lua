@@ -53,7 +53,7 @@ function ITEM:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 	surface.PlaySound( "garrysmod/ui_click.wav" )
-	if ( self.Action ) then self.Action() end
+	self.Action()
 	return true
 
 end

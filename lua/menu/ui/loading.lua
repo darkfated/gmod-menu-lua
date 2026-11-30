@@ -31,7 +31,6 @@ end
 function CARD:Paint( w, h )
 
 	local panel = self:GetParent()
-	if ( !IsValid( panel ) ) then return end
 
 	local t = GModMenuTheme
 	local load = t.Loading
@@ -117,17 +116,13 @@ function PANEL:PerformLayout()
 
 	self:SetSize( ScrW(), ScrH() )
 
-	if ( IsValid( self.Background ) ) then
-		self.Background:SetPos( 0, 0 )
-		self.Background:SetSize( ScrW(), ScrH() )
-	end
+	self.Background:SetPos( 0, 0 )
+	self.Background:SetSize( ScrW(), ScrH() )
 
 	if ( IsValid( self.Web ) ) then
 		self.Web:SetPos( 0, 0 )
 		self.Web:SetSize( ScrW(), ScrH() )
 	end
-
-	if ( !IsValid( self.Card ) ) then return end
 
 	local load = GModMenuTheme.Loading
 	local edge = math.min( load.Edge, math.floor( ScrW() / 4 ) )
@@ -154,8 +149,6 @@ function PANEL:SetMap( name )
 end
 
 function PANEL:RefreshBackground()
-
-	if ( !IsValid( self.Background ) ) then return end
 
 	if ( self.MapName == "" ) then
 		GModMenuBackdrop.ClearMapOverride()
@@ -187,8 +180,8 @@ function PANEL:ShowURL( url, force )
 	self.Web:SetSize( ScrW(), ScrH() )
 	self.Web:OpenURL( url )
 
-	if ( IsValid( self.Card ) ) then self.Card:SetVisible( false ) end
-	if ( IsValid( self.Background ) ) then self.Background:SetVisible( false ) end
+	self.Card:SetVisible( false )
+	self.Background:SetVisible( false )
 
 	self:SetVisible( true )
 	self:MoveToFront()
@@ -224,8 +217,8 @@ function PANEL:OnActivate()
 	self:SetSize( ScrW(), ScrH() )
 
 	if ( !IsValid( self.Web ) ) then
-		if ( IsValid( self.Card ) ) then self.Card:SetVisible( true ) end
-		if ( IsValid( self.Background ) ) then self.Background:SetVisible( true ) end
+		self.Card:SetVisible( true )
+		self.Background:SetVisible( true )
 		self:RefreshBackground()
 	end
 
@@ -244,9 +237,9 @@ function PANEL:OnDeactivate()
 		self.Web = nil
 	end
 
-	if ( IsValid( self.Card ) ) then self.Card:SetVisible( true ) end
-	if ( IsValid( self.Background ) ) then self.Background:SetVisible( true ) end
-	if ( GModMenuPages && GModMenuPages.GetActiveName() != "newgame" ) then GModMenuBackdrop.ClearMapOverride() end
+	self.Card:SetVisible( true )
+	self.Background:SetVisible( true )
+	if ( GModMenuPages.GetActiveName() != "newgame" ) then GModMenuBackdrop.ClearMapOverride() end
 	self:SetVisible( false )
 	system.FlashWindow()
 
@@ -270,7 +263,7 @@ function PANEL:Think()
 		self:OnScreenSizeChanged()
 	end
 
-	if ( !IsValid( self.Web ) && IsValid( self.Background ) ) then
+	if ( !IsValid( self.Web ) ) then
 		GModMenuBackdrop.Advance()
 		self.Background:SetFill( GModMenuBackdrop.GetFill() )
 		self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
@@ -330,7 +323,7 @@ end
 function Loading.Prepare( mapName, maxPlayers )
 
 	local hostname = GModMenuStore.ServerSettings.hostname
-	if ( !hostname || hostname == "" ) then hostname = "Garry's Mod" end
+	if ( hostname == "" ) then hostname = "Garry's Mod" end
 
 	local players = maxPlayers or GModMenuStore.MaxPlayers
 	local panel = GetPanel()
@@ -341,8 +334,8 @@ function Loading.Prepare( mapName, maxPlayers )
 		panel.Web = nil
 	end
 
-	if ( IsValid( panel.Card ) ) then panel.Card:SetVisible( true ) end
-	if ( IsValid( panel.Background ) ) then panel.Background:SetVisible( true ) end
+	panel.Card:SetVisible( true )
+	panel.Background:SetVisible( true )
 
 	panel:SetMap( mapName )
 	panel:ApplyDetails( hostname, "", panel.MapName, players, 1, "", engine.ActiveGamemode() )

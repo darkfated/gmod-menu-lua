@@ -24,7 +24,7 @@ function NUMBER:Init()
 	end
 	self.Entry.OnChange = function()
 		if ( self.Updating ) then return end
-		local raw = self.Entry:GetValue() or ""
+		local raw = self.Entry:GetValue()
 		local value = string.gsub( raw, "%D", "" )
 		if ( value != raw ) then
 			self.Updating = true
@@ -33,7 +33,6 @@ function NUMBER:Init()
 			self.Updating = false
 		end
 		self.Value = math.Clamp( tonumber( value ) or 0, 0, 99999 )
-		if ( !self.OnValue ) then return end
 		self.Applied = self.Value
 		self.OnValue( value == "" && "0" || value )
 	end
@@ -83,7 +82,7 @@ function NUMBER:ApplyLocalizedText()
 end
 
 function NUMBER:Commit()
-	local value = string.gsub( self.Entry:GetValue() or "", "%D", "" )
+	local value = string.gsub( self.Entry:GetValue(), "%D", "" )
 	local number = math.Clamp( tonumber( value ) or 0, 0, 99999 )
 	local changed = number != self.Applied
 	value = tostring( math.floor( number ) )
@@ -92,7 +91,7 @@ function NUMBER:Commit()
 	self.Updating = true
 	self.Entry:SetText( value )
 	self.Updating = false
-	if ( changed && self.OnValue ) then self.OnValue( value ) end
+	if ( changed ) then self.OnValue( value ) end
 end
 
 function NUMBER:SetValue( value )

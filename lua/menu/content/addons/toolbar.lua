@@ -17,7 +17,7 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( "addons.search" ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
-		GModMenuAddonsBrowser.SetSearch( self.Search:GetValue() or "" )
+		GModMenuAddonsBrowser.SetSearch( self.Search:GetValue() )
 	end
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
@@ -99,7 +99,7 @@ function PANEL:RefreshLocalization()
 end
 
 function PANEL:CloseMenus()
-	if ( IsValid( self.Sort ) ) then self.Sort:CloseList() end
+	self.Sort:CloseList()
 end
 
 vgui.Register( "GModMenuAddonsToolbar", PANEL, "EditablePanel" )

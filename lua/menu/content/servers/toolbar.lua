@@ -23,7 +23,7 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
-		local value = self.Search:GetValue() or ""
+		local value = self.Search:GetValue()
 		if ( self.OnSearch ) then
 			self.OnSearch( value )
 		else
@@ -80,8 +80,8 @@ function PANEL:SetMode( mode )
 	self.ShowFilters = mode != "gamemodes"
 	self.SearchPlaceholderKey = mode == "gamemodes" && "gmsearch_placeholder" || "svsearch_placeholder"
 	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey ) )
-	if ( IsValid( self.Sort ) ) then self.Sort:SetVisible( self.ShowSort ) end
-	if ( IsValid( self.Filters ) ) then self.Filters:SetVisible( self.ShowFilters ) end
+	self.Sort:SetVisible( self.ShowSort )
+	self.Filters:SetVisible( self.ShowFilters )
 
 end
 

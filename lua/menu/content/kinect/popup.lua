@@ -21,7 +21,7 @@ function CONTROL:Paint( w, h )
 	local x = t.Spacing.S
 	local y = math.floor( ( h - size ) / 2 )
 
-	local rowFill = self.Checked && t.Colors.PopupActive || nil
+	local rowFill = self.Checked && t.Colors.PopupActive
 	if ( self.Hovered && !self.Checked ) then rowFill = t.Colors.PopupHover end
 	if ( rowFill ) then draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, rowFill ) end
 
@@ -54,7 +54,7 @@ function CONTROL:OnMousePressed( mouse )
 	if ( mouse != MOUSE_LEFT ) then return end
 
 	surface.PlaySound( "garrysmod/ui_click.wav" )
-	if ( self.Action ) then self:Action() end
+	self:Action()
 
 	return true
 

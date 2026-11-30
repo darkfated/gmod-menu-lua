@@ -13,11 +13,7 @@ end
 function PANEL:RefreshLogo()
 
 	self.Logo = GModMenuAssets.GetGamemodeLogo( GModMenuStore.Gamemode )
-	if ( GModMenuAssets.IsMaterialReady( self.Logo ) ) then
-		self.LogoW, self.LogoH = GModMenuAssets.GetSize( self.Logo )
-	else
-		self.LogoW, self.LogoH = 0, 0
-	end
+	self.LogoW, self.LogoH = GModMenuAssets.GetSize( self.Logo )
 
 end
 
@@ -89,7 +85,7 @@ function PANEL:Paint( w, h )
 	local m = GModMenuLayout.GetMetrics()
 	if ( m.brandHeight <= 0 ) then return end
 
-	if ( !self.Logo || self.LogoW <= 0 || self.LogoH <= 0 ) then return end
+	if ( self.LogoW <= 0 || self.LogoH <= 0 ) then return end
 
 	local scale = math.min( w / self.LogoW, m.brandHeight / self.LogoH )
 	local lw, lh = self.LogoW * scale, self.LogoH * scale

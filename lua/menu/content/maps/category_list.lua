@@ -56,7 +56,7 @@ vgui.Register( "GModMenuMapCategoryItem", ITEM, "EditablePanel" )
 local function GamemodeOptions()
 
 	local options = {}
-	for id, gamemode in ipairs( GModMenuStore.Gamemodes or {} ) do
+	for id, gamemode in ipairs( GModMenuStore.Gamemodes ) do
 		table.insert( options, {
 			value = gamemode.name,
 			text = gamemode.title or gamemode.name,
@@ -92,7 +92,7 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( "searchbar_placeholder" ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
-		if ( self.OnSearch ) then self.OnSearch( self.Search:GetValue() ) end
+		self.OnSearch( self.Search:GetValue() )
 	end
 
 	self.Gamemode = vgui.Create( "GModMenuDropdown", self )
@@ -142,8 +142,6 @@ end
 
 function PANEL:RefreshGamemodes()
 
-	if ( !IsValid( self.Gamemode ) ) then return end
-
 	self.Gamemode:SetOptions( GamemodeOptions() )
 	self.Gamemode:SetSelected( GModMenuStore.Gamemode )
 
@@ -184,7 +182,7 @@ function PANEL:Refresh()
 		item.Active = name == GModMenuStore.MapCategory
 		item.OnSelect = function()
 			GModMenuStore.SetMapSelection( GModMenuStore.Map, name )
-			if ( self.OnSelect ) then self.OnSelect( name ) end
+			self.OnSelect( name )
 		end
 		self.Scroll:AddItem( item )
 		table.insert( self.Items, item )

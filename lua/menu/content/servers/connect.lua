@@ -76,7 +76,7 @@ end
 
 function PANEL:ConnectFromEntry()
 
-	local ip = string.Trim( self.IPEntry:GetValue() or "" )
+	local ip = string.Trim( self.IPEntry:GetValue() )
 	if ( ip == "" ) then return end
 	GModMenuServerBrowser.Stop()
 	JoinServer( ip )
@@ -93,7 +93,7 @@ end
 
 function PANEL:HasRegions()
 
-	return #( GModMenuServerBrowser.GetRegionCodes and GModMenuServerBrowser.GetRegionCodes() or {} ) > 0
+	return #GModMenuServerBrowser.GetRegionCodes() > 0
 
 end
 

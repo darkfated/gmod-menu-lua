@@ -52,7 +52,7 @@ function ROW:SetMapName( name )
 
 	self.MapName = name or ""
 	local mat = GModMenuAssets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
-	self.Thumbnail = GModMenuAssets.IsMaterialReady( mat ) && mat || nil
+	self.Thumbnail = GModMenuAssets.IsMaterialReady( mat ) && mat
 
 end
 
@@ -122,9 +122,9 @@ function ROW:OnMousePressed( mouse )
 	local doubleClick = now - self.LastClick < 0.3
 	self.LastClick = now
 
-	if ( IsValid( self.Grid ) ) then self.Grid:SelectMap( self.MapName ) end
-	if ( IsValid( self.Grid ) && self.Grid.OnSelect ) then self.Grid.OnSelect( self.MapName, doubleClick ) end
-	if ( doubleClick && IsValid( self.Grid ) && self.Grid.OnStart ) then self.Grid.OnStart() end
+	self.Grid:SelectMap( self.MapName )
+	self.Grid.OnSelect( self.MapName, doubleClick )
+	if ( doubleClick ) then self.Grid.OnStart() end
 
 	return true
 

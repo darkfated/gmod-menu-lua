@@ -14,7 +14,7 @@ function PANEL:Init()
 
 	GModMenuContext.ForEachPopup( function( popup, name )
 		local anchor = self.Actions:GetPopupAnchor( name )
-		popup:BindAnchorButton( IsValid( anchor ) and anchor or self.Actions, self.Actions )
+		popup:BindAnchorButton( anchor or self.Actions, self.Actions )
 	end )
 
 	self.Menu:AddMenuItem( "resume_game", function()
@@ -57,15 +57,15 @@ end
 function PANEL:RefreshFromStore()
 
 	local ingame = GModMenuStore.InGame
-	local activeKey = ingame and "resume_game" or nil
+	local activeKey = ingame and "resume_game"
 
 	for id, item in ipairs( self.Menu.Items ) do
 		if ( item.Key == "resume_game" || item.Key == "disconnect" ) then item:SetVisible( ingame ) end
-		item.Active = activeKey != nil && item.Key == activeKey
+		item.Active = item.Key == activeKey
 	end
 
 	self.Menu:LayoutMenu()
-	if ( IsValid( self.Problems ) && self.Problems:IsVisible() ) then self.Problems:Refresh() end
+	if ( self.Problems:IsVisible() ) then self.Problems:Refresh() end
 	self.Actions:RefreshFromStore()
 	self:LayoutPage()
 
@@ -77,7 +77,7 @@ function PANEL:LayoutPage()
 
 	self.Menu:ApplyFrame( m.railX, m.railY, m.railWidth, math.max( 120, m.screenHeight - m.bottomInset - m.railY - GModMenuTheme.Spacing.M ) )
 	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsHeight )
-	if ( IsValid( self.Problems ) ) then self.Problems:ApplyFrame( m.problemsX, m.problemsY, m.problemsW, m.problemsH ) end
+	self.Problems:ApplyFrame( m.problemsX, m.problemsY, m.problemsW, m.problemsH )
 	self.Actions:ApplyFrame( m.actionsX, m.actionsY, m.actionsWidth, m.actionsHeight )
 
 end

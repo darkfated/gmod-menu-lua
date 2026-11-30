@@ -142,7 +142,7 @@ end
 
 function Browser.Refresh()
 	local list = {}
-	local addons = engine.GetAddons() or {}
+	local addons = engine.GetAddons()
 	local getUserContent = engine.GetUserContent
 	local ugc = getUserContent && getUserContent() or {}
 	local localIndex = 0

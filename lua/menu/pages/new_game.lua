@@ -180,14 +180,14 @@ function CONTROLS:RefreshOptions()
 		if ( option.type == "CheckBox" ) then
 			self:AddToggle( option.text, function()
 				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
-				return current && current.value == "1"
+				return current.value == "1"
 			end, function( value )
 				GModMenuNewGameSettings.SetOption( optionKey, value && "1" || "0" )
 			end )
 		else
 			self:AddEntry( option.text, function()
 				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
-				return current && current.value or ""
+				return current.value
 			end, function( value )
 				GModMenuNewGameSettings.SetOption( optionKey, value )
 			end, option.type == "Numeric" && "numeric" || "text" )
@@ -254,7 +254,7 @@ function PANEL:Init()
 		self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
 	end
 	self.Categories.OnSearch = function( text )
-		self.SearchText = text or ""
+		self.SearchText = text
 		self.Categories:RefreshCounts( self.SearchText )
 		self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
 	end

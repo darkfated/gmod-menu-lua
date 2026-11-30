@@ -11,7 +11,7 @@ end
 function FLAG:Paint( w, h )
 
 	local t = GModMenuTheme
-	local countries = GModMenuStore.ServerFilters.Countries or {}
+	local countries = GModMenuStore.ServerFilters.Countries
 	local hasFilter = table.Count( countries ) > 0
 	local selected = !hasFilter || countries[ self.Code ] != false
 
@@ -48,7 +48,7 @@ function FLAG:OnMousePressed( mouse )
 	if ( mouse != MOUSE_LEFT || self.Code == "" ) then return end
 
 	local filters = table.Copy( GModMenuStore.ServerFilters )
-	filters.Countries = table.Copy( filters.Countries or {} )
+	filters.Countries = table.Copy( filters.Countries )
 	local hasFilter = table.Count( filters.Countries ) > 0
 	local current = !hasFilter || filters.Countries[ self.Code ] != false
 	filters.Countries[ self.Code ] = !current
@@ -78,7 +78,7 @@ end
 function PANEL:RefreshContent()
 
 	local t = GModMenuTheme
-	local countries = GModMenuServerBrowser.GetRegionCodes and GModMenuServerBrowser.GetRegionCodes() or {}
+	local countries = GModMenuServerBrowser.GetRegionCodes()
 	local codesKey = table.concat( countries, "\1" )
 	if ( self.CodesKey == codesKey && self:GetWide() > 0 ) then
 		self:UpdatePosition()

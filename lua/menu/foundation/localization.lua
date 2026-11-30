@@ -14,7 +14,7 @@ end
 
 function Localization.RefreshTarget( target )
 
-	if ( !IsValid( target ) || !target.TextKey || target.TextKey == "" ) then return end
+	if ( target.TextKey == "" ) then return end
 	target:ApplyLocalizedText()
 
 end

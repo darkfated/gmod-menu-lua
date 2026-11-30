@@ -54,8 +54,8 @@ function PANEL:Paint( w, h )
 	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, border )
 	draw.RoundedBox( ng.InputRadius, inset, inset, w - inset * 2, h - inset * 2, ng.Panel )
 
-	local value = self:GetValue() or ""
-	local font = self:GetFont() or ng.ControlFont
+	local value = self:GetValue()
+	local font = self:GetFont()
 	local textX = t.Spacing.M
 	local maxW = math.max( 0, w - textX * 2 )
 

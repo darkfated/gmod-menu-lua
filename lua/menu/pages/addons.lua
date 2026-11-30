@@ -52,7 +52,7 @@ function PANEL:RefreshFromStore()
 
 	if ( !inView ) then
 		selected = visible[ 1 ]
-		GModMenuStore.SetSelectedAddon( selected && selected.id || nil )
+		GModMenuStore.SetSelectedAddon( selected && selected.id )
 	end
 
 	self.Catalog:Refresh()

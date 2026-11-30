@@ -22,9 +22,6 @@ end
 
 local function ReleaseMaterial( materialAsset )
 
-	if ( !materialAsset ) then return end
-
-	if ( spareMaterial ) then spareMaterial = nil end
 	spareMaterial = materialAsset
 
 end
@@ -91,10 +88,9 @@ end
 
 local function MakeLayer( state )
 
-	local aspectRatio = GModMenuAssets.GetAspectRatio( state.MaterialAsset ) or state.AspectRatio
+	local aspectRatio = GModMenuAssets.GetAspectRatio( state.MaterialAsset )
 	local coverBase = CoverBase( aspectRatio )
-	local oldBase = state.CoverBase or 1
-	local zoom = oldBase > 0 && state.Size / oldBase || 1
+	local zoom = state.Size / state.CoverBase
 
 	state.AspectRatio = aspectRatio
 	state.CoverBase = coverBase
@@ -179,7 +175,7 @@ function Backdrop.SwitchTo( gamemode )
 		end
 	end
 
-	if ( !imageName || !materialAsset ) then return end
+	if ( !materialAsset ) then return end
 
 	if ( Backdrop.Outgoing ) then
 		ReleaseMaterial( Backdrop.Outgoing.MaterialAsset )

@@ -105,8 +105,6 @@ function Layout.GetNewGameMetrics( showSettings )
 	local m = Layout.GetMetrics()
 	local t = GModMenuTheme.NewGame
 
-	showSettings = showSettings != false
-
 	local narrow = ScrW() <= 800 || ScrH() <= 600
 	local top = t.Edge
 	local height = math.max( 160, SnapEven( m.screenHeight - m.bottomInset - t.Edge ) )
