@@ -28,33 +28,31 @@ function TILE:Paint( w, h )
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local addon = self.Addon
-	local pad = cfg.TilePad
+	local geo = t.GetTileGeometry( w, h )
+	local pad = geo.pad
 	local fill = self.Selected && ng.CategoryActive || ng.Panel
 
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - pad * 2 )
-	local previewSize = math.max( 0, math.min( w - pad * 2, h - captionH - pad * 3 ) )
-	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuAddonsBrowser.DrawPreview( self.Icon, previewX, pad, previewSize )
+	GModMenuAddonsBrowser.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 	local chipText = self:GetStatusText()
 	if ( chipText != "" ) then
 		local chipFont = t.Fonts.Body
 		local chipFill = string.sub( chipText, 1, 2 ) == "ON" && cfg.StatusOn || cfg.StatusOff
 		local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
-		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, cfg.ChipHeight, chipFill )
-		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + cfg.ChipHeight / 2, t.Colors.White, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, geo.chipHeight, chipFill )
+		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, t.Colors.White, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( !addon ) then return end
 
-	local textPad = cfg.TileTextPad
-	local textY = pad + previewSize + pad
+	local textPad = geo.textPad
+	local textY = geo.textY
 	local font = t.Fonts.Control
 	local title = GModMenuLayout.TruncateText( addon.title, font, math.max( 0, w - textPad * 2 ) )
-	draw.SimpleText( title, font, textPad, textY + captionH / 2 - 1, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 end
 
 function TILE:OnCursorEntered()
@@ -119,7 +117,6 @@ end
 function PANEL:Refresh()
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local cfg = t.Addons
 	local list = GModMenuAddonsBrowser.GetVisibleAddons()
 	local key = self:CategoryTitleKey()
 
@@ -132,18 +129,13 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 
-	local bar = self.Scroll:GetVBar()
 	local pad = ng.Pad
-	local gap = cfg.TileGap
-	local available = math.max( gap * ( COLUMNS - 1 ) + 1, self.Scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
-	local availableH = math.max( gap * ( ROWS - 1 ) + 1, self.Scroll:GetTall() - pad * 2 )
-	local tileW = math.max( 1, math.floor( ( available - gap * ( COLUMNS - 1 ) ) / COLUMNS ) )
-	local tileH = math.max( 1, math.floor( ( availableH - gap * ( ROWS - 1 ) ) / ROWS ) )
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local gap = grid.gap
+	local available = grid.available
+	local tileW = grid.w
+	local tileH = grid.h
 	local columns = COLUMNS
-	local rowW = columns * tileW + gap * ( columns - 1 )
-	local startX = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) )
-	local stepX = tileW + gap
-	local stepY = tileH + gap
 	local emptyKey = GModMenuAddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
 
 	if ( #list == 0 ) then
@@ -167,7 +159,7 @@ function PANEL:Refresh()
 		local row = math.floor( ( id - 1 ) / columns )
 		local tile = vgui.Create( "GModMenuAddonTile", self.Scroll:GetCanvas() )
 		tile:SetSize( tileW, tileH )
-		tile:SetPos( startX + col * stepX, row * stepY )
+		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetAddon( addon, addon.id == GModMenuStore.AddonSelected )
 		tile.OnSelect = function( selectedId )
 			if ( self.OnSelect ) then self.OnSelect( selectedId ) end

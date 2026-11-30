@@ -29,24 +29,22 @@ function TILE:Paint( w, h )
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local dupe = self.Dupe
-	local pad = cfg.TilePad
+	local geo = t.GetTileGeometry( w, h )
+	local pad = geo.pad
 	local fill = self.Selected && ng.CategoryActive || ng.Panel
 
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - pad * 2 )
-	local previewSize = math.max( 0, math.min( w - pad * 2, h - captionH - pad * 3 ) )
-	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuDupesBrowser.DrawPreview( self.Icon, previewX, pad, previewSize )
+	GModMenuDupesBrowser.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 	local chipText = self:GetChipText()
 	if ( chipText != "" ) then
 		local chipFont = t.Fonts.Body
 		local chipFill = dupe.localFile && cfg.StatusOn || ng.CategoryActive
 		local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
-		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, cfg.ChipHeight, chipFill )
-		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + cfg.ChipHeight / 2, dupe.localFile && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, geo.chipHeight, chipFill )
+		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, dupe.localFile && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( dupe && dupe.favorite ) then
@@ -54,17 +52,17 @@ function TILE:Paint( w, h )
 		if ( GModMenuAssets.IsMaterialReady( icon ) ) then
 			surface.SetDrawColor( 255, 255, 255, 255 )
 			surface.SetMaterial( icon )
-			surface.DrawTexturedRect( pad, pad + 2, cfg.ChipHeight - 4, cfg.ChipHeight - 4 )
+			surface.DrawTexturedRect( pad, pad + 2, geo.chipHeight - 4, geo.chipHeight - 4 )
 		end
 	end
 
 	if ( !dupe ) then return end
 
-	local textPad = cfg.TileTextPad
-	local textY = pad + previewSize + pad
+	local textPad = geo.textPad
+	local textY = geo.textY
 	local font = t.Fonts.Control
 	local title = GModMenuLayout.TruncateText( dupe.title, font, math.max( 0, w - textPad * 2 ) )
-	draw.SimpleText( title, font, textPad, textY + captionH / 2 - 1, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 end
 
 function TILE:OnCursorEntered()
@@ -128,7 +126,6 @@ end
 function PANEL:Refresh()
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local cfg = t.Addons
 
 	local scroll = self.Scroll:GetVBar():GetScroll()
 	self.Scroll:Clear()
@@ -136,13 +133,13 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 
-	local bar = self.Scroll:GetVBar()
 	local pad = ng.Pad
-	local gap = cfg.TileGap
-	local available = math.max( gap * ( COLUMNS - 1 ) + 1, self.Scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
-	local availableH = math.max( gap * ( ROWS - 1 ) + 1, self.Scroll:GetTall() - pad * 2 )
-	local tileW = math.max( 1, math.floor( ( available - gap * ( COLUMNS - 1 ) ) / COLUMNS ) )
-	local tileH = math.max( 1, math.floor( ( availableH - gap * ( ROWS - 1 ) ) / ROWS ) )
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local gap = grid.gap
+	local available = grid.available
+	local availableH = grid.availableH
+	local tileW = grid.w
+	local tileH = grid.h
 	local columns = COLUMNS
 	local rows = ROWS
 	local capacity = columns * rows
@@ -153,11 +150,6 @@ function PANEL:Refresh()
 	local total = GModMenuStore.DupeTotal
 	self:SetHeaderText( language.GetPhrase( "dupes." .. GModMenuStore.DupeCategory ) )
 	self:SetHeaderBadge( total .. " " .. language.GetPhrase( "dupes" ) )
-
-	local rowW = columns * tileW + gap * ( columns - 1 )
-	local startX = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) )
-	local stepX = tileW + gap
-	local stepY = tileH + gap
 
 	if ( #list == 0 ) then
 		local disabled = GModMenuDupesBrowser.WorkshopDisabled() && GModMenuStore.DupeCategory != "local"
@@ -184,7 +176,7 @@ function PANEL:Refresh()
 		local row = math.floor( ( id - 1 ) / columns )
 		local tile = vgui.Create( "GModMenuDupesTile", self.Scroll:GetCanvas() )
 		tile:SetSize( tileW, tileH )
-		tile:SetPos( startX + col * stepX, row * stepY )
+		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetDupe( dupe, dupe.id == GModMenuStore.DupeSelected )
 		tile.OnSelect = function( selectedId )
 			if ( self.OnSelect ) then self.OnSelect( selectedId ) end

@@ -1,3 +1,6 @@
+local COLUMNS = 6
+local ROWS = 4
+
 local ROW = {}
 
 local function DrawThumbnail( row, x, y, size )
@@ -58,18 +61,16 @@ function ROW:Paint( w, h )
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
-	local pad = cfg.TilePad
+	local geo = t.GetTileGeometry( w, h )
+	local pad = geo.pad
 	local fill = self.Selected && ng.CategoryActive || ng.Panel
 
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - pad * 2 )
-	local previewSize = math.max( 0, math.min( w - pad * 2, h - captionH - pad * 3 ) )
-	local previewX = math.floor( ( w - previewSize ) / 2 )
-	DrawThumbnail( self, previewX, pad, previewSize )
+	DrawThumbnail( self, geo.previewX, pad, geo.previewSize )
 
-	local chip = cfg.ChipHeight
+	local chip = geo.chipHeight
 	local chipX = w - pad - chip
 	draw.RoundedBox( ng.SmallRadius, chipX, pad, chip, chip, self.Favorite && cfg.StatusOn || t.Colors.Caption )
 
@@ -78,11 +79,11 @@ function ROW:Paint( w, h )
 	surface.SetMaterial( icon )
 	surface.DrawTexturedRect( chipX + 2, pad + 2, chip - 4, chip - 4 )
 
-	local textPad = cfg.TileTextPad
-	local textY = pad + previewSize + pad
+	local textPad = geo.textPad
+	local textY = geo.textY
 	local font = ng.MapLabelFont
 	local title = GModMenuLayout.TruncateText( self.MapName, font, math.max( 0, w - textPad * 2 ) )
-	draw.SimpleText( title, font, textPad, textY + captionH / 2 - 1, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -182,7 +183,6 @@ function PANEL:Refresh()
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local cfg = t.Addons
 	local scroll = self.Scroll:GetVBar():GetScroll()
 
 	self.Scroll:Clear()
@@ -209,17 +209,17 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 
-	local canvasW = math.max( 0, self.Scroll:GetCanvas():GetWide() )
+	local cfg = t.Addons
 	local pad = ng.Pad
-	local available = math.max( 0, canvasW - pad * 2 )
-	local columns = math.max( 1, math.floor( ( available + cfg.TileGap ) / ( cfg.TileMinWidth + cfg.TileGap ) ) )
-	local fittedW = math.max( cfg.TileMinWidth, math.floor( ( available - cfg.TileGap * ( columns - 1 ) ) / columns ) )
-	local cardW = math.min( cfg.TileMaxWidth, fittedW )
-	local cardH = math.max( cfg.TileMinHeight, math.floor( cardW * cfg.TileAspect ) )
-	local rowW = columns * cardW + cfg.TileGap * ( columns - 1 )
-	local startX = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) )
-	local stepX = cardW + cfg.TileGap
-	local stepY = cardH + cfg.TileGap
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local gap = grid.gap
+	local available = grid.available
+	local cardW = grid.w
+	local tilePad = cfg.TilePad
+	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - tilePad * 2 )
+	local cardH = math.min( grid.h, cardW + captionH + tilePad )
+	local columns = COLUMNS
+	local stepY = cardH + gap
 
 	if ( #filtered == 0 ) then
 		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
@@ -233,15 +233,15 @@ function PANEL:Refresh()
 		return
 	end
 
-	local rows = math.ceil( #filtered / columns )
-	self.Scroll:GetCanvas():SetTall( pad * 2 + rows * cardH + math.max( 0, rows - 1 ) * cfg.TileGap )
+	local rowsNeeded = math.ceil( #filtered / columns )
+	self.Scroll:GetCanvas():SetTall( pad * 2 + rowsNeeded * cardH + math.max( 0, rowsNeeded - 1 ) * gap )
 
 	for id, name in ipairs( filtered ) do
 		local col = ( id - 1 ) % columns
 		local row = math.floor( ( id - 1 ) / columns )
 		local card = vgui.Create( "GModMenuMapCard", self.Scroll:GetCanvas() )
 		card:SetSize( cardW, cardH )
-		card:SetPos( startX + col * stepX, pad + row * stepY )
+		card:SetPos( grid.x + col * grid.stepX, pad + row * stepY )
 		card:SetMapName( name )
 		card.Favorite = favorites[ name ] and true or false
 		card.Selected = name == string.Trim( GModMenuStore.Map )

@@ -185,6 +185,24 @@ Theme.Addons = {
 	ConfirmWidth = 360
 }
 
+function Theme.GetTileGeometry( w, h )
+
+	local cfg = Theme.Addons
+	local pad = cfg.TilePad
+	local captionH = math.max( cfg.ChipHeight, Theme.NewGame.CaptionHeight - pad * 2 )
+	local previewSize = math.max( 0, math.min( w - pad * 2, h - captionH - pad * 3 ) )
+
+	return {
+		pad = pad,
+		textPad = cfg.TileTextPad,
+		chipHeight = cfg.ChipHeight,
+		previewSize = previewSize,
+		previewX = math.floor( ( w - previewSize ) / 2 ),
+		textY = ( previewSize + h ) / 2
+	}
+
+end
+
 Theme.News = {
 	WidthMin = 360,
 	WidthMax = 600,

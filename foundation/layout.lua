@@ -201,4 +201,29 @@ function Layout.TruncateText( text, font, maxWidth )
 
 end
 
+function Layout.GetTileGrid( scroll, columns, rows )
+
+	local t = GModMenuTheme
+	local pad = t.NewGame.Pad
+	local gap = t.Addons.TileGap
+	local bar = scroll:GetVBar()
+	local available = math.max( gap * ( columns - 1 ) + 1, scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
+	local availableH = math.max( gap * ( rows - 1 ) + 1, scroll:GetTall() - pad * 2 )
+	local tileW = math.max( 1, math.floor( ( available - gap * ( columns - 1 ) ) / columns ) )
+	local tileH = math.max( 1, math.floor( ( availableH - gap * ( rows - 1 ) ) / rows ) )
+	local rowW = columns * tileW + gap * ( columns - 1 )
+
+	return {
+		w = tileW,
+		h = tileH,
+		x = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) ),
+		gap = gap,
+		stepX = tileW + gap,
+		stepY = tileH + gap,
+		available = available,
+		availableH = availableH
+	}
+
+end
+
 GModMenuLayout = Layout
