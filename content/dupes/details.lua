@@ -18,7 +18,7 @@ function PANEL:Init()
 	self.Deploy = vgui.Create( "GModMenuButton", self )
 	self.Deploy:UsePopupStyle( true )
 	self.Deploy:SetFont( ng.ControlFont )
-	self.Deploy:BindLocalizationKey( "dupes.arm" )
+	self.Deploy:SetButtonText( "Deploy dupe" )
 	self.Deploy.Action = function()
 		if ( !self.Dupe ) then return end
 		GModMenuDupesBrowser.Deploy( self.Dupe.id )
@@ -145,11 +145,11 @@ function PANEL:Refresh()
 	local dupe = self.Dupe
 
 	if ( dupe && !dupe.localFile ) then
-		self.Secondary:SetButtonText( language.GetPhrase( dupe.subscribed && "ugc.unsubscribe" || "ugc.subscribe" ) )
+		self.Secondary:SetButtonText( dupe.subscribed && "Unsubscribe" || "Subscribe" )
 		self.Tertiary:SetButtonText( language.GetPhrase( "problems.open_on_workshop" ) )
 	else
-		self.Secondary:SetButtonText( language.GetPhrase( "dupes.delete" ) )
-		self.Tertiary:SetButtonText( language.GetPhrase( "dupes.publish" ) )
+		self.Secondary:SetButtonText( "Delete dupe" )
+		self.Tertiary:SetButtonText( "Publish dupe" )
 	end
 
 	local blocked = GModMenuDupesBrowser.WorkshopDisabled()
@@ -160,7 +160,6 @@ function PANEL:Refresh()
 end
 
 function PANEL:RefreshLocalization()
-	self.Deploy:ApplyLocalizedText()
 	self:Refresh()
 end
 
@@ -174,7 +173,7 @@ function PANEL:ConfirmDelete()
 	popup:SetRequest(
 		dupe.title,
 		language.GetPhrase( "addons.cannotundo" ),
-		language.GetPhrase( "dupes.delete" ),
+		"Delete dupe",
 		function()
 			if ( GModMenuDupesBrowser.DeleteLocal( dupe.id ) && self.OnChanged ) then self.OnChanged() end
 		end

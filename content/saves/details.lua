@@ -19,7 +19,7 @@ function PANEL:Init()
 	self.Load:UsePopupStyle( true )
 	self.Load:UsePrimaryStyle( true )
 	self.Load:SetFont( ng.ControlFont )
-	self.Load:BindLocalizationKey( "saves.load" )
+	self.Load:SetButtonText( "Load save" )
 	self.Load.Action = function()
 		if ( !self.Save ) then return end
 		if ( GModMenuSavesBrowser.Load( self.Save.id ) && self.Save.localFile ) then self:Refresh() end
@@ -157,11 +157,11 @@ function PANEL:Refresh()
 	local save = self.Save
 
 	if ( save && !save.localFile ) then
-		self.Secondary:SetButtonText( language.GetPhrase( save.subscribed && "ugc.unsubscribe" || "ugc.subscribe" ) )
+		self.Secondary:SetButtonText( save.subscribed && "Unsubscribe" || "Subscribe" )
 		self.Tertiary:SetButtonText( language.GetPhrase( "problems.open_on_workshop" ) )
 	else
-		self.Secondary:SetButtonText( language.GetPhrase( "saves.delete" ) )
-		self.Tertiary:SetButtonText( language.GetPhrase( "saves.publish" ) )
+		self.Secondary:SetButtonText( "Delete save" )
+		self.Tertiary:SetButtonText( "Publish save" )
 	end
 
 	local blocked = GModMenuSavesBrowser.WorkshopDisabled()
@@ -172,7 +172,6 @@ function PANEL:Refresh()
 end
 
 function PANEL:RefreshLocalization()
-	self.Load:ApplyLocalizedText()
 	self:Refresh()
 end
 
@@ -186,7 +185,7 @@ function PANEL:ConfirmDelete()
 	popup:SetRequest(
 		save.title,
 		language.GetPhrase( "addons.cannotundo" ),
-		language.GetPhrase( "saves.delete" ),
+		"Delete save",
 		function()
 			if ( GModMenuSavesBrowser.DeleteLocal( save.id ) && self.OnChanged ) then self.OnChanged() end
 		end

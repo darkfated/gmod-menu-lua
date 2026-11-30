@@ -1,5 +1,5 @@
 local function RemoveLabel( addon )
-	return language.GetPhrase( addon && addon.source == "ugc" && "addon.mark_unused" || "problems.uninstall" )
+	return addon && addon.source == "ugc" && "Remove addon" || "Uninstall addon"
 end
 
 local PANEL = {}
@@ -147,7 +147,7 @@ end
 
 function PANEL:Refresh()
 	local addon = self.Addon
-	self.Toggle:SetButtonText( language.GetPhrase( addon && addon.mounted && "addon.disable" || "addon.enable" ) )
+	self.Toggle:SetButtonText( addon && addon.mounted && "Disable addon" || "Enable addon" )
 	self.Remove:SetButtonText( RemoveLabel( addon ) )
 
 	local pending = GModMenuAddonsBrowser.PendingCount()

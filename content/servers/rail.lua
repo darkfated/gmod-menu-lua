@@ -144,7 +144,7 @@ function PANEL:Refresh()
 	end
 
 	local inServers = GModMenuStore.ServerGamemode != ""
-	self.Back:BindLocalizationKey( inServers && "return_to_gamemodes" || "back_to_main_menu" )
+	self.Back:SetButtonText( inServers && "Return to gamemodes" || "Back to Main Menu" )
 	self:LayoutItems()
 
 end
