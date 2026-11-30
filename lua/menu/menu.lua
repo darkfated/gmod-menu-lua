@@ -22,6 +22,15 @@ include( "content/servers/browser.lua" )
 
 include( "problems/problems.lua" )
 
+include( "stock/util.lua" )
+include( "stock/cef_credits.lua" )
+include( "stock/crosshair_setup.lua" )
+include( "stock/openurl.lua" )
+include( "stock/ugcpublish.lua" )
+include( "stock/errors.lua" )
+include( "stock/video.lua" )
+include( "stock/demo_to_video.lua" )
+
 include( "ui/background.lua" )
 include( "ui/loading.lua" )
 
