@@ -20,8 +20,7 @@ include( "content/saves/browser.lua" )
 include( "content/newgame/settings.lua" )
 include( "content/servers/browser.lua" )
 
-include( "problems/problems.lua" )
-
+include( "stock/problems.lua" )
 include( "stock/util.lua" )
 include( "stock/cef_credits.lua" )
 include( "stock/crosshair_setup.lua" )

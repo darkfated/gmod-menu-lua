@@ -1,35 +1,10 @@
 
-include( "problems_pnl.lua" )
-
-local ProblemsPanel
 local ProblemsCount = 0
 local ProblemSeverity = 0
 local MenuUpdated = false
 
 Problems = Problems or {}
 ErrorLog = ErrorLog or {}
-
-local function RefreshGenericProblemList()
-	if ( IsValid( ProblemsPanel ) ) then
-		ProblemsPanel.ProblemsList:Clear()
-		ProblemsPanel.ProblemPanels = {}
-		for id, prob in pairs( Problems ) do
-			ProblemsPanel:ReceivedProblem( id, prob )
-		end
-		ProblemsPanel:InvalidateLayout()
-	end
-end
-
-local function RefreshLuaErrorList()
-	if ( IsValid( ProblemsPanel ) ) then
-		ProblemsPanel.LuaErrorList:Clear()
-		ProblemsPanel.ErrorPanels = {}
-		for id, err in pairs( ErrorLog ) do
-			ProblemsPanel:ReceivedError( id, err )
-		end
-		ProblemsPanel:InvalidateLayout()
-	end
-end
 
 local function CountProblem( severity )
 
@@ -77,8 +52,6 @@ function ClearLuaErrorGroup( group_id )
 
 	RecountProblems()
 
-	RefreshLuaErrorList()
-
 end
 
 function ClearProblem( id )
@@ -88,8 +61,6 @@ function ClearProblem( id )
 	Problems[ id ] = nil
 
 	RecountProblems()
-
-	RefreshGenericProblemList()
 
 end
 
@@ -102,7 +73,6 @@ function FireProblem( prob )
 	end
 
 	Problems[ probID ] = prob
-	if ( IsValid( ProblemsPanel ) ) then ProblemsPanel:ReceivedProblem( probID, prob ) end
 
 	hook.Call( "OnProblemReceived", nil, prob, probID )
 
@@ -144,8 +114,6 @@ local function FireError( str, realm, stack, addontitle, addonid )
 		ErrorLog[ errorUniqueID ].lastOccurence = SysTime()
 	end
 
-	if ( IsValid( ProblemsPanel ) ) then ProblemsPanel:ReceivedError( errorUniqueID, ErrorLog[ errorUniqueID ] ) end
-
 end
 
 hook.Add( "OnLuaError", "MenuErrorLogger", function( str, realm, stack, addontitle, addonid )
@@ -170,25 +138,6 @@ function OpenProblemsPanel()
 		if ( IsValid( news ) ) then news:SetVisible( false ) end
 		local actions = GModMenuContext.Panel( "Actions" )
 		if ( IsValid( actions ) && actions.RefreshFromStore ) then actions:RefreshFromStore() end
-		return
-	end
-
-	if ( IsValid( ProblemsPanel ) ) then ProblemsPanel:Remove() end
-
-	ProblemsPanel = vgui.Create( "ProblemsPanel" )
-
-	local anyErrors = false
-	for id, err in pairs( table.Copy( ErrorLog ) ) do
-		ProblemsPanel:ReceivedError( id, err )
-		anyErrors = true
-	end
-
-	for id, prob in pairs( Problems ) do
-		ProblemsPanel:ReceivedProblem( id, prob )
-	end
-
-	if ( !anyErrors ) then
-		ProblemsPanel.Tabs:SwitchToName( "#problems.problems" )
 	end
 
 end
@@ -279,8 +228,6 @@ if ( !render.SupportsHDR() ) then FireProblem( { text = "#problem.no_hdr", type 
 if ( !render.SupportsPixelShaders_1_4() ) then FireProblem( { text = "#problem.no_ps14", type = "hardware" } ) end
 if ( !render.SupportsPixelShaders_2_0() ) then FireProblem( { text = "#problem.no_ps20", type = "hardware" } ) end
 if ( !render.SupportsVertexShaders_2_0() ) then FireProblem( { text = "#problem.no_vs20", type = "hardware" } ) end
-
-
 
 local AddonConflicts = {}
 
