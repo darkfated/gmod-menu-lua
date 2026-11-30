@@ -1,13 +1,14 @@
 local Markup = {}
 
-function Markup.EscapeAttribute( value )
+local documents = {}
+
+function Markup.EscapeCssUrl( value )
 
 	value = tostring( value or "" )
-
-	value = value:gsub( "&", "&amp;" )
-	value = value:gsub( '"', "&quot;" )
-	value = value:gsub( "<", "&lt;" )
-	value = value:gsub( ">", "&gt;" )
+	value = string.gsub( value, "\\", "/" )
+	value = string.gsub( value, '"', "%%22" )
+	value = string.gsub( value, "\n", "" )
+	value = string.gsub( value, "\r", "" )
 
 	return value
 
@@ -15,46 +16,16 @@ end
 
 function Markup.BuildCoverDocument( url, radius )
 
-	local safe = Markup.EscapeAttribute( url )
-	local corner = math.floor( tonumber( radius ) or 0 )
+	local corner = math.max( 0, math.floor( tonumber( radius ) or 0 ) )
+	local key = tostring( url or "" ) .. "|" .. corner
+	local cached = documents[ key ]
+	if ( cached ) then return cached end
 
-	local template = [[
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: transparent;
-}
-#cover {
-  width: 100%;
-  height: 100%;
-  border-radius: {RADIUS}px;
-  background-color: transparent;
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  background-image: url("{URL}");
-}
-</style>
-</head>
-<body>
-<div id="cover"></div>
-</body>
-</html>
-]]
+	local template = [[<html><head><style>html,body{margin:0;padding:0;width:100%%;height:100%%;overflow:hidden;background:transparent}div{width:100%%;height:100%%;border-radius:%dpx;background:url("%s") center/cover no-repeat}</style></head><body><div></div></body></html>]]
 
-	return ( template:gsub( "{RADIUS}", function()
-		return corner
-	end ):gsub( "{URL}", function()
-		return safe
-	end ) )
+	local document = string.format( template, corner, Markup.EscapeCssUrl( url ) )
+	documents[ key ] = document
+	return document
 
 end
 
