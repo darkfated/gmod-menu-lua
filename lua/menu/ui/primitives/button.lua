@@ -141,6 +141,12 @@ function PANEL:SetIconMaterialAsset( mat, w, h, color )
 
 end
 
+function PANEL:UseBackIcon()
+
+	self:SetIconMaterialAsset( GModMenuAssets.GetIcon( "back_to_main_menu" ), GModMenuTheme.Icons.Back, GModMenuTheme.Icons.Back, GModMenuTheme.Colors.White )
+
+end
+
 function PANEL:PerformLayout()
 
 	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() )

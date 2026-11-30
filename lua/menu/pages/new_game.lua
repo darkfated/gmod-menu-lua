@@ -241,6 +241,7 @@ function PANEL:Init()
 	self.BackButton:SetFont( GModMenuTheme.NewGame.ControlFont )
 	self.BackButton:SetTruncate( false )
 	self.BackButton:SetButtonText( "Back" )
+	self.BackButton:UseBackIcon()
 	self.BackButton.Action = function()
 		self.ShowSettings = false
 		self:InvalidateLayout( true )

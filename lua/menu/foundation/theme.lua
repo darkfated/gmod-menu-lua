@@ -27,6 +27,7 @@ Theme.Icons = {
 	Medium = 20,
 	Small = 18,
 	Gamemode = 22,
+	Back = 24,
 	FlagWidth = 16,
 	FlagHeight = 11
 }
