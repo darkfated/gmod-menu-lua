@@ -13,6 +13,7 @@ function PANEL:Init()
 	self.OnChanged = nil
 	self.TitleLines = {}
 	self.RowData = {}
+	self.DescriptionLines = {}
 
 	self.InfoScroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.InfoScroll.Paint = function() end
@@ -61,11 +62,15 @@ function PANEL:AddonRows()
 	local addon = self.Addon
 	if ( !addon ) then return {} end
 
-	return {
+	local rows = {
 		{ label = language.GetPhrase( "addons.size" ), value = string.format( "%.1f MB", addon.size / 1048576 ) },
 		{ label = language.GetPhrase( "addons.update_date" ), value = os.date( "%Y-%m-%d", addon.updated > 0 && addon.updated or addon.added ) },
 		{ label = language.GetPhrase( "steam_workshop" ), value = addon.source == "ugc" && language.GetPhrase( "addons.downloaded_ugc" ) || ( addon.localFile && "GMA" || addon.wsid ) }
 	}
+
+	if ( addon.author && addon.author != "" ) then table.insert( rows, { label = "Author", value = addon.author } ) end
+
+	return rows
 end
 
 function PANEL:LayoutInfo()
@@ -81,14 +86,19 @@ function PANEL:LayoutInfo()
 	local cfg = t.Addons
 	local bar = self.InfoScroll:GetVBar()
 	local infoW = math.max( 0, self.InfoScroll:GetWide() - bar:GetWide() - t.ScrollGap )
+	local pad = cfg.DetailsPad
+	local wrapW = math.max( 0, infoW - pad * 2 )
 	local rowH = ng.CaptionHeight
 	local titleFont = t.Fonts.Title
+	local valueFont = ng.ControlFont
 
-	self.TitleLines = GModMenuLayout.WrapText( addon.title, titleFont, infoW )
+	self.TitleLines = GModMenuLayout.WrapText( addon.title, titleFont, wrapW )
 	self.RowData = self:AddonRows()
+	self.DescriptionLines = GModMenuLayout.WrapText( addon.description, valueFont, wrapW )
 
 	local contentH = #self.TitleLines * rowH
 	if ( #self.RowData > 0 ) then contentH = contentH + ng.ControlGap + #self.RowData * rowH end
+	if ( #self.DescriptionLines > 0 ) then contentH = contentH + ng.ControlGap + #self.DescriptionLines * rowH end
 	contentH = contentH + cfg.DetailsPad
 
 	self.Info:SetPos( 0, 0 )
@@ -109,8 +119,7 @@ function PANEL:DrawInfo( w, h )
 	local y = 0
 
 	for id, line in ipairs( self.TitleLines ) do
-		local text = GModMenuLayout.TruncateText( line, titleFont, math.max( 0, w - pad * 2 ) )
-		draw.SimpleText( text, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( line, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
 
@@ -125,6 +134,13 @@ function PANEL:DrawInfo( w, h )
 
 		draw.SimpleText( label, labelFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		draw.SimpleText( value, valueFont, w - pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
+
+	if ( #self.DescriptionLines > 0 ) then y = y + ng.ControlGap end
+
+	for id, line in ipairs( self.DescriptionLines ) do
+		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
 end

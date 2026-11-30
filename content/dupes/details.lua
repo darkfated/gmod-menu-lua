@@ -82,13 +82,15 @@ function PANEL:LayoutInfo()
 	local cfg = t.Addons
 	local bar = self.InfoScroll:GetVBar()
 	local infoW = math.max( 0, self.InfoScroll:GetWide() - bar:GetWide() - t.ScrollGap )
+	local pad = cfg.DetailsPad
+	local wrapW = math.max( 0, infoW - pad * 2 )
 	local rowH = ng.CaptionHeight
 	local titleFont = t.Fonts.Title
 	local valueFont = ng.ControlFont
 
-	self.TitleLines = GModMenuLayout.WrapText( dupe.title, titleFont, infoW )
+	self.TitleLines = GModMenuLayout.WrapText( dupe.title, titleFont, wrapW )
 	self.RowData = self:DupeRows()
-	self.DescriptionLines = GModMenuLayout.WrapText( dupe.description, valueFont, infoW )
+	self.DescriptionLines = GModMenuLayout.WrapText( dupe.description, valueFont, wrapW )
 
 	local contentH = #self.TitleLines * rowH
 	if ( #self.RowData > 0 ) then contentH = contentH + ng.ControlGap + #self.RowData * rowH end
@@ -113,8 +115,7 @@ function PANEL:DrawInfo( w, h )
 	local y = 0
 
 	for id, line in ipairs( self.TitleLines ) do
-		local text = GModMenuLayout.TruncateText( line, titleFont, math.max( 0, w - pad * 2 ) )
-		draw.SimpleText( text, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( line, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
 
@@ -135,8 +136,7 @@ function PANEL:DrawInfo( w, h )
 	if ( #self.DescriptionLines > 0 ) then y = y + ng.ControlGap end
 
 	for id, line in ipairs( self.DescriptionLines ) do
-		local text = GModMenuLayout.TruncateText( line, valueFont, math.max( 0, w - pad * 2 ) )
-		draw.SimpleText( text, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
 end

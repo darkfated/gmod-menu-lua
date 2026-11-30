@@ -4,6 +4,7 @@ Browser.Pending = {}
 
 local iconMaterials = {}
 local iconRequested = {}
+local addonInfo = {}
 local fallbackIcon = nil
 
 local function GetFallbackIcon()
@@ -35,11 +36,21 @@ local function Normalize( entry, source, index )
 		title = tostring( entry.title or entry.file or "Unnamed Addon" ),
 		file = tostring( entry.file or "" ),
 		tags = tostring( entry.tags or "" ),
+		description = "",
+		author = "",
 		size = tonumber( entry.size ) or 0,
 		added = added,
 		updated = tonumber( entry.updated ) or 0,
 		mounted = Mounted( wsid )
 	}
+end
+
+local function ApplyAddonInfo( addon )
+	local info = addonInfo[ addon.wsid ]
+	if ( !info ) then return end
+	if ( info.title && info.title != "" ) then addon.title = info.title end
+	if ( info.description && info.description != "" ) then addon.description = info.description end
+	if ( info.author && info.author != "" ) then addon.author = info.author end
 end
 
 function Browser.GetIcon( id )
@@ -89,6 +100,18 @@ local function RequestIcons()
 				return
 			end
 
+			addonInfo[ wsid ] = {
+				title = tostring( result.title or "" ),
+				description = tostring( result.description or "" ),
+				author = tostring( result.ownername or result.owner or "" )
+			}
+
+			local current = Browser.Find( addonId )
+			if ( current ) then
+				ApplyAddonInfo( current )
+				GModMenuEvents.Broadcast( "AddonsChanged", GModMenuStore.Addons )
+			end
+
 			local previewid = result.previewid
 			if ( !previewid || previewid == "" || previewid == "0" ) then
 				iconRequested[ addonId ] = nil
@@ -136,6 +159,7 @@ function Browser.Refresh()
 	local active = {}
 	for index, addon in ipairs( list ) do
 		active[ addon.id ] = true
+		ApplyAddonInfo( addon )
 		local pending = Browser.Pending[ addon.id ]
 		if ( pending != nil ) then
 			addon.mounted = pending
