@@ -1,3 +1,6 @@
+local COLUMNS = 6
+local ROWS = 4
+
 local TILE = {}
 
 function TILE:Init()
@@ -129,17 +132,18 @@ function PANEL:Refresh()
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 
-	local canvasW = math.max( 0, self.Scroll:GetCanvas():GetWide() )
+	local bar = self.Scroll:GetVBar()
 	local pad = ng.Pad
-	local available = math.max( 0, canvasW - pad * 2 )
-	local columns = math.max( 1, math.floor( ( available + cfg.TileGap ) / ( cfg.TileMinWidth + cfg.TileGap ) ) )
-	local fittedW = math.max( cfg.TileMinWidth, math.floor( ( available - cfg.TileGap * ( columns - 1 ) ) / columns ) )
-	local tileW = math.min( cfg.TileMaxWidth, fittedW )
-	local tileH = math.max( cfg.TileMinHeight, math.floor( tileW * cfg.TileAspect ) )
-	local rowW = columns * tileW + cfg.TileGap * ( columns - 1 )
+	local gap = cfg.TileGap
+	local available = math.max( gap * ( COLUMNS - 1 ) + 1, self.Scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
+	local availableH = math.max( gap * ( ROWS - 1 ) + 1, self.Scroll:GetTall() - pad * 2 )
+	local tileW = math.max( 1, math.floor( ( available - gap * ( COLUMNS - 1 ) ) / COLUMNS ) )
+	local tileH = math.max( 1, math.floor( ( availableH - gap * ( ROWS - 1 ) ) / ROWS ) )
+	local columns = COLUMNS
+	local rowW = columns * tileW + gap * ( columns - 1 )
 	local startX = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) )
-	local stepX = tileW + cfg.TileGap
-	local stepY = tileH + cfg.TileGap
+	local stepX = tileW + gap
+	local stepY = tileH + gap
 	local emptyKey = GModMenuAddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
 
 	if ( #list == 0 ) then
@@ -155,8 +159,8 @@ function PANEL:Refresh()
 		return
 	end
 
-	local rows = math.ceil( #list / columns )
-	self.Scroll:GetCanvas():SetTall( rows * tileH + math.max( 0, rows - 1 ) * cfg.TileGap + pad )
+	local rowsNeeded = math.ceil( #list / columns )
+	self.Scroll:GetCanvas():SetTall( rowsNeeded * tileH + math.max( 0, rowsNeeded - 1 ) * gap + pad )
 
 	for id, addon in ipairs( list ) do
 		local col = ( id - 1 ) % columns
