@@ -68,17 +68,26 @@ function PANEL:ApplyFrame( x, y, w, h )
 	local count = #self.Buttons
 	if ( count <= 0 ) then return end
 
-	local labelW = GModMenuLayout.MeasureTextWidth( self.LabelText, t.Fonts.Control ) + t.Spacing.M
-	local buttonW = math.max( 24, math.floor( ( w - labelW - count * gap ) / count ) )
-	local buttonX = 0
-
-	for _, button in ipairs( self.Buttons ) do
-		button:SetPos( buttonX, 0 )
-		button:SetSize( buttonW, rowH )
-		buttonX = buttonX + buttonW + gap
+	local widths = {}
+	local buttonsW = 0
+	for id, button in ipairs( self.Buttons ) do
+		local width = math.ceil( button:GetContentWidth( t.Nav.ButtonPadX + t.Spacing.S ) )
+		widths[ id ] = width
+		buttonsW = buttonsW + width + ( id < count && gap || 0 )
 	end
 
-	self.LabelX = buttonX
+	local labelGap = t.Spacing.M
+	local labelW = GModMenuLayout.MeasureTextWidth( self.LabelText, t.Fonts.Control ) + labelGap
+	local totalW = buttonsW + labelW
+	local buttonX = math.max( 0, math.floor( ( w - totalW ) / 2 ) )
+
+	for id, button in ipairs( self.Buttons ) do
+		button:SetPos( buttonX, 0 )
+		button:SetSize( widths[ id ], rowH )
+		buttonX = buttonX + widths[ id ] + gap
+	end
+
+	self.LabelX = buttonX + labelGap - gap
 end
 
 function PANEL:Paint( w, h )
