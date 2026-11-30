@@ -151,7 +151,7 @@ end
 
 function PANEL:RefreshBackground()
 
-	if ( self.MapName == "" ) then
+	if ( self.MapName == "" || !self.IconMaterial ) then
 		GModMenuBackdrop.ClearMapOverride()
 	else
 		GModMenuBackdrop.ShowMap( self.MapName )
