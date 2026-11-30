@@ -96,6 +96,7 @@ function PANEL:Init()
 	self.Active = false
 	self.CheckedSingleplayer = false
 	self.Web = nil
+	self.WebURL = nil
 	self.LastScreenW = ScrW()
 	self.LastScreenH = ScrH()
 
@@ -159,7 +160,7 @@ function PANEL:RefreshBackground()
 	self.Background:SetFill( GModMenuBackdrop.GetFill() )
 	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
 	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
-	if ( !IsValid( self.Web ) ) then self.Background:SetVisible( true ) end
+	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then self.Background:SetVisible( true ) end
 
 end
 
@@ -168,17 +169,24 @@ function PANEL:ShowURL( url, force )
 	url = Normalize( url )
 	if ( string.len( url ) < 6 ) then return end
 
-	if ( IsValid( self.Web ) && !force ) then return end
-	if ( IsValid( self.Web ) ) then self.Web:Remove() end
+	if ( IsValid( self.Web ) && !force && self.WebURL == url && self.Web:IsVisible() ) then return end
 
 	self.ServerURL = url
 
-	self.Web = vgui.Create( "HTML", self )
-	self.Web:SetZPos( 20 )
-	self.Web:SetMouseInputEnabled( false )
-	self.Web:SetKeyboardInputEnabled( false )
-	self.Web:SetSize( ScrW(), ScrH() )
-	self.Web:OpenURL( url )
+	if ( !IsValid( self.Web ) ) then
+		self.Web = vgui.Create( "HTML", self )
+		self.Web:SetZPos( 20 )
+		self.Web:SetMouseInputEnabled( false )
+		self.Web:SetKeyboardInputEnabled( false )
+		self:PerformLayout()
+	end
+
+	if ( self.WebURL != url ) then
+		self.Web:OpenURL( url )
+		self.WebURL = url
+	end
+
+	self.Web:SetVisible( true )
 
 	self.Card:SetVisible( false )
 	self.Background:SetVisible( false )
@@ -216,7 +224,7 @@ function PANEL:OnActivate()
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
 	self:SetSize( ScrW(), ScrH() )
 
-	if ( !IsValid( self.Web ) ) then
+	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
 		self.Card:SetVisible( true )
 		self.Background:SetVisible( true )
 		self:RefreshBackground()
@@ -232,10 +240,7 @@ function PANEL:OnDeactivate()
 	self.Active = false
 	GModMenuBackdrop.SetAnimationOwner( "root" )
 
-	if ( IsValid( self.Web ) ) then
-		self.Web:Remove()
-		self.Web = nil
-	end
+	if ( IsValid( self.Web ) ) then self.Web:SetVisible( false ) end
 
 	self.Card:SetVisible( true )
 	self.Background:SetVisible( true )
@@ -263,7 +268,7 @@ function PANEL:Think()
 		self:OnScreenSizeChanged()
 	end
 
-	if ( !IsValid( self.Web ) ) then
+	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
 		GModMenuBackdrop.Advance()
 		self.Background:SetFill( GModMenuBackdrop.GetFill() )
 		self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
@@ -330,8 +335,8 @@ function Loading.Prepare( mapName, maxPlayers )
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
 
 	if ( IsValid( panel.Web ) ) then
-		panel.Web:Remove()
-		panel.Web = nil
+		panel.Web:SetVisible( false )
+		panel.WebURL = nil
 	end
 
 	panel.Card:SetVisible( true )
