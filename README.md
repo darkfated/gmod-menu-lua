@@ -50,11 +50,11 @@ The UI style, as well as its functionality, will be refined over time. The ideal
 
 ### New Game
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/cb01979d-4fa7-40d1-9516-6e36d7bb8414" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ad1bbbc9-e04e-4249-a499-088191a6c64c" />
 
 ### Multiplayer
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/8b40a663-466b-4c73-a7f8-461c8d658067" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e95069b4-9fa1-4f72-856a-b5e45d7e5ce3" />
 
 ### In Game
 
