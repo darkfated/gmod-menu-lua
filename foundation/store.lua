@@ -48,6 +48,13 @@ local Store = {
 	AddonSearch = "",
 	AddonSort = "added",
 	AddonSelected = nil,
+	Dupes = {},
+	DupeCategory = "local",
+	DupePage = 1,
+	DupePageSize = 24,
+	DupeTotal = 0,
+	DupeLoading = false,
+	DupeSelected = nil,
 	NewsList = {},
 	CurrentNews = nil,
 	KinectAvailable = false,
@@ -264,6 +271,39 @@ end
 function Store.SetSelectedAddon( id )
 	Store.AddonSelected = id or nil
 	Broadcast( "AddonSelectionChanged", Store.AddonSelected )
+end
+
+function Store.SetDupes( list, total )
+	Store.Dupes = list or {}
+	Store.DupeTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Dupes ) )
+	Broadcast( "DupesChanged", Store.Dupes )
+end
+
+function Store.SetDupeCategory( value )
+	Store.DupeCategory = value or "local"
+	Store.DupePage = 1
+	Store.DupeTotal = 0
+	Broadcast( "DupeViewChanged" )
+end
+
+function Store.SetDupePage( value )
+	Store.DupePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
+	Broadcast( "DupeViewChanged" )
+end
+
+function Store.SetDupePageSize( value )
+	Store.DupePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
+	Broadcast( "DupeViewChanged" )
+end
+
+function Store.SetDupeLoading( value )
+	Store.DupeLoading = value and true or false
+	Broadcast( "DupeViewChanged" )
+end
+
+function Store.SetSelectedDupe( id )
+	Store.DupeSelected = id or nil
+	Broadcast( "DupeSelectionChanged", Store.DupeSelected )
 end
 
 function Store.FindServer( address )

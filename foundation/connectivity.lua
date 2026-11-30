@@ -76,6 +76,11 @@ BindPanelMethod( "AddonViewChanged", "PageRefreshAddonView", "Page", "RefreshFro
 BindPanelMethod( "AddonSelectionChanged", "PageRefreshAddonSelection", "Page", "RefreshSelection" )
 BindPanelMethod( "AddonIconChanged", "PageRefreshAddonIcon", "Page", "RefreshIcons" )
 
+BindPanelMethod( "DupesChanged", "PageRefreshDupes", "Page", "RefreshFromStore" )
+BindPanelMethod( "DupeViewChanged", "PageRefreshDupeView", "Page", "RefreshFromStore" )
+BindPanelMethod( "DupeSelectionChanged", "PageRefreshDupeSelection", "Page", "RefreshSelection" )
+BindPanelMethod( "DupeIconChanged", "PageRefreshDupeIcon", "Page", "RefreshIcons" )
+
 BindPanelMethod( "GamemodeChanged", "SideMenuRelayout", "SideMenu", "LayoutMenu" )
 BindPanelMethod( "NewsChanged", "NewsApplyIncomingData", "News", "RefreshFromStore" )
 

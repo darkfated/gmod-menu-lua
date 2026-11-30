@@ -22,6 +22,10 @@ local names = {
 	AddonViewChanged = "GModMenu.AddonViewChanged",
 	AddonSelectionChanged = "GModMenu.AddonSelectionChanged",
 	AddonIconChanged = "GModMenu.AddonIconChanged",
+	DupesChanged = "GModMenu.DupesChanged",
+	DupeViewChanged = "GModMenu.DupeViewChanged",
+	DupeSelectionChanged = "GModMenu.DupeSelectionChanged",
+	DupeIconChanged = "GModMenu.DupeIconChanged",
 	ScreenResized = "GModMenu.ScreenResized",
 	PageChanged = "GModMenu.PageChanged"
 }
