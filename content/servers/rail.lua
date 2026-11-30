@@ -30,20 +30,13 @@ end
 function ITEM:Paint( w, h )
 
 	local t = GModMenuTheme
-	local ng = t.NewGame
-	local fill = ng.Category
-	local ink = ng.Text
+	local highlight = self.Active || self.Hovered
+	local inset = t.Spacing.M * 2
 
-	if ( self.Active ) then
-		fill = ng.CategoryActive
-	elseif ( self.Hovered ) then
-		fill = ng.CategoryHover
-	end
+	t.DrawMenuRowHighlight( w, h, highlight )
 
-	draw.RoundedBox( ng.SmallRadius, 0, 0, w, h, fill )
-
-	local label = GModMenuLayout.TruncateText( self.Text, t.Fonts.Title, w - ng.HeaderInset * 2 )
-	draw.SimpleText( label, t.Fonts.Title, ng.HeaderInset, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	local label = GModMenuLayout.TruncateText( self.Text, t.Fonts.Menu, math.max( 0, w - inset * 2 ) )
+	draw.SimpleText( label, t.Fonts.Menu, inset, h / 2, highlight && t.Colors.Accent || t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 

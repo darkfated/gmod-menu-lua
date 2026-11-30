@@ -257,6 +257,16 @@ function Theme.DrawPanelFrame( panel, fill, border )
 
 end
 
+function Theme.DrawMenuRowHighlight( w, h, highlight )
+
+	if ( !highlight ) then return end
+
+	draw.RoundedBox( 6, 0, 0, w, h, Color( 0, 0, 0, 110 ) )
+	surface.SetDrawColor( Theme.Colors.Accent )
+	surface.DrawRect( 0, 0, 4, h )
+
+end
+
 function Theme.DrawGradientBox( x, y, w, h, top, bottom, radius )
 
 	radius = math.Clamp( radius or 0, 0, math.floor( math.min( w, h ) / 2 ) )

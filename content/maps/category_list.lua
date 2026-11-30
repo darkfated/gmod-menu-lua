@@ -14,24 +14,24 @@ end
 function ITEM:Paint( w, h )
 
 	local t = GModMenuTheme
-	local ng = t.NewGame
-	local fill = ng.Category
-	if ( self.Active ) then fill = ng.CategoryActive elseif ( self.Hovered ) then fill = ng.CategoryHover end
+	local highlight = self.Active || self.Hovered
+	local inset = t.Spacing.M * 2
 
-	draw.RoundedBox( ng.SmallRadius, 0, 0, w, h, fill )
+	t.DrawMenuRowHighlight( w, h, highlight )
 
 	local name = self.Category
 	if ( name == "Favourites" ) then name = language.GetPhrase( "newgame_favorite_maps" ) end
 	if ( name == "Other" ) then name = language.GetPhrase( "spawnmenu.category.other" ) end
 
-	local countFont = t.Fonts.Title
-	local badgeW = GModMenuLayout.SnapEven( math.max( ng.Row - ng.CategoryGap * 2, GModMenuLayout.MeasureTextWidth( tostring( self.Count ), countFont ) + ng.Pad ) )
-	local badgeX = w - badgeW - ng.CategoryGap
-	local labelW = math.max( 0, badgeX - ng.HeaderInset * 2 )
-	local label = GModMenuLayout.TruncateText( name, t.Fonts.Title, labelW )
+	local countFont = t.Fonts.Control
+	local countText = tostring( self.Count )
+	local countW = GModMenuLayout.MeasureTextWidth( countText, countFont )
+	local labelW = math.max( 0, w - inset * 2 - countW - t.Spacing.M )
+	local label = GModMenuLayout.TruncateText( name, t.Fonts.Menu, labelW )
+	local ink = highlight && t.Colors.Accent || t.Colors.Paper
 
-	draw.SimpleText( label, t.Fonts.Title, ng.HeaderInset, h / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( tostring( self.Count ), countFont, badgeX + badgeW / 2, h / 2, ng.InputBorder, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( label, t.Fonts.Menu, inset, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( countText, countFont, w - inset, h / 2, highlight && t.Colors.Accent || t.Colors.Muted, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 
 end
 

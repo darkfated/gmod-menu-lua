@@ -160,11 +160,7 @@ function CATEGORY:Paint( w, h )
 	local textW = math.max( t.Spacing.M, w - inset - t.Spacing.M * 2 )
 	local arrowX = w - t.Spacing.M * 2
 
-	if ( highlight ) then
-		draw.RoundedBox( 6, 0, 0, w, rowH, Color( 0, 0, 0, 110 ) )
-		surface.SetDrawColor( t.Colors.Accent )
-		surface.DrawRect( 0, 0, 4, rowH )
-	end
+	t.DrawMenuRowHighlight( w, rowH, highlight )
 
 	if ( self:HasSubCategories() ) then
 		textW = math.max( t.Spacing.M, textW - t.Icons.Medium )
