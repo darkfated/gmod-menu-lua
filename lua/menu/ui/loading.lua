@@ -244,7 +244,8 @@ function PANEL:OnDeactivate()
 
 	self.Card:SetVisible( true )
 	self.Background:SetVisible( true )
-	if ( GModMenuPages.GetActiveName() != "newgame" ) then GModMenuBackdrop.ClearMapOverride() end
+	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuPages.Show( "main" ) end
+	GModMenuBackdrop.ClearMapOverride()
 	self:SetVisible( false )
 	system.FlashWindow()
 

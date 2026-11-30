@@ -116,8 +116,6 @@ function Settings.Apply( maxPlayers, map )
 
 	end )
 
-	GModMenuPages.Show( "main" )
-
 end
 
 GModMenuNewGameSettings = Settings
