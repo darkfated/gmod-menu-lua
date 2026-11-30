@@ -91,3 +91,4 @@ include( "shell/root.lua" )
 
 include( "foundation/connectivity.lua" )
 include( "foundation/bootstrap.lua" )
+include( "foundation/stock_compat.lua" )
