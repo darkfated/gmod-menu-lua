@@ -17,6 +17,7 @@ end )
 hook.Add( "WorkshopSubscriptionsChanged", "GModMenuRefreshAddons", function()
 	GModMenuAddonsBrowser.Refresh()
 	GModMenuDupesBrowser.Refresh()
+	GModMenuSavesBrowser.Refresh()
 end )
 
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()

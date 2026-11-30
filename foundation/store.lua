@@ -55,6 +55,13 @@ local Store = {
 	DupeTotal = 0,
 	DupeLoading = false,
 	DupeSelected = nil,
+	Saves = {},
+	SaveCategory = "local",
+	SavePage = 1,
+	SavePageSize = 24,
+	SaveTotal = 0,
+	SaveLoading = false,
+	SaveSelected = nil,
 	NewsList = {},
 	CurrentNews = nil,
 	KinectAvailable = false,
@@ -304,6 +311,39 @@ end
 function Store.SetSelectedDupe( id )
 	Store.DupeSelected = id or nil
 	Broadcast( "DupeSelectionChanged", Store.DupeSelected )
+end
+
+function Store.SetSaves( list, total )
+	Store.Saves = list or {}
+	Store.SaveTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Saves ) )
+	Broadcast( "SavesChanged", Store.Saves )
+end
+
+function Store.SetSaveCategory( value )
+	Store.SaveCategory = value or "local"
+	Store.SavePage = 1
+	Store.SaveTotal = 0
+	Broadcast( "SaveViewChanged" )
+end
+
+function Store.SetSavePage( value )
+	Store.SavePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
+	Broadcast( "SaveViewChanged" )
+end
+
+function Store.SetSavePageSize( value )
+	Store.SavePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
+	Broadcast( "SaveViewChanged" )
+end
+
+function Store.SetSaveLoading( value )
+	Store.SaveLoading = value and true or false
+	Broadcast( "SaveViewChanged" )
+end
+
+function Store.SetSelectedSave( id )
+	Store.SaveSelected = id or nil
+	Broadcast( "SaveSelectionChanged", Store.SaveSelected )
 end
 
 function Store.FindServer( address )

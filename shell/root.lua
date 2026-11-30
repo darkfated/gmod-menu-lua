@@ -39,7 +39,8 @@ function PANEL:Init()
 		filters = vgui.Create( "GModMenuServerFiltersPopup", self ),
 		regions = vgui.Create( "GModMenuServerRegionsPopup", self ),
 		addonsconfirm = vgui.Create( "GModMenuAddonsConfirmPopup", self ),
-		dupeConfirm = vgui.Create( "GModMenuDupesConfirmPopup", self )
+		dupeConfirm = vgui.Create( "GModMenuDupesConfirmPopup", self ),
+		saveConfirm = vgui.Create( "GModMenuSavesConfirmPopup", self )
 	}
 
 	for name, popup in pairs( self.Popups ) do
@@ -83,6 +84,7 @@ function PANEL:RefreshAllData()
 	GModMenuNewsFeed.LoadOnce()
 	GModMenuAddonsBrowser.Refresh()
 	GModMenuDupesBrowser.Refresh()
+	GModMenuSavesBrowser.Refresh()
 
 	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
 	GModMenuStore.SetVersion( VERSIONSTR )

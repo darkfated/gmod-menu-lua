@@ -5,6 +5,7 @@ function POPUP:Init()
 	local t = GModMenuTheme
 	local ng = t.NewGame
 
+	self.ContentPadding = t.Spacing.M * 2
 	self:SetWide( t.Addons.ConfirmWidth )
 	self:SetTall( 172 )
 	self:SetZPos( 1000 )

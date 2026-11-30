@@ -26,6 +26,10 @@ local names = {
 	DupeViewChanged = "GModMenu.DupeViewChanged",
 	DupeSelectionChanged = "GModMenu.DupeSelectionChanged",
 	DupeIconChanged = "GModMenu.DupeIconChanged",
+	SavesChanged = "GModMenu.SavesChanged",
+	SaveViewChanged = "GModMenu.SaveViewChanged",
+	SaveSelectionChanged = "GModMenu.SaveSelectionChanged",
+	SaveIconChanged = "GModMenu.SaveIconChanged",
 	ScreenResized = "GModMenu.ScreenResized",
 	PageChanged = "GModMenu.PageChanged"
 }
