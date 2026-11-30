@@ -83,8 +83,6 @@ function PANEL:RefreshAllData()
 	GModMenuNewGameSettings.Load()
 	GModMenuNewsFeed.LoadOnce()
 	GModMenuAddonsBrowser.Refresh()
-	GModMenuDupesBrowser.Refresh()
-	GModMenuSavesBrowser.Refresh()
 
 	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
 	GModMenuStore.SetVersion( VERSIONSTR )

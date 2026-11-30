@@ -249,9 +249,10 @@ function PANEL:Paint( w, h )
 	local status = save.localFile && "LOCAL" || "WS"
 	local chipFont = t.Fonts.Body
 	local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
-	local chipFill = save.localFile && cfg.StatusOn || ng.CategoryActive
+	local greenChip = save.localFile || save.subscribed
+	local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
-	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, save.localFile && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 end
 
 vgui.Register( "GModMenuSavesDetails", PANEL, "EditablePanel" )

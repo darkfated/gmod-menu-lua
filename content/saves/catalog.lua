@@ -41,10 +41,11 @@ function TILE:Paint( w, h )
 	local chipText = self:GetChipText()
 	if ( chipText != "" ) then
 		local chipFont = t.Fonts.Body
-		local chipFill = save.localFile && cfg.StatusOn || ng.CategoryActive
+		local greenChip = save.localFile || save.subscribed
+		local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
 		local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
 		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, geo.chipHeight, chipFill )
-		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, save.localFile && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( save && save.favorite ) then

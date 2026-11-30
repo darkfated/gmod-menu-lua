@@ -473,7 +473,19 @@ function Browser.SetSubscribed( id, value )
 	if ( wsid == "" || wsid == "0" ) then return false end
 
 	if ( value ) then steamworks.Subscribe( wsid ) else steamworks.Unsubscribe( wsid ) end
-	timer.Simple( 1, function() Browser.Refresh() end )
+
+	if ( value ) then subscribedIds[ wsid ] = true else subscribedIds[ wsid ] = nil end
+
+	local function ApplySubscription( list )
+		for _, save in ipairs( list ) do
+			if ( save.wsid == wsid ) then save.subscribed = value && true || false end
+		end
+	end
+
+	ApplySubscription( localSaves )
+	ApplySubscription( subscribedSaves )
+	for _, list in pairs( workshopLists ) do ApplySubscription( list ) end
+
 	return true
 end
 

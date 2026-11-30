@@ -41,6 +41,7 @@ function PANEL:Init()
 	self.ViewCategory = ""
 	self.ShowRightPanel = false
 
+	GModMenuSavesBrowser.Refresh()
 	self:RefreshFromStore()
 end
 
