@@ -1,25 +1,3 @@
-local function DrawLines( text, x, y, maxW, lineH, maxLines, font, color )
-	surface.SetFont( font )
-
-	local lines = {}
-	local line = ""
-	for word in string.gmatch( text or "", "%S+" ) do
-		local candidate = line == "" && word || line .. " " .. word
-		if ( surface.GetTextSize( candidate ) <= maxW ) then
-			line = candidate
-		else
-			if ( line != "" ) then table.insert( lines, line ) end
-			line = word
-		end
-	end
-	if ( line != "" ) then table.insert( lines, line ) end
-
-	for id, value in ipairs( lines ) do
-		if ( id > maxLines ) then break end
-		draw.SimpleText( GModMenuLayout.TruncateText( value, font, maxW ), font, x, y + ( id - 1 ) * lineH, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
-	end
-end
-
 local PANEL = {}
 
 function PANEL:Init()
@@ -28,6 +6,14 @@ function PANEL:Init()
 	self:SetMouseInputEnabled( true )
 	self.Dupe = nil
 	self.OnChanged = nil
+	self.TitleLines = {}
+	self.RowData = {}
+	self.DescriptionLines = {}
+
+	self.InfoScroll = vgui.Create( "GModMenuScrollPanel", self )
+	self.InfoScroll.Paint = function() end
+	self.Info = vgui.Create( "EditablePanel", self.InfoScroll:GetCanvas() )
+	self.Info.Paint = function( _, w, h ) self:DrawInfo( w, h ) end
 
 	self.Deploy = vgui.Create( "GModMenuButton", self )
 	self.Deploy:UsePopupStyle( true )
@@ -66,7 +52,93 @@ end
 
 function PANEL:SetDupe( dupe )
 	self.Dupe = dupe
+	self.InfoScroll:GetVBar():SetScroll( 0 )
 	self:Refresh()
+end
+
+function PANEL:DupeRows()
+	local dupe = self.Dupe
+	if ( !dupe ) then return {} end
+
+	local sourceValue = dupe.localFile && dupe.file || ( dupe.wsid != "" && dupe.wsid || language.GetPhrase( "steam_workshop" ) )
+	local author = dupe.author != "" && dupe.author || ( dupe.localFile && language.GetPhrase( "dupes.local" ) || language.GetPhrase( "steam_workshop" ) )
+
+	return {
+		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
+		{ label = "Author", value = author }
+	}
+end
+
+function PANEL:LayoutInfo()
+	local dupe = self.Dupe
+	local blocked = GModMenuDupesBrowser.WorkshopDisabled() && dupe && !dupe.localFile
+	if ( !dupe || blocked || self.InfoScroll:GetWide() <= 0 ) then
+		self.InfoScroll:SetVisible( false )
+		return
+	end
+
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local cfg = t.Addons
+	local bar = self.InfoScroll:GetVBar()
+	local infoW = math.max( 0, self.InfoScroll:GetWide() - bar:GetWide() - t.ScrollGap )
+	local rowH = ng.CaptionHeight
+	local titleFont = t.Fonts.Title
+	local valueFont = ng.ControlFont
+
+	self.TitleLines = GModMenuLayout.WrapText( dupe.title, titleFont, infoW )
+	self.RowData = self:DupeRows()
+	self.DescriptionLines = GModMenuLayout.WrapText( dupe.description, valueFont, infoW )
+
+	local contentH = #self.TitleLines * rowH
+	if ( #self.RowData > 0 ) then contentH = contentH + ng.ControlGap + #self.RowData * rowH end
+	if ( #self.DescriptionLines > 0 ) then contentH = contentH + ng.ControlGap + #self.DescriptionLines * rowH end
+	contentH = contentH + cfg.DetailsPad
+
+	self.Info:SetPos( 0, 0 )
+	self.Info:SetSize( infoW, contentH )
+	self.InfoScroll:GetCanvas():SetTall( contentH )
+	self.InfoScroll:SetVisible( true )
+end
+
+function PANEL:DrawInfo( w, h )
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local cfg = t.Addons
+	local pad = cfg.DetailsPad
+	local rowH = ng.CaptionHeight
+	local titleFont = t.Fonts.Title
+	local valueFont = ng.ControlFont
+	local labelFont = ng.ControlFont
+	local y = 0
+
+	for id, line in ipairs( self.TitleLines ) do
+		local text = GModMenuLayout.TruncateText( line, titleFont, math.max( 0, w - pad * 2 ) )
+		draw.SimpleText( text, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
+
+	if ( #self.RowData > 0 ) then y = y + ng.ControlGap end
+
+	local labelLimit = math.max( 0, math.floor( w * 0.42 ) - pad )
+	for id, row in ipairs( self.RowData ) do
+		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelLimit )
+		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
+		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
+		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
+
+		draw.SimpleText( label, labelFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( value, valueFont, w - pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
+
+	if ( #self.DescriptionLines > 0 ) then y = y + ng.ControlGap end
+
+	for id, line in ipairs( self.DescriptionLines ) do
+		local text = GModMenuLayout.TruncateText( line, valueFont, math.max( 0, w - pad * 2 ) )
+		draw.SimpleText( text, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
 end
 
 function PANEL:Refresh()
@@ -84,6 +156,7 @@ function PANEL:Refresh()
 	self.Deploy:SetDisabled( !dupe || !IsInGame() || ( blocked && !dupe.localFile ) )
 	self.Secondary:SetDisabled( !dupe || ( blocked && !dupe.localFile ) )
 	self.Tertiary:SetDisabled( !dupe || ( blocked && !dupe.localFile ) )
+	self:LayoutInfo()
 end
 
 function PANEL:RefreshLocalization()
@@ -128,6 +201,12 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Tertiary:SetPos( pad, buttonY + ( buttonH + buttonGap ) * 2 )
 	self.Tertiary:SetSize( math.max( 0, w - pad * 2 ), buttonH )
 
+	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
+	local infoY = pad + previewSize + ng.ControlGap + cfg.ChipHeight + ng.ControlGap
+	local infoH = math.max( 0, buttonY - infoY - ng.ControlGap )
+	self.InfoScroll:SetPos( 0, infoY )
+	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
+
 	self:Refresh()
 end
 
@@ -161,40 +240,6 @@ function PANEL:Paint( w, h )
 	local chipFill = dupe.localFile && cfg.StatusOn || ng.CategoryActive
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
 	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, dupe.localFile && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-	local title = GModMenuLayout.TruncateText( dupe.title, t.Fonts.Title, math.max( 0, w - pad * 2 - chipW - ng.ControlGap ) )
-	draw.SimpleText( title, t.Fonts.Title, pad, titleY + cfg.ChipHeight / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-
-	local sourceValue = dupe.localFile && dupe.file || ( dupe.wsid != "" && dupe.wsid || language.GetPhrase( "steam_workshop" ) )
-	local author = dupe.author != "" && dupe.author || ( dupe.localFile && language.GetPhrase( "dupes.local" ) || language.GetPhrase( "ugc.loading" ) )
-	local rows = {
-		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
-		{ label = "Author", value = author }
-	}
-
-	local rowY = titleY + cfg.ChipHeight + ng.ControlGap
-	local buttonY = h - pad - ng.ButtonHeight * 3 - ng.ControlGap * 2
-	local maxRows = math.max( 0, math.floor( ( buttonY - rowY - ng.ControlGap ) / ng.CaptionHeight ) )
-	local labelFont = ng.ControlFont
-	local valueFont = ng.ControlFont
-	local labelLimit = math.max( 0, math.floor( w * 0.42 ) - pad )
-
-	for id, row in ipairs( rows ) do
-		if ( id > maxRows ) then break end
-
-		local ry = rowY + ( id - 1 ) * ng.CaptionHeight
-		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelLimit )
-		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
-		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
-		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
-
-		draw.SimpleText( label, labelFont, pad, ry + ng.CaptionHeight / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( value, valueFont, w - pad, ry + ng.CaptionHeight / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-	end
-
-	local descriptionY = rowY + math.min( #rows, maxRows ) * ng.CaptionHeight + ng.ControlGap
-	local descriptionH = math.max( 0, buttonY - descriptionY - ng.ControlGap )
-	DrawLines( dupe.description, pad, descriptionY, math.max( 0, w - pad * 2 ), ng.CaptionHeight, math.max( 0, math.floor( descriptionH / ng.CaptionHeight ) ), ng.ControlFont, ng.Label )
 end
 
 vgui.Register( "GModMenuDupesDetails", PANEL, "EditablePanel" )

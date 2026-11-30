@@ -201,6 +201,27 @@ function Layout.TruncateText( text, font, maxWidth )
 
 end
 
+function Layout.WrapText( text, font, maxWidth )
+
+	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+
+	local lines = {}
+	local line = ""
+	for word in string.gmatch( text or "", "%S+" ) do
+		local candidate = line == "" && word || line .. " " .. word
+		if ( surface.GetTextSize( candidate ) <= maxWidth ) then
+			line = candidate
+		else
+			if ( line != "" ) then table.insert( lines, line ) end
+			line = word
+		end
+	end
+	if ( line != "" ) then table.insert( lines, line ) end
+
+	return lines
+
+end
+
 function Layout.GetTileGrid( scroll, columns, rows )
 
 	local t = GModMenuTheme

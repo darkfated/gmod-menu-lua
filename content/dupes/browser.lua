@@ -132,10 +132,21 @@ local function RequestWorkshopInfo( wsid )
 	end )
 end
 
+local function ApplyDupeRecord( dupe, wsid )
+	local record = workshopInfo[ wsid ]
+	if ( !record ) then return end
+	if ( record.title && record.title != "" ) then dupe.title = record.title end
+	if ( record.description && record.description != "" ) then dupe.description = record.description end
+	if ( record.author && record.author != "" ) then dupe.author = record.author end
+	if ( record.tags && record.tags != "" ) then dupe.tags = record.tags end
+	if ( ( tonumber( record.updated ) or 0 ) > 0 ) then dupe.updated = tonumber( record.updated ) end
+	dupe.blocked = record.blocked && true || false
+	dupe.favorite = record.favorite && true || false
+end
+
 local function WorkshopEntry( wsid )
 	local record = workshopInfo[ wsid ] or {}
-	local title = record.title
-	if ( title == "" ) then title = language.GetPhrase( "ugc.loading" ) end
+	local title = record.title && record.title != "" && record.title || wsid
 
 	return {
 		id = MakeKey( "workshop", wsid ),
@@ -248,13 +259,18 @@ BuildList = function()
 		local first = ( page - 1 ) * size + 1
 		local last = math.min( first + size - 1, total )
 		for index = first, last do
-			table.insert( result, source[ index ] )
+			local dupe = source[ index ]
+			if ( dupe && dupe.wsid != "" ) then ApplyDupeRecord( dupe, dupe.wsid ) end
+			table.insert( result, dupe )
 		end
 
 	else
 		source = workshopLists[ ListKey( category, page, size ) ] or {}
 		total = workshopTotals[ category ] or #source
-		for _, dupe in ipairs( source ) do table.insert( result, dupe ) end
+		for _, dupe in ipairs( source ) do
+			if ( dupe.wsid != "" ) then ApplyDupeRecord( dupe, dupe.wsid ) end
+			table.insert( result, dupe )
+		end
 	end
 
 	GModMenuStore.SetDupes( result, total )

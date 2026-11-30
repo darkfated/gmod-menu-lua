@@ -11,6 +11,13 @@ function PANEL:Init()
 	self:SetMouseInputEnabled( true )
 	self.Addon = nil
 	self.OnChanged = nil
+	self.TitleLines = {}
+	self.RowData = {}
+
+	self.InfoScroll = vgui.Create( "GModMenuScrollPanel", self )
+	self.InfoScroll.Paint = function() end
+	self.Info = vgui.Create( "EditablePanel", self.InfoScroll:GetCanvas() )
+	self.Info.Paint = function( _, w, h ) self:DrawInfo( w, h ) end
 
 	self.Toggle = vgui.Create( "GModMenuButton", self )
 	self.Toggle:UsePopupStyle( true )
@@ -46,7 +53,80 @@ end
 
 function PANEL:SetAddon( addon )
 	self.Addon = addon
+	self.InfoScroll:GetVBar():SetScroll( 0 )
 	self:Refresh()
+end
+
+function PANEL:AddonRows()
+	local addon = self.Addon
+	if ( !addon ) then return {} end
+
+	return {
+		{ label = language.GetPhrase( "addons.size" ), value = string.format( "%.1f MB", addon.size / 1048576 ) },
+		{ label = language.GetPhrase( "addons.update_date" ), value = os.date( "%Y-%m-%d", addon.updated > 0 && addon.updated or addon.added ) },
+		{ label = language.GetPhrase( "steam_workshop" ), value = addon.source == "ugc" && language.GetPhrase( "addons.downloaded_ugc" ) || ( addon.localFile && "GMA" || addon.wsid ) }
+	}
+end
+
+function PANEL:LayoutInfo()
+	local addon = self.Addon
+	local blocked = GModMenuAddonsBrowser.WorkshopDisabled() && addon && !addon.localFile
+	if ( !addon || blocked || self.InfoScroll:GetWide() <= 0 ) then
+		self.InfoScroll:SetVisible( false )
+		return
+	end
+
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local cfg = t.Addons
+	local bar = self.InfoScroll:GetVBar()
+	local infoW = math.max( 0, self.InfoScroll:GetWide() - bar:GetWide() - t.ScrollGap )
+	local rowH = ng.CaptionHeight
+	local titleFont = t.Fonts.Title
+
+	self.TitleLines = GModMenuLayout.WrapText( addon.title, titleFont, infoW )
+	self.RowData = self:AddonRows()
+
+	local contentH = #self.TitleLines * rowH
+	if ( #self.RowData > 0 ) then contentH = contentH + ng.ControlGap + #self.RowData * rowH end
+	contentH = contentH + cfg.DetailsPad
+
+	self.Info:SetPos( 0, 0 )
+	self.Info:SetSize( infoW, contentH )
+	self.InfoScroll:GetCanvas():SetTall( contentH )
+	self.InfoScroll:SetVisible( true )
+end
+
+function PANEL:DrawInfo( w, h )
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local cfg = t.Addons
+	local pad = cfg.DetailsPad
+	local rowH = ng.CaptionHeight
+	local titleFont = t.Fonts.Title
+	local valueFont = ng.ControlFont
+	local labelFont = ng.ControlFont
+	local y = 0
+
+	for id, line in ipairs( self.TitleLines ) do
+		local text = GModMenuLayout.TruncateText( line, titleFont, math.max( 0, w - pad * 2 ) )
+		draw.SimpleText( text, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
+
+	if ( #self.RowData > 0 ) then y = y + ng.ControlGap end
+
+	local labelLimit = math.max( 0, math.floor( w * 0.42 ) - pad )
+	for id, row in ipairs( self.RowData ) do
+		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelLimit )
+		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
+		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
+		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
+
+		draw.SimpleText( label, labelFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( value, valueFont, w - pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		y = y + rowH
+	end
 end
 
 function PANEL:Refresh()
@@ -62,6 +142,7 @@ function PANEL:Refresh()
 	self.Toggle:SetDisabled( !addon || addon.localFile || blocked )
 	self.Workshop:SetDisabled( !addon || addon.localFile )
 	self.Remove:SetDisabled( !addon || addon.localFile || ( blocked && addon.source == "addon" ) )
+	self:LayoutInfo()
 end
 
 function PANEL:RefreshLocalization()
@@ -108,6 +189,12 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Apply:SetPos( pad, buttonY + ( buttonH + buttonGap ) * 3 )
 	self.Apply:SetSize( math.max( 0, w - pad * 2 ), buttonH )
 
+	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
+	local infoY = pad + previewSize + ng.ControlGap + cfg.ChipHeight + ng.ControlGap
+	local infoH = math.max( 0, buttonY - infoY - ng.ControlGap )
+	self.InfoScroll:SetPos( 0, infoY )
+	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
+
 	self:Refresh()
 end
 
@@ -147,36 +234,6 @@ function PANEL:Paint( w, h )
 	end
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
 	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, chipTextColor, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-	local title = GModMenuLayout.TruncateText( addon.title, t.Fonts.Title, math.max( 0, w - pad * 2 - chipW - ng.ControlGap ) )
-	draw.SimpleText( title, t.Fonts.Title, pad, titleY + cfg.ChipHeight / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-
-	local rows = {
-		{ label = language.GetPhrase( "addons.size" ), value = string.format( "%.1f MB", addon.size / 1048576 ) },
-		{ label = language.GetPhrase( "addons.update_date" ), value = os.date( "%Y-%m-%d", addon.updated > 0 && addon.updated or addon.added ) },
-		{ label = language.GetPhrase( "steam_workshop" ), value = addon.source == "ugc" && language.GetPhrase( "addons.downloaded_ugc" ) || ( addon.localFile && "GMA" || addon.wsid ) }
-	}
-
-	local rowY = titleY + cfg.ChipHeight + ng.ControlGap
-	local buttonY = h - pad - ng.ButtonHeight * 4 - ng.ControlGap * 3
-	local maxRows = math.max( 0, math.floor( ( buttonY - rowY - ng.ControlGap ) / ng.CaptionHeight ) )
-	local labelFont = ng.ControlFont
-	local valueFont = ng.ControlFont
-	local labelLimit = math.max( 0, math.floor( w * 0.42 ) - pad )
-
-	for id, row in ipairs( rows ) do
-		if ( id > maxRows ) then break end
-
-		local ry = rowY + ( id - 1 ) * ng.CaptionHeight
-		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelLimit )
-		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
-		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
-		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
-
-		draw.SimpleText( label, labelFont, pad, ry + ng.CaptionHeight / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( value, valueFont, w - pad, ry + ng.CaptionHeight / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-	end
-
 end
 
 vgui.Register( "GModMenuAddonsDetails", PANEL, "EditablePanel" )
