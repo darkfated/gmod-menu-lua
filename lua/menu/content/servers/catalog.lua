@@ -152,7 +152,7 @@ function PANEL:Refresh()
 	end
 
 	self:SetHeaderText( language.GetPhrase( "servers_gamemodes" ) )
-	self:SetHeaderBadge( #filtered .. " " .. language.GetPhrase( "servers_gmcount" ) )
+	self:SetHeaderBadge( #filtered .. " " .. language.GetPhrase( "gamemodes" ) )
 
 	local scroll = self.Scroll:GetVBar():GetScroll()
 	self.Scroll:Clear()
@@ -187,7 +187,9 @@ function PANEL:Refresh()
 	end
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
-	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
+	local bar = self.Scroll:GetVBar()
+	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
+	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 	self.Toolbar:Refresh()
 
 end

@@ -149,18 +149,22 @@ function CONTROLS:RefreshOptions()
 	local data = GModMenuStore.ServerSettings
 
 	if ( GModMenuStore.MaxPlayers > 1 ) then
-		self:AddEntry( "server_name", function() return data.hostname end, function( value ) data.hostname = value end, "text" )
-		self:AddToggle( "lan_server", function() return data.sv_lan end, function( value )
-			data.sv_lan = value
-			if ( value ) then data.p2p_enabled = false end
+		self:AddEntry( "server_name", function() return GModMenuStore.ServerSettings.hostname end, function( value )
+			GModMenuNewGameSettings.SetField( "hostname", value )
+		end, "text" )
+		self:AddToggle( "lan_server", function() return GModMenuStore.ServerSettings.sv_lan end, function( value )
+			GModMenuNewGameSettings.SetField( "sv_lan", value )
+			if ( value ) then GModMenuNewGameSettings.SetField( "p2p_enabled", false ) end
 			self:RefreshOptions()
 		end )
-		self:AddToggle( "p2p_server", function() return data.p2p_enabled end, function( value )
-			data.p2p_enabled = value
-			if ( value ) then data.sv_lan = false end
+		self:AddToggle( "p2p_server", function() return GModMenuStore.ServerSettings.p2p_enabled end, function( value )
+			GModMenuNewGameSettings.SetField( "p2p_enabled", value )
+			if ( value ) then GModMenuNewGameSettings.SetField( "sv_lan", false ) end
 			self:RefreshOptions()
 		end )
-		self:AddToggle( "p2p_server_friendsonly", function() return data.p2p_friendsonly end, function( value ) data.p2p_friendsonly = value end, data.p2p_enabled, GModMenuTheme.NewGame.ControlSubIndent )
+		self:AddToggle( "p2p_server_friendsonly", function() return GModMenuStore.ServerSettings.p2p_friendsonly end, function( value )
+			GModMenuNewGameSettings.SetField( "p2p_friendsonly", value )
+		end, GModMenuStore.ServerSettings.p2p_enabled, GModMenuTheme.NewGame.ControlSubIndent )
 	end
 
 	local keys = {}
@@ -172,10 +176,21 @@ function CONTROLS:RefreshOptions()
 	for id, key in ipairs( keys ) do
 		local option = data.settings[ key ]
 		if ( GModMenuStore.MaxPlayers <= 1 && !option.singleplayer ) then continue end
+		local optionKey = key
 		if ( option.type == "CheckBox" ) then
-			self:AddToggle( option.text, function() return option.value == "1" end, function( value ) option.value = value && "1" || "0" end )
+			self:AddToggle( option.text, function()
+				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
+				return current && current.value == "1"
+			end, function( value )
+				GModMenuNewGameSettings.SetOption( optionKey, value && "1" || "0" )
+			end )
 		else
-			self:AddEntry( option.text, function() return option.value end, function( value ) option.value = value end, option.type == "Numeric" && "numeric" || "text" )
+			self:AddEntry( option.text, function()
+				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
+				return current && current.value or ""
+			end, function( value )
+				GModMenuNewGameSettings.SetOption( optionKey, value )
+			end, option.type == "Numeric" && "numeric" || "text" )
 		end
 	end
 

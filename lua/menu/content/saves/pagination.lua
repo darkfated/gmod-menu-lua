@@ -22,6 +22,7 @@ function PANEL:Init()
 end
 
 function PANEL:PreferredHeight()
+	if ( #self.Buttons <= 0 ) then return 0 end
 	return GModMenuTheme.NewGame.Row
 end
 

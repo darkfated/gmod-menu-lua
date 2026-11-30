@@ -11,7 +11,7 @@ local function BindRootMethod( event, identifier, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
 		local root = GModMenuContext.Panel( "Root" )
-		if ( IsValid( root ) ) then root[ method ]( root, ... ) end
+		if ( IsValid( root ) && isfunction( root[ method ] ) ) then root[ method ]( root, ... ) end
 	end )
 
 end
@@ -20,7 +20,7 @@ local function BindPopupMethod( event, identifier, popupName, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
 		local popup = GModMenuContext.GetPopup( popupName )
-		if ( IsValid( popup ) ) then popup[ method ]( popup, ... ) end
+		if ( IsValid( popup ) && isfunction( popup[ method ] ) ) then popup[ method ]( popup, ... ) end
 	end )
 
 end

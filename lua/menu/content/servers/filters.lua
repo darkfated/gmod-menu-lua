@@ -33,10 +33,9 @@ function NUMBER:Init()
 			self.Updating = false
 		end
 		self.Value = math.Clamp( tonumber( value ) or 0, 0, 99999 )
-		if ( value != "" && self.OnValue ) then
-			self.Applied = self.Value
-			self.OnValue( value )
-		end
+		if ( !self.OnValue ) then return end
+		self.Applied = self.Value
+		self.OnValue( value == "" && "0" || value )
 	end
 	self.Entry.OnEnter = function()
 		self:Commit()
@@ -133,7 +132,15 @@ local function UpdateFilter( key, value )
 
 	local filters = table.Copy( GModMenuStore.ServerFilters )
 	filters[ key ] = value
+
+	if ( key == "PlayerMin" && filters.PlayerMax > 0 && filters.PlayerMin > filters.PlayerMax ) then
+		filters.PlayerMax = filters.PlayerMin
+	elseif ( key == "PlayerMax" && filters.PlayerMax > 0 && filters.PlayerMin > filters.PlayerMax ) then
+		filters.PlayerMin = filters.PlayerMax
+	end
+
 	GModMenuStore.SetServerFilters( filters )
+	return filters
 
 end
 
@@ -189,16 +196,24 @@ function PANEL:RefreshContent()
 	self.Scroll:SetSize( w, h )
 	self.Scroll:Clear()
 
+	local rows = {}
 	for id, data in ipairs( numbers ) do
 		local row = vgui.Create( "GModMenuServerFilterNumber", self.Scroll )
 		row:SetLabelText( data.text )
 		row:SetValue( filters[ data.key ] )
 		row.OnValue = function( value )
-			UpdateFilter( data.key, tonumber( value ) or 0 )
+			local previous = GModMenuStore.ServerFilters
+			local updated = UpdateFilter( data.key, tonumber( value ) or 0 )
+			if ( data.key == "PlayerMin" && updated.PlayerMax != previous.PlayerMax ) then
+				rows.PlayerMax:SetValue( updated.PlayerMax )
+			elseif ( data.key == "PlayerMax" && updated.PlayerMin != previous.PlayerMin ) then
+				rows.PlayerMin:SetValue( updated.PlayerMin )
+			end
 		end
 		row:Dock( TOP )
 		row:DockMargin( 0, 0, 0, id < #numbers && gap or 0 )
 		self.Scroll:AddItem( row )
+		rows[ data.key ] = row
 	end
 
 	local separator = vgui.Create( "EditablePanel", self.Scroll )

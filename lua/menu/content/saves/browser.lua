@@ -107,6 +107,7 @@ local function RequestPreview( wsid, previewid )
 			return
 		end
 
+		GModMenuAssets.GetAspectRatio( mat )
 		icons[ wsid ] = mat
 		GModMenuEvents.Broadcast( "SaveIconChanged", wsid )
 	end )

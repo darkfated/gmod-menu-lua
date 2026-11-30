@@ -172,10 +172,10 @@ function Store.SetMaxPlayers( count )
 
 end
 
-function Store.SetServerSettings( settings )
+function Store.SetServerSettings( settings, silent )
 
 	Store.ServerSettings = settings or {}
-	Broadcast( "ServerSettingsChanged", Store.ServerSettings )
+	if ( !silent ) then Broadcast( "ServerSettingsChanged", Store.ServerSettings ) end
 
 end
 

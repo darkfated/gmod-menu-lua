@@ -1,5 +1,19 @@
 local Settings = {}
 
+local function CopySettings()
+
+	local source = GModMenuStore.ServerSettings or {}
+	local data = table.Copy( source )
+	data.settings = {}
+
+	for key, option in pairs( source.settings or {} ) do
+		data.settings[ key ] = table.Copy( option )
+	end
+
+	return data
+
+end
+
 local function ReadConVar( name, fallback )
 
 	local convar = GetConVar( name )
@@ -39,6 +53,23 @@ function Settings.Load()
 	end
 
 	GModMenuStore.SetServerSettings( data )
+
+end
+
+function Settings.SetField( key, value )
+
+	local data = CopySettings()
+	data[ key ] = value
+	GModMenuStore.SetServerSettings( data, true )
+
+end
+
+function Settings.SetOption( key, value )
+
+	local data = CopySettings()
+	if ( !data.settings[ key ] ) then return end
+	data.settings[ key ].value = value
+	GModMenuStore.SetServerSettings( data, true )
 
 end
 

@@ -249,7 +249,9 @@ function PANEL:Refresh()
 		self.Cards[ id ] = card
 	end
 
-	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
+	local bar = self.Scroll:GetVBar()
+	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
+	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 
 end
 

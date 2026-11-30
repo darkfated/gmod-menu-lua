@@ -34,11 +34,13 @@ function Pages.Show( name )
 	local focused = vgui.GetKeyboardFocus()
 	if ( IsValid( focused ) ) then focused:KillFocus() end
 
-	if ( IsValid( activePanel ) ) then activePanel:Remove() end
-
 	GModMenuContext.PrepareForNewPage()
 
+	if ( IsValid( activePanel ) ) then activePanel:Remove() end
+
 	activePanel = vgui.Create( class, container )
+	if ( !IsValid( activePanel ) ) then return end
+
 	GModMenuContext.BindPanel( "Page", activePanel )
 
 	Pages.LayoutActive()

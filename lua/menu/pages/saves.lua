@@ -96,6 +96,8 @@ function PANEL:LayoutPage()
 	self.Details:SetVisible( !narrow || showRightPanel )
 	self.BackButton:SetVisible( showRightPanel )
 
+	if ( !self.Catalog:IsVisible() ) then self.Catalog:CloseMenus() end
+
 	if ( self.Rail:IsVisible() ) then
 		self.Rail:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
 	end

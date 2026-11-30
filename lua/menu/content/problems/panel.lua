@@ -213,8 +213,7 @@ function PANEL:BuildErrorGroup( groupID, source )
 	clear:SetWide( math.max( 44, clear:GetWide() ) )
 
 	if ( source.addonid && tostring( source.addonid ) != "" ) then
-		local addonID = tostring( source.addonid )
-		local wsID = tonumber( addonID ) or addonID
+		local wsID = tostring( source.addonid )
 		local uninstall = AddActionButton( header, Localize( "problems.uninstall" ), false, function() steamworks.Unsubscribe( wsID ) end )
 		local disable = AddActionButton( header, Localize( "problems.disable" ), false, function() steamworks.SetShouldMountAddon( wsID, false ) steamworks.ApplyAddons() end )
 		local openWS = AddActionButton( header, Localize( "problems.open_on_workshop" ), false, function() steamworks.ViewFile( wsID ) end )

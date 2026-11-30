@@ -130,6 +130,7 @@ local function RequestIcons()
 					return
 				end
 
+				GModMenuAssets.GetAspectRatio( mat )
 				iconMaterials[ addonId ] = mat
 				GModMenuEvents.Broadcast( "AddonIconChanged", addonId )
 			end )

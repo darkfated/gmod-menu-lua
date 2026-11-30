@@ -53,8 +53,9 @@ function PANEL:Init()
 end
 
 function PANEL:SetAddon( addon )
+	local same = self.Addon && addon && self.Addon.id == addon.id
 	self.Addon = addon
-	self.InfoScroll:GetVBar():SetScroll( 0 )
+	if ( !same ) then self.InfoScroll:GetVBar():SetScroll( 0 ) end
 	self:Refresh()
 end
 

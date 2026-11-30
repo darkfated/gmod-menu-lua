@@ -222,7 +222,9 @@ function PANEL:RefreshPlayers()
 	self.Players:GetCanvas():SetTall( canvasTall )
 	self.Players:InvalidateLayout( true )
 	self.Players:PerformLayoutInternal()
-	self.Players:GetVBar():SetScroll( math.min( scroll, self.Players:GetVBar().CanvasSize or scroll ) )
+	local bar = self.Players:GetVBar()
+	local maxScroll = math.max( 0, self.Players:GetCanvas():GetTall() - self.Players:GetTall() )
+	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 
 end
 

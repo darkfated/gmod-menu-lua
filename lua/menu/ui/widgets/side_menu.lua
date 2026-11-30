@@ -4,6 +4,20 @@ function PANEL:Init()
 
 	self.FrameX, self.FrameY, self.FrameW, self.FrameH = 0, 0, 300, 400
 	self.Items = {}
+	self.Logo = nil
+	self.LogoW, self.LogoH = 0, 0
+	self:RefreshLogo()
+
+end
+
+function PANEL:RefreshLogo()
+
+	self.Logo = GModMenuAssets.GetGamemodeLogo( GModMenuStore.Gamemode )
+	if ( GModMenuAssets.IsMaterialReady( self.Logo ) ) then
+		self.LogoW, self.LogoH = GModMenuAssets.GetSize( self.Logo )
+	else
+		self.LogoW, self.LogoH = 0, 0
+	end
 
 end
 
@@ -39,6 +53,8 @@ end
 
 function PANEL:LayoutMenu()
 
+	self:RefreshLogo()
+
 	local m = GModMenuLayout.GetMetrics()
 	local t = GModMenuTheme
 	local y = m.brandHeight
@@ -73,18 +89,14 @@ function PANEL:Paint( w, h )
 	local m = GModMenuLayout.GetMetrics()
 	if ( m.brandHeight <= 0 ) then return end
 
-	local logo = GModMenuAssets.GetGamemodeLogo( GModMenuStore.Gamemode )
-	if ( !GModMenuAssets.IsMaterialReady( logo ) ) then return end
+	if ( !self.Logo || self.LogoW <= 0 || self.LogoH <= 0 ) then return end
 
-	local mw, mh = GModMenuAssets.GetSize( logo )
-	if ( !mw || !mh || mw <= 0 || mh <= 0 ) then return end
-
-	local scale = math.min( w / mw, m.brandHeight / mh )
-	local lw, lh = mw * scale, mh * scale
+	local scale = math.min( w / self.LogoW, m.brandHeight / self.LogoH )
+	local lw, lh = self.LogoW * scale, self.LogoH * scale
 	local x = math.floor( ( w - lw ) / 2 )
 
 	surface.SetDrawColor( 255, 255, 255, 255 )
-	surface.SetMaterial( logo )
+	surface.SetMaterial( self.Logo )
 	surface.DrawTexturedRect( x, math.floor( ( m.brandHeight - lh ) / 2 ), lw, lh )
 
 end

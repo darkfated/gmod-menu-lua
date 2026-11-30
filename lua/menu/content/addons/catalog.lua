@@ -19,6 +19,7 @@ end
 
 function TILE:GetStatusText()
 	if ( !self.Addon ) then return "" end
+	if ( self.Addon.localFile ) then return "GMA" end
 	local status = self.Addon.mounted && "ON" || "OFF"
 	return self.Addon.pending && ( status .. "*" ) || status
 end
@@ -169,7 +170,9 @@ function PANEL:Refresh()
 
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
-	self.Scroll:GetVBar():SetScroll( math.min( scroll, self.Scroll:GetVBar().CanvasSize or scroll ) )
+	local bar = self.Scroll:GetVBar()
+	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
+	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 	self.Toolbar:Refresh()
 end
 
@@ -191,6 +194,7 @@ end
 
 function PANEL:RefreshLocalization()
 	self:Refresh()
+	self.Toolbar:RefreshLocalization()
 end
 
 vgui.Register( "GModMenuAddonsCatalog", PANEL, "GModMenuCard" )
