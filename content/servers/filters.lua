@@ -9,25 +9,61 @@ function NUMBER:Init()
 	self.LabelKey = ""
 	self.LabelText = ""
 	self.Updating = false
+	self.Value = 0
+	self.Applied = 0
 	self.OnValue = nil
 
 	self.Entry = vgui.Create( "GModMenuTextEntry", self )
 	self.Entry:SetFont( t.Fonts.Control )
 	self.Entry:SetInputStyle( "text" )
+	self.Entry.AllowInput = function( _, str )
+		for i = 1, #str do
+			local char = string.sub( str, i, i )
+			if ( char < "0" || char > "9" ) then return true end
+		end
+	end
 	self.Entry.OnChange = function()
 		if ( self.Updating ) then return end
-		if ( self.OnValue ) then self.OnValue( self.Entry:GetValue() ) end
+		local raw = self.Entry:GetValue() or ""
+		local value = string.gsub( raw, "%D", "" )
+		if ( value != raw ) then
+			self.Updating = true
+			self.Entry:SetText( value )
+			self.Entry:SetCaretPos( #value )
+			self.Updating = false
+		end
+		self.Value = math.Clamp( tonumber( value ) or 0, 0, 99999 )
+		if ( value != "" && self.OnValue ) then
+			self.Applied = self.Value
+			self.OnValue( value )
+		end
+	end
+	self.Entry.OnEnter = function()
+		self:Commit()
+		self.Entry:KillFocus()
+	end
+	local baseLose = self.Entry.OnLoseFocus
+	self.Entry.OnLoseFocus = function( entry )
+		if ( baseLose ) then baseLose( entry ) end
+		self:Commit()
+	end
+	local baseGet = self.Entry.OnGetFocus
+	self.Entry.OnGetFocus = function( entry )
+		if ( baseGet ) then baseGet( entry ) end
+		entry:SelectAll()
 	end
 	local basePress = self.Entry.OnMousePressed
 	self.Entry.OnMousePressed = function( entry, mouse )
 		if ( basePress ) then basePress( entry, mouse ) end
 		entry:RequestFocus()
+		entry:SelectAll()
 		return true
 	end
 
 	self.OnMousePressed = function( _, mouse )
 		if ( mouse != MOUSE_LEFT ) then return end
 		self.Entry:RequestFocus()
+		self.Entry:SelectAll()
 		return true
 	end
 
@@ -47,9 +83,25 @@ function NUMBER:ApplyLocalizedText()
 	if ( self.LabelKey != "" ) then self.LabelText = language.GetPhrase( self.LabelKey ) end
 end
 
-function NUMBER:SetValue( value )
+function NUMBER:Commit()
+	local value = string.gsub( self.Entry:GetValue() or "", "%D", "" )
+	local number = math.Clamp( tonumber( value ) or 0, 0, 99999 )
+	local changed = number != self.Applied
+	value = tostring( math.floor( number ) )
+	self.Value = number
+	self.Applied = number
 	self.Updating = true
-	self.Entry:SetText( tostring( value or 0 ) )
+	self.Entry:SetText( value )
+	self.Updating = false
+	if ( changed && self.OnValue ) then self.OnValue( value ) end
+end
+
+function NUMBER:SetValue( value )
+	self.Value = math.Clamp( math.floor( tonumber( value ) or 0 ), 0, 99999 )
+	self.Applied = self.Value
+	if ( self.Entry:HasFocus() ) then return end
+	self.Updating = true
+	self.Entry:SetText( tostring( self.Value ) )
 	self.Updating = false
 end
 
