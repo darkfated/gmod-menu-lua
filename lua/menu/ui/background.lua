@@ -26,6 +26,7 @@ function PANEL:Init()
 	self.URL = nil
 	self.URLRadius = 0
 	self.Web = nil
+	self.WebSource = nil
 
 end
 
@@ -54,9 +55,8 @@ function PANEL:ClearURL()
 	self.URL = nil
 	self.URLRadius = 0
 
-	if ( !hadURL ) then return end
+	if ( !hadURL || !IsValid( self.Web ) ) then return end
 
-	self.Web:SetHTML( "" )
 	self.Web:SetVisible( false )
 
 end
@@ -107,7 +107,11 @@ function PANEL:SetURL( url, radius )
 		self:PerformLayout()
 	end
 
-	self.Web:SetHTML( GModMenuNewsMarkup.BuildCoverDocument( url, radius ) )
+	local document = GModMenuNewsMarkup.BuildCoverDocument( url, radius )
+	if ( self.WebSource != document ) then
+		self.Web:SetHTML( document )
+		self.WebSource = document
+	end
 	self.Web:SetVisible( true )
 
 end
