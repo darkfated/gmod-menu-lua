@@ -6,16 +6,12 @@ function PANEL:Init()
 	self:SetZPos( 1000 )
 	self:SetMouseInputEnabled( true )
 	self.Value = ""
-	self.Secondary = ""
-	self.SecondaryColor = GModMenuTheme.Colors.Muted
 
 end
 
-function PANEL:SetVersionText( text, secondary, secondaryColor )
+function PANEL:SetVersionText( text )
 
 	self.Value = text or ""
-	self.Secondary = secondary or ""
-	self.SecondaryColor = secondaryColor or GModMenuTheme.Colors.Muted
 	self:PerformLayout()
 
 end
@@ -27,10 +23,6 @@ function PANEL:PerformLayout()
 	if ( self.Value != "" ) then
 		w = w + GModMenuLayout.MeasureTextWidth( self.Value, t.Fonts.Body )
 	end
-	if ( self.Secondary != "" ) then
-		if ( self.Value != "" ) then w = w + t.Spacing.S * 2 end
-		w = w + GModMenuLayout.MeasureTextWidth( self.Secondary, t.Fonts.Body )
-	end
 	self:SetWide( math.max( 16, math.min( w, ScrW() - t.Version.Right - t.Spacing.M ) ) )
 
 end
@@ -38,27 +30,11 @@ end
 function PANEL:Paint( w, h )
 
 	local t = GModMenuTheme
-	local x = t.Version.PadX
 	local maxW = w - t.Version.PadX * 2
+	local value = GModMenuLayout.TruncateText( self.Value, t.Fonts.Body, maxW )
 
 	draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.VersionBackground )
-
-	if ( self.Secondary == "" ) then
-		draw.SimpleText( GModMenuLayout.TruncateText( self.Value, t.Fonts.Body, maxW ), t.Fonts.Body, x, h / 2, t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		return
-	end
-
-	local mainW = 0
-	local gap = 0
-	if ( self.Value != "" ) then
-		mainW = GModMenuLayout.MeasureTextWidth( self.Value, t.Fonts.Body )
-		gap = t.Spacing.S * 2
-		draw.SimpleText( self.Value, t.Fonts.Body, x, h / 2, t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	end
-
-	local secondaryW = math.max( 0, maxW - mainW - gap )
-	local secondary = GModMenuLayout.TruncateText( self.Secondary, t.Fonts.Body, secondaryW )
-	draw.SimpleText( secondary, t.Fonts.Body, x + mainW + gap, h / 2, self.SecondaryColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( value, t.Fonts.Body, t.Version.PadX, h / 2, t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 

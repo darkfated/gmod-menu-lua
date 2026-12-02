@@ -97,17 +97,15 @@ function PANEL:RefreshVersionBadge()
 	local branch = GModMenuStore.Branch
 	local version = GModMenuStore.Version
 	local onMain = GModMenuPages.GetActiveName() == "main"
-	local secondary = ""
-	local secondaryColor = GModMenuTheme.Colors.Muted
+	local text = version
+
+	if ( branch != "" && branch != "unknown" ) then
+		text = "You are on the " .. branch .. " branch. Click here to find out more. ( " .. version .. " )"
+	end
 
 	self.VersionBadge:SetVisible( onMain )
 	self.VersionBadge:SetMouseInputEnabled( onMain )
-
-	if ( branch != "" && branch != "unknown" ) then
-		secondary = "You are on the " .. branch .. " branch. Click here to find out more."
-	end
-
-	self.VersionBadge:SetVersionText( secondary != "" && "" or version, onMain && secondary or "", secondaryColor )
+	self.VersionBadge:SetVersionText( text )
 	self:LayoutRoot()
 
 end
