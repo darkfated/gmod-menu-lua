@@ -181,8 +181,6 @@ local function FinishRecording()
 
 end
 
-
-
 local function UpdateFrame()
 
 	if ( !engine.IsPlayingDemo() ) then
@@ -204,7 +202,6 @@ local function UpdateFrame()
 	end
 
 end
-
 
 local function DrawOverlay()
 

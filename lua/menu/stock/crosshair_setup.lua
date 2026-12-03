@@ -88,8 +88,6 @@ local function DrawSimpleCrosshairPreview( x, y )
 
 end
 
-
-
 concommand.Add( "crosshair_setup", function()
 
 	surface.CreateFont( "QuickInfoLarge", {

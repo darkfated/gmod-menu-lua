@@ -92,7 +92,6 @@ function PANEL:Init()
 
 	end
 
-
 end
 
 PANEL.TagsPerType = {
