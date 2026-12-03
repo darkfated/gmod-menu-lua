@@ -16,8 +16,8 @@ local FADE = {
 
 local MENU_LIFETIME = 45
 local MAX_ZOOM = 1.7
-local ZOOM_SPEED = 0.3 / 50
-local ANGLE_SPEED = 5 / 50
+local ZOOM_SPEED = 0.2 / 30
+local ANGLE_SPEED = 2 / 30
 
 local function AcquireMaterial( path )
 
