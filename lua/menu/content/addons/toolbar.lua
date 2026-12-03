@@ -1,3 +1,4 @@
+
 local SORT_OPTIONS = {
 	{ value = "added", text = "addons.sub_date" },
 	{ value = "name", text = "addons.name" },
@@ -8,6 +9,7 @@ local SORT_OPTIONS = {
 local PANEL = {}
 
 function PANEL:Init()
+
 	local t = GModMenuTheme
 
 	self:SetMouseInputEnabled( true )
@@ -17,13 +19,17 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( "addons.search" ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
+
 		GModMenuAddonsBrowser.SetSearch( self.Search:GetValue() )
+
 	end
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self.Sort.OnSelect = function( value )
+
 		GModMenuAddonsBrowser.SetSort( value )
+
 	end
 
 	self.RefreshButton = vgui.Create( "GModMenuButton", self )
@@ -31,23 +37,31 @@ function PANEL:Init()
 	self.RefreshButton:SetFont( t.Fonts.Control )
 	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
 	self.RefreshButton.Action = function()
+
 		GModMenuAddonsBrowser.Refresh()
+
 	end
 
 	self:Refresh()
+
 end
 
 function PANEL:IsCompact( width )
+
 	local ng = GModMenuTheme.NewGame
 	return ( width or self:GetWide() ) < ng.CategoryWidth * 2 + ng.CategoryGap * 4
+
 end
 
 function PANEL:PreferredHeight( width )
+
 	local ng = GModMenuTheme.NewGame
 	return self:IsCompact( width ) && ng.Row * 2 + ng.CategoryGap || ng.Row
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local gap = ng.CategoryGap
@@ -86,20 +100,27 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 	self.RefreshButton:SetPos( w - gap - refreshW, yCenter )
 	self.RefreshButton:SetSize( refreshW, rowH )
+
 end
 
 function PANEL:Refresh()
+
 	self.Sort:SetSelected( GModMenuStore.AddonSort )
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self.Search:SetPlaceholderText( language.GetPhrase( "addons.search" ) )
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self:Refresh()
+
 end
 
 function PANEL:CloseMenus()
+
 	self.Sort:CloseList()
+
 end
 
 vgui.Register( "GModMenuAddonsToolbar", PANEL, "EditablePanel" )

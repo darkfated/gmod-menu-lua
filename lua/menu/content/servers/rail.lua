@@ -1,3 +1,4 @@
+
 local ITEM = {}
 
 function ITEM:Init()
@@ -20,11 +21,15 @@ function ITEM:BindLocalizationKey( key )
 end
 
 function ITEM:ApplyLocalizedText()
+
 	self.Text = language.GetPhrase( self.TextKey )
+
 end
 
 function ITEM:SetActive( value )
+
 	self.Active = value == true
+
 end
 
 function ITEM:Paint( w, h )
@@ -41,12 +46,16 @@ function ITEM:Paint( w, h )
 end
 
 function ITEM:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function ITEM:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ITEM:OnMousePressed( mouse )
@@ -78,11 +87,13 @@ function PANEL:Init()
 	self.Back:BindLocalizationKey( "back_to_main_menu" )
 	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
 	self.Back.Action = function()
+
 		if ( GModMenuStore.ServerGamemode != "" ) then
 			GModMenuStore.SetServerGamemode( "" )
 		else
 			GModMenuPages.Show( "main" )
 		end
+
 	end
 
 end

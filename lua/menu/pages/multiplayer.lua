@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -16,7 +17,9 @@ function PANEL:Init()
 
 	for id, data in ipairs( sources ) do
 		local item = self.Rail:AddItem( data.key, function()
+
 			GModMenuServerBrowser.SetSource( data.source )
+
 		end )
 		item.Source = data.source
 	end
@@ -40,34 +43,46 @@ function PANEL:Init()
 	self.BackButton:SetButtonText( "Back" )
 	self.BackButton:UseBackIcon()
 	self.BackButton.Action = function()
+
 		self.ShowRightPanel = false
 		self:InvalidateLayout( true )
+
 	end
 
 	self.Catalog.OnSelect = function( name )
+
 		GModMenuStore.SetServerGamemode( name )
 		if ( GModMenuLayout.IsNarrowLayout() ) then
 			self.ShowRightPanel = false
 			self:InvalidateLayout( true )
 		end
+
 	end
 
 	self.List.OnSelect = function( address )
+
 		GModMenuStore.SetSelectedServer( address )
 		if ( GModMenuLayout.IsNarrowLayout() ) then
 			self.ShowRightPanel = true
 			self:InvalidateLayout( true )
 		end
+
 	end
 	self.List.OnFavorite = function( address )
+
 		GModMenuServerBrowser.ToggleFavorite( address )
+
 	end
 	self.List.OnJoin = function( address )
+
 		GModMenuServerBrowser.Join( address, "" )
+
 	end
 	self.Details.OnFavorite = self.List.OnFavorite
 	self.Details.OnJoin = function( password )
+
 		GModMenuServerBrowser.Join( GModMenuStore.ServerSelected, password )
+
 	end
 
 	self.ViewGamemode = ""

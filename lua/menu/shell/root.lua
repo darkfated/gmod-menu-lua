@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 local POLL_INTERVAL = 0.2
@@ -146,7 +147,9 @@ function PANEL:OnScreenSizeChanged()
 end
 
 function PANEL:PerformLayout()
+
 	self:LayoutRoot()
+
 end
 
 function PANEL:Think()

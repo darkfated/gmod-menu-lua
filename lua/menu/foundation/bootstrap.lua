@@ -1,3 +1,4 @@
+
 function LanguageChanged( lang )
 
 	if ( !lang || lang == "" ) then return end
@@ -15,7 +16,9 @@ hook.Add( "GameContentChanged", "GModMenuRefreshContent", function()
 end )
 
 hook.Add( "WorkshopSubscriptionsChanged", "GModMenuRefreshAddons", function()
+
 	GModMenuAddonsBrowser.Refresh()
+
 end )
 
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()

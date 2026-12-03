@@ -1,3 +1,4 @@
+
 local Catalog = {}
 
 function Catalog.Load()
@@ -23,10 +24,12 @@ function Catalog.Load()
 	end
 
 	table.sort( list, function( a, b )
+
 		if ( a.installed != b.installed ) then return a.installed end
 		if ( a.owned != b.owned ) then return a.owned end
 
 		return a.title < b.title
+
 	end )
 
 	GModMenuStore.SetGames( list )

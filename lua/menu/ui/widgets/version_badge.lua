@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -39,12 +40,16 @@ function PANEL:Paint( w, h )
 end
 
 function PANEL:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function PANEL:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function PANEL:OnMousePressed( mouse )

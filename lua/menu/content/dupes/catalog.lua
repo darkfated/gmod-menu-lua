@@ -1,9 +1,11 @@
+
 local COLUMNS = 6
 local ROWS = 4
 
 local TILE = {}
 
 function TILE:Init()
+
 	self:SetMouseInputEnabled( true )
 	self.Dupe = nil
 	self.Icon = nil
@@ -11,20 +13,26 @@ function TILE:Init()
 	self.LastClick = 0
 	self.OnSelect = nil
 	self.OnStart = nil
+
 end
 
 function TILE:SetDupe( dupe, selected )
+
 	self.Dupe = dupe
 	self.Icon = dupe && GModMenuDupesBrowser.GetIcon( dupe.id )
 	self.Selected = selected == true
+
 end
 
 function TILE:GetChipText()
+
 	if ( !self.Dupe ) then return "" end
 	return self.Dupe.localFile && "LOCAL" || "WS"
+
 end
 
 function TILE:Paint( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -64,18 +72,24 @@ function TILE:Paint( w, h )
 	local font = t.Fonts.Control
 	local title = GModMenuLayout.TruncateText( dupe.title, font, math.max( 0, w - textPad * 2 ) )
 	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
 end
 
 function TILE:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function TILE:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function TILE:OnMousePressed( mouse )
+
 	if ( mouse != MOUSE_LEFT || !self.Dupe ) then return end
 	surface.PlaySound( "garrysmod/ui_click.wav" )
 
@@ -86,6 +100,7 @@ function TILE:OnMousePressed( mouse )
 	self.OnSelect( self.Dupe.id )
 	if ( doubleClick ) then self.OnStart( self.Dupe.id ) end
 	return true
+
 end
 
 vgui.Register( "GModMenuDupesTile", TILE, "EditablePanel" )
@@ -93,6 +108,7 @@ vgui.Register( "GModMenuDupesTile", TILE, "EditablePanel" )
 local PANEL = {}
 
 function PANEL:Init()
+
 	local ng = GModMenuTheme.NewGame
 
 	self:SetFrameless( true )
@@ -109,9 +125,11 @@ function PANEL:Init()
 	self.Tiles = {}
 	self.OnSelect = nil
 	self.OnStart = nil
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local ng = GModMenuTheme.NewGame
 	local gap = ng.CategoryGap
 	local paginationH = self.Pagination:PreferredHeight( w )
@@ -123,9 +141,11 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Scroll:SetSize( w, math.max( 0, h - scrollY - paginationH - gap ) )
 	self.Pagination:ApplyFrame( 0, h - paginationH, w, paginationH )
 	self:Refresh()
+
 end
 
 function PANEL:Refresh()
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 
@@ -159,6 +179,7 @@ function PANEL:Refresh()
 		empty:SetSize( available, math.min( ng.MapRowHeight, availableH ) )
 		empty:SetPos( pad, 0 )
 		empty.Paint = function( _, w, h )
+
 			local key = "dupes.none"
 			if ( GModMenuStore.DupeLoading ) then
 				key = "dupes.loading"
@@ -167,6 +188,7 @@ function PANEL:Refresh()
 			end
 
 			draw.SimpleText( language.GetPhrase( key ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 		end
 		self.Scroll:GetCanvas():SetTall( math.min( ng.MapRowHeight, availableH ) + pad )
 		self.Scroll:GetVBar():SetScroll( 0 )
@@ -187,10 +209,14 @@ function PANEL:Refresh()
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetDupe( dupe, dupe.id == GModMenuStore.DupeSelected )
 		tile.OnSelect = function( selectedId )
+
 			self.OnSelect( selectedId )
+
 		end
 		tile.OnStart = function( selectedId )
+
 			self.OnStart( selectedId )
+
 		end
 		self.Tiles[ id ] = tile
 	end
@@ -201,28 +227,37 @@ function PANEL:Refresh()
 	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
 	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 	self:RefreshPagination()
+
 end
 
 function PANEL:RefreshPagination()
+
 	self.Pagination:Refresh()
 	local paginationH = self.Pagination:PreferredHeight( self:GetWide() )
 	self.Pagination:ApplyFrame( 0, self:GetTall() - paginationH, self:GetWide(), paginationH )
+
 end
 
 function PANEL:RefreshSelection()
+
 	for id, tile in ipairs( self.Tiles ) do
 		if ( IsValid( tile ) && tile.Dupe ) then tile.Selected = tile.Dupe.id == GModMenuStore.DupeSelected end
 	end
+
 end
 
 function PANEL:RefreshIcons()
+
 	for id, tile in ipairs( self.Tiles ) do
 		if ( IsValid( tile ) && tile.Dupe ) then tile.Icon = GModMenuDupesBrowser.GetIcon( tile.Dupe.id ) end
 	end
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self:Refresh()
+
 end
 
 vgui.Register( "GModMenuDupesCatalog", PANEL, "GModMenuCard" )

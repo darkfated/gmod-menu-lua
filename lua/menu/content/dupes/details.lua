@@ -1,6 +1,8 @@
+
 local PANEL = {}
 
 function PANEL:Init()
+
 	local ng = GModMenuTheme.NewGame
 
 	self:SetMouseInputEnabled( true )
@@ -20,14 +22,17 @@ function PANEL:Init()
 	self.Deploy:SetFont( ng.ControlFont )
 	self.Deploy:SetButtonText( "Deploy dupe" )
 	self.Deploy.Action = function()
+
 		if ( !self.Dupe ) then return end
 		GModMenuDupesBrowser.Deploy( self.Dupe.id )
+
 	end
 
 	self.Secondary = vgui.Create( "GModMenuButton", self )
 	self.Secondary:UsePopupStyle( true )
 	self.Secondary:SetFont( ng.ControlFont )
 	self.Secondary.Action = function()
+
 		if ( !self.Dupe ) then return end
 		if ( self.Dupe.localFile ) then
 			self:ConfirmDelete()
@@ -35,28 +40,35 @@ function PANEL:Init()
 			GModMenuDupesBrowser.SetSubscribed( self.Dupe.id, !self.Dupe.subscribed )
 			if ( self.OnChanged ) then self.OnChanged() end
 		end
+
 	end
 
 	self.Tertiary = vgui.Create( "GModMenuButton", self )
 	self.Tertiary:UsePopupStyle( true )
 	self.Tertiary:SetFont( ng.ControlFont )
 	self.Tertiary.Action = function()
+
 		if ( !self.Dupe ) then return end
 		if ( self.Dupe.localFile ) then
 			GModMenuDupesBrowser.PublishLocal( self.Dupe.id )
 		else
 			GModMenuDupesBrowser.OpenWorkshop( self.Dupe.id )
 		end
+
 	end
+
 end
 
 function PANEL:SetDupe( dupe )
+
 	self.Dupe = dupe
 	self.InfoScroll:GetVBar():SetScroll( 0 )
 	self:Refresh()
+
 end
 
 function PANEL:DupeRows()
+
 	local dupe = self.Dupe
 	if ( !dupe ) then return {} end
 
@@ -77,9 +89,11 @@ function PANEL:DupeRows()
 		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
 		{ label = "Author", value = author }
 	}
+
 end
 
 function PANEL:LayoutInfo()
+
 	local dupe = self.Dupe
 	local blocked = GModMenuDupesBrowser.WorkshopDisabled() && dupe && !dupe.localFile
 	if ( !dupe || blocked || self.InfoScroll:GetWide() <= 0 ) then
@@ -111,9 +125,11 @@ function PANEL:LayoutInfo()
 	self.Info:SetSize( infoW, contentH )
 	self.InfoScroll:GetCanvas():SetTall( contentH )
 	self.InfoScroll:SetVisible( true )
+
 end
 
 function PANEL:DrawInfo( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -149,9 +165,11 @@ function PANEL:DrawInfo( w, h )
 		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
+
 end
 
 function PANEL:Refresh()
+
 	local dupe = self.Dupe
 
 	if ( dupe && !dupe.localFile ) then
@@ -167,13 +185,17 @@ function PANEL:Refresh()
 	self.Secondary:SetDisabled( !dupe || ( blocked && !dupe.localFile ) )
 	self.Tertiary:SetDisabled( !dupe || ( blocked && !dupe.localFile ) )
 	self:LayoutInfo()
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self:Refresh()
+
 end
 
 function PANEL:ConfirmDelete()
+
 	local dupe = self.Dupe
 	if ( !dupe || !dupe.localFile ) then return end
 
@@ -185,13 +207,17 @@ function PANEL:ConfirmDelete()
 		language.GetPhrase( "addons.cannotundo" ),
 		"Delete dupe",
 		function()
+
 			if ( GModMenuDupesBrowser.DeleteLocal( dupe.id ) && self.OnChanged ) then self.OnChanged() end
+
 		end
 	)
 	popup:Open()
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -217,9 +243,11 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
 
 	self:Refresh()
+
 end
 
 function PANEL:Paint( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -250,6 +278,7 @@ function PANEL:Paint( w, h )
 	local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
 	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 end
 
 vgui.Register( "GModMenuDupesDetails", PANEL, "EditablePanel" )

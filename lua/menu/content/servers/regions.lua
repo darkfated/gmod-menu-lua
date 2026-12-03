@@ -1,3 +1,4 @@
+
 local FLAG = {}
 
 function FLAG:Init()
@@ -36,11 +37,15 @@ function FLAG:Paint( w, h )
 end
 
 function FLAG:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function FLAG:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function FLAG:OnMousePressed( mouse )
@@ -107,12 +112,14 @@ function PANEL:RefreshContent()
 	grid:Dock( TOP )
 	grid:SetTall( gridH )
 	grid.PerformLayout = function( pnl, sw )
+
 		local c = math.max( 1, math.floor( ( sw + t.Spacing.S ) / ( t.Popups.FlagCellWidth + t.Spacing.S ) ) )
 		local usedW = c * t.Popups.FlagCellWidth + ( c - 1 ) * t.Spacing.S
 		local offsetX = math.max( 0, math.floor( ( sw - usedW ) / 2 ) )
 		for id, child in ipairs( pnl:GetChildren() ) do
 			child:SetPos( offsetX + ( ( id - 1 ) % c ) * ( t.Popups.FlagCellWidth + t.Spacing.S ), math.floor( ( id - 1 ) / c ) * ( t.Popups.FlagCellHeight + t.Spacing.S ) )
 		end
+
 	end
 	self.Scroll:AddItem( grid )
 

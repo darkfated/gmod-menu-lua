@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 local SORT_OPTIONS = {
@@ -26,7 +27,9 @@ function PANEL:Init()
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self.Sort:SetSelected( GModMenuStore.ServerGamemodeSort or "players" )
 	self.Sort.OnSelect = function( value )
+
 		GModMenuStore.SetServerGamemodeSort( value )
+
 	end
 
 	self.Regions = vgui.Create( "GModMenuButton", self )
@@ -35,6 +38,7 @@ function PANEL:Init()
 	self.Regions:SetButtonText( "Regions" )
 	self.Regions:SetTall( ng.ButtonHeight )
 	self.Regions.Action = function()
+
 		local popup = GModMenuContext.GetPopup( "regions" )
 		if ( IsValid( popup ) ) then
 			popup:BindAnchorButton( self.Regions, self.Regions )
@@ -42,6 +46,7 @@ function PANEL:Init()
 			popup:SetAnchorWidth( self.Regions:GetWide() )
 			popup:Toggle()
 		end
+
 	end
 
 	self.IPEntry = vgui.Create( "GModMenuTextEntry", self )
@@ -49,7 +54,9 @@ function PANEL:Init()
 	self.IPEntry:SetPlaceholderText( "IP:Port" )
 	self.IPEntry:SetTall( ng.TextHeight )
 	self.IPEntry.OnEnter = function()
+
 		self:ConnectFromEntry()
+
 	end
 
 	self.JoinButton = vgui.Create( "GModMenuButton", self )
@@ -59,7 +66,9 @@ function PANEL:Init()
 	self.JoinButton:SetButtonText( "Join Server" )
 	self.JoinButton:SetTall( ng.ButtonHeight )
 	self.JoinButton.Action = function()
+
 		self:ConnectFromEntry()
+
 	end
 
 	self.LegacyButton = vgui.Create( "GModMenuButton", self )
@@ -69,7 +78,9 @@ function PANEL:Init()
 	self.LegacyButton:SetButtonText( "Legacy Browser" )
 	self.LegacyButton:SetTall( ng.ButtonHeight )
 	self.LegacyButton.Action = function()
+
 		RunGameUICommand( "OpenServerBrowser" )
+
 	end
 
 end

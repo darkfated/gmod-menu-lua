@@ -1,3 +1,4 @@
+
 local PANEL = GModMenuCreateListPage( {
 	railClass = "GModMenuAddonRail",
 	catalogClass = "GModMenuAddonsCatalog",

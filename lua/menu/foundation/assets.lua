@@ -1,3 +1,4 @@
+
 local Assets = {}
 
 local materialCache = {}
@@ -17,7 +18,9 @@ function Assets.GetMaterial( path )
 end
 
 function Assets.GetIcon( name )
+
 	return Assets.GetMaterial( "menu/" .. name .. ".png" )
+
 end
 
 function Assets.GetFallbackIcon()

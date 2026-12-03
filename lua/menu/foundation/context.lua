@@ -1,3 +1,4 @@
+
 local Context = {}
 
 local panelsByRole = {
@@ -12,19 +13,27 @@ local persistentRoles = {
 }
 
 function Context.BindPanel( role, panel )
+
 	panelsByRole[ role ] = panel
+
 end
 
 function Context.Panel( role )
+
 	return panelsByRole[ role ]
+
 end
 
 function Context.BindPopup( name, popup )
+
 	panelsByRole.Popups[ name ] = popup
+
 end
 
 function Context.GetPopup( name )
+
 	return panelsByRole.Popups[ name ]
+
 end
 
 function Context.ForEachPopup( callback )

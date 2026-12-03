@@ -1,3 +1,4 @@
+
 local ICON = {}
 
 function ICON:Init()
@@ -24,11 +25,15 @@ function ICON:SetIcon( material, w, h, tint )
 end
 
 function ICON:SetValueText( text )
+
 	self.ValueText = text or ""
+
 end
 
 function ICON:SetValueColor( color )
+
 	self.ValueColor = color
+
 end
 
 function ICON:GetContentWidth()
@@ -63,12 +68,16 @@ function ICON:Paint( w, h )
 end
 
 function ICON:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function ICON:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ICON:OnMousePressed( mouse )
@@ -120,7 +129,9 @@ function PANEL:AddIcon()
 end
 
 function PANEL:GetPopupAnchor( name )
+
 	return self.PopupAnchors[ name ]
+
 end
 
 function PANEL:TogglePopup( name )

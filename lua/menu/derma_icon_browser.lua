@@ -1,6 +1,8 @@
 
 function Derma_OpenIconBrowser()
+
 	-- Because the icon browser will be part of the menu, activate the menu so that it definitely shows up otherwise a derma_icon_browser bind does nothing
+
 	gui.ActivateGameUI()
 
 	if ( IsValid( Derma_IconBrowser ) ) then
@@ -28,7 +30,9 @@ function Derma_OpenIconBrowser()
 	end
 
 	Derma_IconBrowser.OnScreenSizeChanged = function( self )
+
 		-- Make sure if the screen resolution changes we keep the icon browser within its bounds
+
 		self:SetSize( math.min( self:GetWide(), ScrW() ), math.min( self:GetTall(), ScrH() ) )
 
 		-- Store changes
@@ -37,17 +41,22 @@ function Derma_OpenIconBrowser()
 
 		-- Prevent changes being stored twice
 		self.m_bStoreResize = false
+
 	end
 	Derma_IconBrowser.OnSizeChanged = function( self )
+
 		-- Don't store the custom size in the database yet, we don't want to spam it
+
 		if ( self.m_bStoreResize != false ) then
 			self.m_bStoreResize = true
 		else
 			-- The screen resolution just changed, we already stored that in the database
 			self.m_bStoreResize = nil
 		end
+
 	end
 	Derma_IconBrowser.OnMouseReleased = function( self )
+
 		if ( self.m_bStoreResize ) then
 			self.m_bStoreResize = nil
 			-- Now we can store it - the user has finished dragging
@@ -57,6 +66,7 @@ function Derma_OpenIconBrowser()
 
 		-- Call the function we had overridden
 		DFrame.OnMouseReleased( self )
+
 	end
 
 	-- Set the size of the icon browser and pop it up on the screen
@@ -70,7 +80,9 @@ function Derma_OpenIconBrowser()
 	local copyIconSpacing = 5
 	local matCopyIcon = Material( "icon16/page_copy.png" )
 	Derma_IconBrowser.PaintOver = function( self )
+
 		-- Nice animation for feedback when copying an icon
+
 		if ( self.m_nCopiedTime && SysTime() <= self.m_nCopiedTime ) then
 			local wasEnabled = DisableClipping( true )
 
@@ -100,12 +112,15 @@ function Derma_OpenIconBrowser()
 
 			DisableClipping( wasEnabled )
 		end
+
 	end
 
 	local IconBrowser = Derma_IconBrowser:Add( "DIconBrowser" )
 	IconBrowser:Dock( FILL )
 	IconBrowser.OnChange = function( self )
+
 		-- Label animation data
+
 		Derma_IconBrowser.m_nCopiedTime = SysTime() + 1
 		Derma_IconBrowser.m_strCopiedIcon = self:GetSelectedIcon()
 
@@ -114,6 +129,7 @@ function Derma_OpenIconBrowser()
 
 		-- Play a nice sound
 		surface.PlaySound( "garrysmod/content_downloaded.wav" )
+
 	end
 
 	-- Create our search box
@@ -125,8 +141,10 @@ function Derma_OpenIconBrowser()
 	Search:SetTall( 24 )
 	Search:SetUpdateOnType( true )
 	Search.OnValueChange = function( self )
+
 		local str = Search:GetValue():Trim():gsub( "^icon16/(.+)", "%1" )
 		IconBrowser:FilterByText( str ) -- If the user typed icon16/ at the start, get rid of it for them and trim any whitespace
+
 	end
 
 	-- Add a little magnifying glass icon in the right corner of the search box
@@ -138,6 +156,7 @@ function Derma_OpenIconBrowser()
 
 	-- Keep this line at the bottom otherwise an error could zombify the icon browser
 	Derma_IconBrowser:SetDeleteOnClose( false )
+
 end
 
 concommand.Add( "derma_icon_browser", Derma_OpenIconBrowser, nil, "Opens the Derma Icon Browser", FCVAR_DONTRECORD )

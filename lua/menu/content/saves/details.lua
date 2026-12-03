@@ -1,6 +1,8 @@
+
 local PANEL = {}
 
 function PANEL:Init()
+
 	local ng = GModMenuTheme.NewGame
 
 	self:SetMouseInputEnabled( true )
@@ -21,14 +23,17 @@ function PANEL:Init()
 	self.Load:SetFont( ng.ControlFont )
 	self.Load:SetButtonText( "Load save" )
 	self.Load.Action = function()
+
 		if ( !self.Save ) then return end
 		if ( GModMenuSavesBrowser.Load( self.Save.id ) && self.Save.localFile ) then self:Refresh() end
+
 	end
 
 	self.Secondary = vgui.Create( "GModMenuButton", self )
 	self.Secondary:UsePopupStyle( true )
 	self.Secondary:SetFont( ng.ControlFont )
 	self.Secondary.Action = function()
+
 		if ( !self.Save ) then return end
 		if ( self.Save.localFile ) then
 			self:ConfirmDelete()
@@ -36,28 +41,35 @@ function PANEL:Init()
 			GModMenuSavesBrowser.SetSubscribed( self.Save.id, !self.Save.subscribed )
 			if ( self.OnChanged ) then self.OnChanged() end
 		end
+
 	end
 
 	self.Tertiary = vgui.Create( "GModMenuButton", self )
 	self.Tertiary:UsePopupStyle( true )
 	self.Tertiary:SetFont( ng.ControlFont )
 	self.Tertiary.Action = function()
+
 		if ( !self.Save ) then return end
 		if ( self.Save.localFile ) then
 			GModMenuSavesBrowser.PublishLocal( self.Save.id )
 		else
 			GModMenuSavesBrowser.OpenWorkshop( self.Save.id )
 		end
+
 	end
+
 end
 
 function PANEL:SetSave( save )
+
 	self.Save = save
 	self.InfoScroll:GetVBar():SetScroll( 0 )
 	self:Refresh()
+
 end
 
 function PANEL:SaveRows()
+
 	local save = self.Save
 	if ( !save ) then return {} end
 
@@ -83,17 +95,21 @@ function PANEL:SaveRows()
 		{ label = "Map", value = map },
 		{ label = "Size", value = self:FormatSize( save.size ) }
 	}
+
 end
 
 function PANEL:FormatSize( size )
+
 	size = tonumber( size ) or 0
 	if ( size <= 0 ) then return "" end
 	if ( size < 1024 ) then return size .. " B" end
 	if ( size < 1024 * 1024 ) then return math.floor( size / 1024 ) .. " KB" end
 	return string.format( "%.1f MB", size / 1024 / 1024 )
+
 end
 
 function PANEL:LayoutInfo()
+
 	local save = self.Save
 	local blocked = GModMenuSavesBrowser.WorkshopDisabled() && save && !save.localFile
 	if ( !save || blocked || self.InfoScroll:GetWide() <= 0 ) then
@@ -125,9 +141,11 @@ function PANEL:LayoutInfo()
 	self.Info:SetSize( infoW, contentH )
 	self.InfoScroll:GetCanvas():SetTall( contentH )
 	self.InfoScroll:SetVisible( true )
+
 end
 
 function PANEL:DrawInfo( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -163,9 +181,11 @@ function PANEL:DrawInfo( w, h )
 		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
+
 end
 
 function PANEL:Refresh()
+
 	local save = self.Save
 
 	if ( save && !save.localFile ) then
@@ -181,13 +201,17 @@ function PANEL:Refresh()
 	self.Secondary:SetDisabled( !save || ( blocked && !save.localFile ) )
 	self.Tertiary:SetDisabled( !save || ( blocked && !save.localFile ) )
 	self:LayoutInfo()
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self:Refresh()
+
 end
 
 function PANEL:ConfirmDelete()
+
 	local save = self.Save
 	if ( !save || !save.localFile ) then return end
 
@@ -199,13 +223,17 @@ function PANEL:ConfirmDelete()
 		language.GetPhrase( "addons.cannotundo" ),
 		"Delete save",
 		function()
+
 			if ( GModMenuSavesBrowser.DeleteLocal( save.id ) && self.OnChanged ) then self.OnChanged() end
+
 		end
 	)
 	popup:Open()
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -231,9 +259,11 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
 
 	self:Refresh()
+
 end
 
 function PANEL:Paint( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -264,6 +294,7 @@ function PANEL:Paint( w, h )
 	local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
 	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 end
 
 vgui.Register( "GModMenuSavesDetails", PANEL, "EditablePanel" )

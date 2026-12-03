@@ -1,3 +1,4 @@
+
 local CONTROL = {}
 
 function CONTROL:Init()
@@ -11,7 +12,9 @@ function CONTROL:Init()
 end
 
 function CONTROL:SetControlText( text )
+
 	self.TextValue = text or ""
+
 end
 
 function CONTROL:Paint( w, h )
@@ -41,12 +44,16 @@ function CONTROL:Paint( w, h )
 end
 
 function CONTROL:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function CONTROL:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function CONTROL:OnMousePressed( mouse )
@@ -94,7 +101,9 @@ function PANEL:AddSectionLabel( text, x, y, w )
 	label:SetPos( x, y )
 	label:SetSize( w, GModMenuTheme.Popups.SectionHeight )
 	label.Paint = function( _, lw, lh )
+
 		draw.SimpleText( text, GModMenuTheme.Fonts.Control, 0, lh / 2, GModMenuTheme.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
 	end
 	table.insert( self.OptionControls, label )
 
@@ -124,8 +133,10 @@ function PANEL:RefreshContent()
 	local cursor = y
 
 	self:AddOptionControl( language.GetPhrase( "motionsensor.showcolor" ), state.show_color, false, x, cursor, w, function()
+
 		GModMenuStore.SetKinectOption( "show_color", !state.show_color )
 		self:ApplyKinectSettings()
+
 	end )
 	cursor = cursor + step
 
@@ -139,8 +150,10 @@ function PANEL:RefreshContent()
 
 	for id, pos in ipairs( positions ) do
 		self:AddOptionControl( language.GetPhrase( "motionsensor.showcolor." .. pos ), state.color == pos, true, x, cursor + ( id - 1 ) * step, w, function()
+
 			GModMenuStore.SetKinectOption( "color", pos )
 			self:ApplyKinectSettings()
+
 		end )
 	end
 	cursor = cursor + #positions * step
@@ -150,8 +163,10 @@ function PANEL:RefreshContent()
 
 	for id, size in ipairs( sizes ) do
 		self:AddOptionControl( language.GetPhrase( "motionsensor.colorsize." .. size ), state.color_size == size, true, x, cursor + ( id - 1 ) * step, w, function()
+
 			GModMenuStore.SetKinectOption( "color_size", size )
 			self:ApplyKinectSettings()
+
 		end )
 	end
 

@@ -1,3 +1,4 @@
+
 local PLAYER = {}
 
 function PLAYER:Init()
@@ -9,7 +10,9 @@ function PLAYER:Init()
 end
 
 function PLAYER:SetPlayerData( data )
+
 	self.Player = data
+
 end
 
 function PLAYER:Paint( w, h )
@@ -56,7 +59,9 @@ function PANEL:Init()
 	self.Join:BindLocalizationKey( "servers_join_server" )
 	self.Join:SetTall( t.NewGame.ButtonHeight )
 	self.Join.Action = function()
+
 		self.OnJoin( self.Password:GetValue() )
+
 	end
 
 end
@@ -201,6 +206,7 @@ function PANEL:RefreshPlayers()
 	header:SetSize( rowW, t.Popups.CompactRowHeight )
 	header:SetPos( 0, 0 )
 	header.Paint = function( _, w, h )
+
 		local ng = t.NewGame
 		local pad = t.Spacing.S
 		local scoreX = math.floor( w * 0.62 )
@@ -210,6 +216,7 @@ function PANEL:RefreshPlayers()
 		draw.SimpleText( language.GetPhrase( "playerlist_name" ), t.Fonts.Body, pad, h / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		draw.SimpleText( language.GetPhrase( "playerlist_score" ), t.Fonts.Body, scoreX, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		draw.SimpleText( language.GetPhrase( "playerlist_time" ), t.Fonts.Body, timeX, h / 2, ng.Label, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+
 	end
 
 	for id, data in ipairs( rows ) do

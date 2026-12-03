@@ -1,30 +1,38 @@
+
 local COLUMNS = 6
 local ROWS = 4
 
 local TILE = {}
 
 function TILE:Init()
+
 	self:SetMouseInputEnabled( true )
 	self.Addon = nil
 	self.Icon = nil
 	self.Selected = false
 	self.OnSelect = nil
+
 end
 
 function TILE:SetAddon( addon, selected )
+
 	self.Addon = addon
 	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id )
 	self.Selected = selected == true
+
 end
 
 function TILE:GetStatusText()
+
 	if ( !self.Addon ) then return "" end
 	if ( self.Addon.localFile ) then return "GMA" end
 	local status = self.Addon.mounted && "ON" || "OFF"
 	return self.Addon.pending && ( status .. "*" ) || status
+
 end
 
 function TILE:Paint( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -54,22 +62,29 @@ function TILE:Paint( w, h )
 	local font = t.Fonts.Control
 	local title = GModMenuLayout.TruncateText( addon.title, font, math.max( 0, w - textPad * 2 ) )
 	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
 end
 
 function TILE:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function TILE:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function TILE:OnMousePressed( mouse )
+
 	if ( mouse != MOUSE_LEFT || !self.Addon ) then return end
 	surface.PlaySound( "garrysmod/ui_click.wav" )
 	self.OnSelect( self.Addon.id )
 	return true
+
 end
 
 vgui.Register( "GModMenuAddonTile", TILE, "EditablePanel" )
@@ -77,6 +92,7 @@ vgui.Register( "GModMenuAddonTile", TILE, "EditablePanel" )
 local PANEL = {}
 
 function PANEL:Init()
+
 	local ng = GModMenuTheme.NewGame
 
 	self:SetFrameless( true )
@@ -90,9 +106,11 @@ function PANEL:Init()
 
 	self.Tiles = {}
 	self.OnSelect = nil
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local ng = GModMenuTheme.NewGame
 	local gap = ng.CategoryGap
 	local toolbarY = ng.Row + gap
@@ -105,17 +123,21 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.Scroll:SetPos( 0, scrollY )
 	self.Scroll:SetSize( w, math.max( 0, h - scrollY ) )
 	self:Refresh()
+
 end
 
 function PANEL:CategoryTitleKey()
+
 	local category = GModMenuStore.AddonCategory
 	if ( category == "enabled" ) then return "addons.enabled_only" end
 	if ( category == "disabled" ) then return "addons.disabled_only" end
 	if ( category == "ugc" ) then return "addons.downloaded_ugc" end
 	return "addons.subscribed"
+
 end
 
 function PANEL:Refresh()
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local list = GModMenuAddonsBrowser.GetVisible()
@@ -144,7 +166,9 @@ function PANEL:Refresh()
 		empty:SetSize( available, ng.MapRowHeight )
 		empty:SetPos( pad, 0 )
 		empty.Paint = function( _, w, h )
+
 			draw.SimpleText( language.GetPhrase( emptyKey ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 		end
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + pad )
 		self.Scroll:GetVBar():SetScroll( 0 )
@@ -163,7 +187,9 @@ function PANEL:Refresh()
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
 		tile:SetAddon( addon, addon.id == GModMenuStore.AddonSelected )
 		tile.OnSelect = function( selectedId )
+
 			self.OnSelect( selectedId )
+
 		end
 		self.Tiles[ id ] = tile
 	end
@@ -174,27 +200,36 @@ function PANEL:Refresh()
 	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
 	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
 	self.Toolbar:Refresh()
+
 end
 
 function PANEL:RefreshSelection()
+
 	for id, tile in ipairs( self.Tiles ) do
 		if ( IsValid( tile ) && tile.Addon ) then tile.Selected = tile.Addon.id == GModMenuStore.AddonSelected end
 	end
+
 end
 
 function PANEL:RefreshIcons()
+
 	for id, tile in ipairs( self.Tiles ) do
 		if ( IsValid( tile ) && tile.Addon ) then tile.Icon = GModMenuAddonsBrowser.GetIcon( tile.Addon.id ) end
 	end
+
 end
 
 function PANEL:CloseMenus()
+
 	self.Toolbar:CloseMenus()
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self:Refresh()
 	self.Toolbar:RefreshLocalization()
+
 end
 
 vgui.Register( "GModMenuAddonsCatalog", PANEL, "GModMenuCard" )

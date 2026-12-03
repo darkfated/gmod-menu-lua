@@ -1,3 +1,4 @@
+
 local function PlainText( value )
 
 	if ( !isstring( value ) ) then return "" end
@@ -214,15 +215,21 @@ function BANNER:PerformLayout()
 end
 
 function BANNER:Paint( w, h )
+
 	PaintBanner( self, w, h )
+
 end
 
 function BANNER:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function BANNER:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function BANNER:OnMousePressed( mouse )

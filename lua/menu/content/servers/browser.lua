@@ -1,3 +1,4 @@
+
 local Browser = {}
 
 local sources = {
@@ -22,28 +23,37 @@ local pendingServers = nil
 local flushPending = false
 
 local function FlushServers()
+
 	flushPending = false
 	if ( !pendingServers ) then return end
 	GModMenuStore.SetServers( table.Copy( pendingServers ) )
+
 end
 
 local function QueueFlush()
+
 	if ( flushPending || !pendingServers ) then return end
 	flushPending = true
 	timer.Create( "GModMenuServerFlush", 0.25, 1, function()
+
 		if ( stopped ) then
 			flushPending = false
 			return
 		end
 		FlushServers()
+
 	end )
+
 end
 
 local function Number( value )
+
 	return tonumber( value ) or 0
+
 end
 
 local function Rank( server )
+
 	local t = GModMenuTheme.Servers
 	local value = server.ping
 	if ( server.players == 0 ) then value = value + t.RankEmpty end
@@ -55,9 +65,11 @@ local function Rank( server )
 	if ( server.players >= 32 ) then value = value - 10 end
 	if ( server.players >= 64 ) then value = value - 10 end
 	return math.max( 0, value )
+
 end
 
 local function BuildServer( ping, name, desc, map, players, maxplayers, botplayers, pass, lastplayed, address, gm, workshopid, isAnon, netVersion, luaVersion, loc, gmcat )
+
 	local bots = math.max( 0, Number( botplayers ) )
 	local humanPlayers = math.max( 0, Number( players ) - bots )
 	local slots = math.max( humanPlayers, Number( maxplayers ) - bots )
@@ -109,9 +121,11 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 	}
 	server.rank = Rank( server )
 	return server
+
 end
 
 local function ApplyServer( server )
+
 	if ( !server || !pendingServers ) then return end
 
 	local id = indexByAddress[ server.address ]
@@ -122,15 +136,18 @@ local function ApplyServer( server )
 		indexByAddress[ server.address ] = #pendingServers
 	end
 	QueueFlush()
+
 end
 
 local function Poll( query )
+
 	if ( query != activeQuery || stopped ) then return end
 
 	local address = GModMenuStore.ServerSelected
 	if ( !address || address == "" ) then return end
 
 	serverlist.PlayerList( address, function( players )
+
 		if ( query != activeQuery || stopped ) then return end
 		if ( GModMenuStore.ServerSelected != address ) then return end
 
@@ -143,18 +160,24 @@ local function Poll( query )
 			} )
 		end
 		table.sort( rows, function( a, b )
+
 			if ( a.score != b.score ) then return a.score > b.score end
 			return a.name < b.name
+
 		end )
 		GModMenuStore.SetServerPlayers( address, rows )
+
 	end )
 
 	serverlist.PingServer( address, function( ... )
+
 		if ( query != activeQuery || stopped ) then return end
 		local server = BuildServer( ... )
 		if ( !server || server.address != address ) then return end
 		ApplyServer( server )
+
 	end )
+
 end
 
 function Browser.Stop()
@@ -187,16 +210,21 @@ function Browser.Refresh()
 	GModMenuStore.SetServerRefreshing( true )
 
 	timer.Create( "GModMenuServerPoll", GModMenuTheme.Servers.PollInterval, 0, function()
+
 		Poll( query )
+
 	end )
 
 	serverlist.Query( {
 		Callback = function( ... )
+
 			if ( query != activeQuery || stopped ) then return false end
 			ApplyServer( BuildServer( ... ) )
 			return true
+
 		end,
 		CallbackFailed = function( address )
+
 			if ( query != activeQuery || stopped ) then return false end
 			ApplyServer( {
 				address = tostring( address or "" ),
@@ -221,12 +249,15 @@ function Browser.Refresh()
 				rank = 2000
 			} )
 			return true
+
 		end,
 		Finished = function()
+
 			if ( query != activeQuery || stopped ) then return end
 			if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
 			FlushServers()
 			GModMenuStore.SetServerRefreshing( false )
+
 		end,
 		Type = source,
 		GameDir = "garrysmod",
@@ -250,6 +281,7 @@ function Browser.RequestPlayers( address )
 	if ( !address || address == "" ) then return end
 	local query = activeQuery
 	serverlist.PlayerList( address, function( players )
+
 		if ( query != activeQuery || stopped ) then return end
 		if ( GModMenuStore.ServerSelected != address ) then return end
 
@@ -262,10 +294,13 @@ function Browser.RequestPlayers( address )
 			} )
 		end
 		table.sort( rows, function( a, b )
+
 			if ( a.score != b.score ) then return a.score > b.score end
 			return a.name < b.name
+
 		end )
 		GModMenuStore.SetServerPlayers( address, rows )
+
 	end )
 
 end
@@ -376,10 +411,12 @@ function Browser.GetVisibleServers()
 	end
 
 	table.sort( list, function( a, b )
+
 		local left = SortValue( a )
 		local right = SortValue( b )
 		if ( left == right ) then return a.address < b.address end
 		return left < right
+
 	end )
 
 	return list
@@ -508,6 +545,7 @@ function Browser.GamemodeStats()
 	for key, entry in pairs( found ) do table.insert( list, entry ) end
 	local sort = GModMenuStore.ServerGamemodeSort or "players"
 	table.sort( list, function( a, b )
+
 		if ( sort == "servers" ) then
 			if ( a.count != b.count ) then return a.count > b.count end
 			if ( a.players != b.players ) then return a.players > b.players end
@@ -517,6 +555,7 @@ function Browser.GamemodeStats()
 		end
 		if ( a.title != b.title ) then return a.title < b.title end
 		return a.name < b.name
+
 	end )
 
 	return list
@@ -558,7 +597,9 @@ function Browser.GetRegionCodes()
 end
 
 function Browser.IsRefreshing()
+
 	return GModMenuStore.ServerRefreshing
+
 end
 
 GModMenuServerBrowser = Browser

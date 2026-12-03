@@ -1,3 +1,4 @@
+
 local POPUP = {}
 
 function POPUP:Init()
@@ -104,7 +105,9 @@ end
 function POPUP:Open()
 
 	GModMenuContext.ForEachPopup( function( popup )
+
 		if ( popup != self ) then popup:Close() end
+
 	end )
 
 	self:SetVisible( true )
@@ -122,7 +125,9 @@ function POPUP:Close()
 end
 
 function POPUP:Toggle()
+
 	if ( self:IsVisible() ) then self:Close() else self:Open() end
+
 end
 
 function POPUP:RefreshContent()

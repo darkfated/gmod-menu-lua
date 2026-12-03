@@ -1,3 +1,4 @@
+
 local Settings = {}
 
 local function CopySettings()

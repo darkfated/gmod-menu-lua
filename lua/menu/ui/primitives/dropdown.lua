@@ -1,3 +1,4 @@
+
 local ITEM = {}
 
 local function DrawIcon( material, x, y )
@@ -28,11 +29,15 @@ function ITEM:Init()
 end
 
 function ITEM:SetRowText( text )
+
 	self.RowText = text or ""
+
 end
 
 function ITEM:SetIcon( material )
+
 	self.Icon = material
+
 end
 
 function ITEM:Paint( w, h )
@@ -56,11 +61,15 @@ function ITEM:Paint( w, h )
 end
 
 function ITEM:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ITEM:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ITEM:OnMousePressed( mouse )
@@ -86,11 +95,15 @@ function LABEL:Init()
 end
 
 function LABEL:SetRowText( text )
+
 	self.LabelText = text or ""
+
 end
 
 function LABEL:SetIcon( material )
+
 	self.Icon = material
+
 end
 
 function LABEL:Paint( w, h )
@@ -122,11 +135,15 @@ function LABEL:Paint( w, h )
 end
 
 function LABEL:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function LABEL:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function LABEL:OnMousePressed( mouse )
@@ -157,9 +174,11 @@ function PANEL:Init()
 end
 
 function PANEL:SetOptions( options )
+
 	self.Options = options
 	self:RefreshLabel()
 	if ( IsValid( self.List ) ) then self:BuildList() end
+
 end
 
 function PANEL:SetSelected( value )
@@ -176,7 +195,9 @@ function PANEL:SetSelected( value )
 end
 
 function PANEL:GetSelected()
+
 	return self.Selected
+
 end
 
 function PANEL:RefreshLabel()
@@ -268,7 +289,9 @@ function PANEL:ToggleList()
 
 		local otherPopup = false
 		GModMenuContext.ForEachPopup( function( popup )
+
 			if ( popup:IsVisible() ) then otherPopup = true end
+
 		end )
 		if ( otherPopup ) then self:CloseList() return end
 
@@ -290,7 +313,9 @@ function PANEL:ToggleList()
 	end
 
 	list.OnKeyCodePressed = function( _, key )
+
 		if ( key == KEY_ESCAPE ) then self:CloseList() end
+
 	end
 	list:SetKeyboardInputEnabled( true )
 
@@ -343,7 +368,9 @@ function PANEL:PerformLayout()
 end
 
 function PANEL:OnRemove()
+
 	self:CloseList()
+
 end
 
 function PANEL:Paint()

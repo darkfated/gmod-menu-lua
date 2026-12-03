@@ -1,3 +1,4 @@
+
 local function RemoveLabel( addon )
 
 	if ( addon && addon.source == "ugc" ) then return "Remove addon" end
@@ -8,6 +9,7 @@ end
 local PANEL = {}
 
 function PANEL:Init()
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 
@@ -27,8 +29,10 @@ function PANEL:Init()
 	self.Toggle:UsePopupStyle( true )
 	self.Toggle:SetFont( ng.ControlFont )
 	self.Toggle.Action = function()
+
 		if ( !self.Addon ) then return end
 		if ( GModMenuAddonsBrowser.SetMounted( self.Addon.id, !self.Addon.mounted ) && self.OnChanged ) then self.OnChanged() end
+
 	end
 
 	self.Workshop = vgui.Create( "GModMenuButton", self )
@@ -36,14 +40,18 @@ function PANEL:Init()
 	self.Workshop:SetFont( ng.ControlFont )
 	self.Workshop:BindLocalizationKey( "problems.open_on_workshop" )
 	self.Workshop.Action = function()
+
 		if ( self.Addon ) then GModMenuAddonsBrowser.OpenWorkshop( self.Addon.id ) end
+
 	end
 
 	self.Remove = vgui.Create( "GModMenuButton", self )
 	self.Remove:UsePopupStyle( true )
 	self.Remove:SetFont( ng.ControlFont )
 	self.Remove.Action = function()
+
 		self:ConfirmRemove()
+
 	end
 
 	self.Apply = vgui.Create( "GModMenuButton", self )
@@ -51,18 +59,24 @@ function PANEL:Init()
 	self.Apply:SetFont( ng.ControlFont )
 	self.Apply:SetButtonText( "Apply changes" )
 	self.Apply.Action = function()
+
 		if ( GModMenuAddonsBrowser.Apply() && self.OnChanged ) then self.OnChanged() end
+
 	end
+
 end
 
 function PANEL:SetAddon( addon )
+
 	local same = self.Addon && addon && self.Addon.id == addon.id
 	self.Addon = addon
 	if ( !same ) then self.InfoScroll:GetVBar():SetScroll( 0 ) end
 	self:Refresh()
+
 end
 
 function PANEL:AddonRows()
+
 	local addon = self.Addon
 	if ( !addon ) then return {} end
 
@@ -85,9 +99,11 @@ function PANEL:AddonRows()
 	if ( addon.author && addon.author != "" ) then table.insert( rows, { label = "Author", value = addon.author } ) end
 
 	return rows
+
 end
 
 function PANEL:LayoutInfo()
+
 	local addon = self.Addon
 	local blocked = GModMenuAddonsBrowser.WorkshopDisabled() && addon && !addon.localFile
 	if ( !addon || blocked || self.InfoScroll:GetWide() <= 0 ) then
@@ -119,9 +135,11 @@ function PANEL:LayoutInfo()
 	self.Info:SetSize( infoW, contentH )
 	self.InfoScroll:GetCanvas():SetTall( contentH )
 	self.InfoScroll:SetVisible( true )
+
 end
 
 function PANEL:DrawInfo( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -157,9 +175,11 @@ function PANEL:DrawInfo( w, h )
 		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		y = y + rowH
 	end
+
 end
 
 function PANEL:Refresh()
+
 	local addon = self.Addon
 
 	local toggleText = "Enable addon"
@@ -179,14 +199,18 @@ function PANEL:Refresh()
 	self.Workshop:SetDisabled( !addon || addon.localFile )
 	self.Remove:SetDisabled( !addon || addon.localFile || ( blocked && addon.source == "addon" ) )
 	self:LayoutInfo()
+
 end
 
 function PANEL:RefreshLocalization()
+
 	self.Workshop:ApplyLocalizedText()
 	self:Refresh()
+
 end
 
 function PANEL:ConfirmRemove()
+
 	local addon = self.Addon
 	if ( !addon || addon.localFile ) then return end
 
@@ -198,13 +222,17 @@ function PANEL:ConfirmRemove()
 		language.GetPhrase( "addons.cannotundo" ),
 		RemoveLabel( addon ),
 		function()
+
 			if ( GModMenuAddonsBrowser.Remove( addon.id ) && self.OnChanged ) then self.OnChanged() end
+
 		end
 	)
 	popup:Open()
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -232,9 +260,11 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
 
 	self:Refresh()
+
 end
 
 function PANEL:Paint( w, h )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local cfg = t.Addons
@@ -275,6 +305,7 @@ function PANEL:Paint( w, h )
 	end
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
 	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, chipTextColor, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 end
 
 vgui.Register( "GModMenuAddonsDetails", PANEL, "EditablePanel" )

@@ -1,12 +1,16 @@
+
 local PANEL = {}
 
 local function Localize( key )
+
 	local text = language.GetPhrase( key )
 	if ( text == key ) then return key end
 	return text
+
 end
 
 local function TextHeight( text, font, width )
+
 	surface.SetFont( font or GModMenuTheme.Fonts.Body )
 	local _, lineH = surface.GetTextSize( "Wg" )
 	local lines = 0
@@ -30,9 +34,11 @@ local function TextHeight( text, font, width )
 
 	if ( lines < 1 ) then lines = 1 end
 	return lines * lineH, lineH
+
 end
 
 local function AddActionButton( parent, text, primary, action )
+
 	local t = GModMenuTheme
 	local btn = vgui.Create( "GModMenuButton", parent )
 	btn:Dock( RIGHT )
@@ -46,6 +52,7 @@ local function AddActionButton( parent, text, primary, action )
 	btn:SizeToContentsX( t.Spacing.M * 2 )
 	btn.Action = action
 	return btn
+
 end
 
 function PANEL:Init()
@@ -70,31 +77,39 @@ function PANEL:Init()
 	self.ErrorsTab:UsePopupStyle( true )
 	self.ErrorsTab:SetFont( t.Fonts.Control )
 	self.ErrorsTab.Action = function()
+
 		self.Mode = "lua"
 		self:Refresh()
+
 	end
 
 	self.ProblemsTab = vgui.Create( "GModMenuButton", self.Tabs )
 	self.ProblemsTab:UsePopupStyle( true )
 	self.ProblemsTab:SetFont( t.Fonts.Control )
 	self.ProblemsTab.Action = function()
+
 		self.Mode = "problems"
 		self:Refresh()
+
 	end
 
 	self.PermissionsTab = vgui.Create( "GModMenuButton", self.Tabs )
 	self.PermissionsTab:UsePopupStyle( true )
 	self.PermissionsTab:SetFont( t.Fonts.Control )
 	self.PermissionsTab.Action = function()
+
 		self.Mode = "permissions"
 		self:Refresh()
+
 	end
 
 	self.Strict = vgui.Create( "GModMenuCheckBox", self )
 	self.Strict:SetFont( t.Fonts.Body )
 	self.Strict:SetLabelText( Localize( "lua_strict" ) )
 	self.Strict.OnChange = function( _, checked )
+
 		RunConsoleCommand( "lua_strict", checked && "1" || "0" )
+
 	end
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
@@ -165,25 +180,31 @@ function PANEL:Paint( w, h )
 end
 
 function PANEL:BuildCard()
+
 	local t = GModMenuTheme
 	local card = vgui.Create( "EditablePanel" )
 	card:Dock( TOP )
 	card:DockMargin( 0, 0, 0, t.Spacing.M )
 	card.Paint = function( _, w, h )
+
 		local r = t.Radius
 		draw.RoundedBox( r, 0, 0, w, h, t.Colors.PopupBorder )
 		draw.RoundedBox( math.max( 0, r - 1 ), 1, 1, w - 2, h - 2, Color( 246, 248, 250, 255 ) )
+
 	end
 	self.Scroll:AddItem( card )
 	return card
+
 end
 
 function PANEL:PaintRow( pnl, w, h, hover )
+
 	local t = GModMenuTheme
 	local r = math.max( 0, t.Radius - 2 )
 	local fill = hover and Color( 250, 251, 252, 255 ) or Color( 255, 255, 255, 255 )
 	draw.RoundedBox( r, 0, 0, w, h, t.Colors.PopupBorder )
 	draw.RoundedBox( math.max( 0, r - 1 ), 1, 1, w - 2, h - 2, fill )
+
 end
 
 function PANEL:BuildErrorGroup( groupID, source )
@@ -206,8 +227,10 @@ function PANEL:BuildErrorGroup( groupID, source )
 	title:SetText( source.title or "Other" )
 
 	local clear = AddActionButton( header, "X", false, function()
+
 		ClearLuaErrorGroup( groupID )
 		self:Refresh()
+
 	end )
 	clear:SizeToContentsX( t.Spacing.M * 2 )
 	clear:SetWide( math.max( 44, clear:GetWide() ) )
@@ -218,8 +241,10 @@ function PANEL:BuildErrorGroup( groupID, source )
 		local disable = AddActionButton( header, Localize( "problems.disable" ), false, function() steamworks.SetShouldMountAddon( wsID, false ) steamworks.ApplyAddons() end )
 		local openWS = AddActionButton( header, Localize( "problems.open_on_workshop" ), false, function() steamworks.ViewFile( wsID ) end )
 		group.Think = function()
+
 			if ( IsValid( disable ) ) then disable:SetDisabled( !steamworks.IsSubscribed( wsID ) || !steamworks.ShouldMountAddon( wsID ) ) end
 			if ( IsValid( uninstall ) ) then uninstall:SetDisabled( !steamworks.IsSubscribed( wsID ) ) end
+
 		end
 	end
 
@@ -247,12 +272,16 @@ function PANEL:BuildErrorGroup( groupID, source )
 			row:SetTall( rowH )
 			row:SetCursor( "hand" )
 			row.Paint = function( pnl, w, h )
+
 				self:PaintRow( pnl, w, h, pnl:IsHovered() )
+
 			end
 			row.OnMousePressed = function( _, mouse )
+
 				if ( mouse != MOUSE_LEFT ) then return end
 				self.ExpandedErrors[ uid ] = !self.ExpandedErrors[ uid ]
 				self:Refresh()
+
 			end
 
 			local actions = vgui.Create( "EditablePanel", row )
@@ -270,9 +299,11 @@ function PANEL:BuildErrorGroup( groupID, source )
 			count:SetText( "x" .. tostring( err.count or 1 ) )
 
 			local copy = AddActionButton( actions, Localize( "spawnmenu.menu.copy" ), false, function()
+
 				local prepend = ""
 				if ( err.title && err.title != "" && err.title != "Other" ) then prepend = "[" .. err.title .. "] " end
 				SetClipboardText( prepend .. msg )
+
 			end )
 			copy:Dock( BOTTOM )
 			copy:DockMargin( 0, t.Spacing.S, 0, 0 )
@@ -324,7 +355,9 @@ function PANEL:BuildProblemGroup( groupID )
 			row:Dock( TOP )
 			row:DockMargin( 0, 0, 0, t.Spacing.S )
 			row.Paint = function( pnl, w, h )
+
 				self:PaintRow( pnl, w, h )
+
 			end
 
 			local actionW = 0
@@ -340,8 +373,10 @@ function PANEL:BuildProblemGroup( groupID )
 				fix:SetWide( math.max( 96, fix:GetWide() ) )
 				fix:SetTall( t.NewGame.Row - t.Spacing.S )
 				fix.Action = function()
+
 					prob.fix()
 					self:Refresh()
+
 				end
 				actionW = fix:GetWide() + t.Spacing.M
 			end
@@ -410,12 +445,16 @@ function PANEL:BuildPermissions()
 			row:Dock( TOP )
 			row:DockMargin( 0, 0, 0, t.Spacing.S )
 			row.Paint = function( pnl, w, h )
+
 				self:PaintRow( pnl, w, h )
+
 			end
 
 			local revoke = AddActionButton( row, Localize( "spawnmenu.menu.delete" ), false, function()
+
 				if ( permissions && permissions.Revoke ) then permissions.Revoke( perm, address ) end
 				self:Refresh()
+
 			end )
 			revoke:Dock( RIGHT )
 			revoke:DockMargin( 0, t.Spacing.M, t.Spacing.M, t.Spacing.M )
@@ -456,6 +495,7 @@ function PANEL:BuildPermissions()
 	end
 
 	return hasItems
+
 end
 
 function PANEL:Refresh()

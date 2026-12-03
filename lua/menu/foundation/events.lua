@@ -1,3 +1,4 @@
+
 local Events = {}
 
 local PREFIX = "GModMenu."

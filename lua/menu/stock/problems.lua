@@ -33,17 +33,21 @@ local function RecountProblems()
 
 	GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
 	MenuUpdated = true
+
 end
 
 timer.Create( "menu_problem_counter", 1, 0, function()
+
 	if ( MenuUpdated ) then timer.Remove( "menu_problem_counter" ) return end
 
 	RecountProblems()
+
 end )
 
 function ClearLuaErrorGroup( group_id )
 
 	-- pairs should guard us against changing the array we are looping through
+
 	for id, err in pairs( ErrorLog ) do
 		if ( err.type == group_id ) then
 			ErrorLog[ id ] = nil
@@ -81,6 +85,7 @@ end
 local function FireError( str, realm, stack, addontitle, addonid )
 
 	-- Reconstruct the stack trace
+
 	local errorText = str
 	errorText = string.Replace( errorText, "\t", ( " " ):rep( 12 ) ) -- Ew
 
@@ -119,7 +124,9 @@ end
 hook.Add( "OnLuaError", "MenuErrorLogger", function( str, realm, stack, addontitle, addonid )
 
 	local good, err = pcall( function()
+
 		FireError( str, realm, stack, addontitle, addonid )
+
 	end )
 
 	if ( !good ) then
@@ -144,6 +151,7 @@ end
 
 -- Called from the engine to notify the player about a problem in a more user friendly way compared to a console message
 function FireProblemFromEngine( id, severity, params )
+
 	if ( id == "menu_cleanupgmas" ) then
 		local text = language.GetPhrase( "problem." .. id ) .. "\n\n" .. params:Replace( ";", "\n" )
 		FireProblem( { id = id, text = text, severity = severity, type = "addons", fix = function() RunConsoleCommand( "menu_cleanupgmas" ) ClearProblem( id ) end } )
@@ -158,6 +166,7 @@ function FireProblemFromEngine( id, severity, params )
 
 		FireProblem( { id = id .. params, text = text, severity = severity, type = "addons" } )
 	end
+
 end
 
 timer.Create( "menu_check_for_problems", 1, 0, function()
@@ -207,9 +216,11 @@ timer.Create( "menu_check_for_problems", 1, 0, function()
 	-- These are not saved, but still affect gameplay
 	if ( GetConVarNumber( "cl_forwardspeed" ) != 10000 or GetConVarNumber( "cl_sidespeed" ) != 10000 or GetConVarNumber( "cl_backspeed" ) != 10000 ) then
 		FireProblem( { id = "cl_speeds", text = "#problem.cl_speeds", type = "config", fix = function()
+
 			RunConsoleCommand( "cl_forwardspeed", "10000" )
 			RunConsoleCommand( "cl_sidespeed", "10000" )
 			RunConsoleCommand( "cl_backspeed", "10000" )
+
 		end } )
 	else
 		ClearProblem( "cl_speeds" )
@@ -271,7 +282,9 @@ hook.Add( "OnNotifyAddonConflict", "AddonConflictNotification", function( addon1
 end )
 
 function RefreshAddonConflicts()
+
 	timer.Create( "addon_conflicts", 1, 1, FireAddonConflicts )
+
 end
 
 function FireAddonConflicts()

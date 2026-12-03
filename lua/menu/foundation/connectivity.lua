@@ -1,8 +1,11 @@
+
 local function BindPanelMethod( event, identifier, role, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
+
 		local panel = GModMenuContext.Panel( role )
 		if ( IsValid( panel ) && isfunction( panel[ method ] ) ) then panel[ method ]( panel, ... ) end
+
 	end )
 
 end
@@ -10,8 +13,10 @@ end
 local function BindRootMethod( event, identifier, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
+
 		local root = GModMenuContext.Panel( "Root" )
 		if ( IsValid( root ) ) then root[ method ]( root, ... ) end
+
 	end )
 
 end
@@ -19,21 +24,27 @@ end
 local function BindPopupMethod( event, identifier, popupName, method )
 
 	GModMenuEvents.Listen( event, identifier, function( ... )
+
 		local popup = GModMenuContext.GetPopup( popupName )
 		if ( IsValid( popup ) ) then popup[ method ]( popup, ... ) end
+
 	end )
 
 end
 
 local function BindPopupRefresh( event, identifier, popupName )
+
 	BindPopupMethod( event, identifier, popupName, "RefreshContent" )
+
 end
 
 BindRootMethod( "ScreenResized", "RootApplyScreenSize", "ApplyScreenSize" )
 BindRootMethod( "PageChanged", "RootRefreshVersionBadge", "RefreshVersionBadge" )
 
 GModMenuEvents.Listen( "LanguageChanged", "LocalizationApplyLanguage", function()
+
 	GModMenuLocalization.RefreshAllTargets()
+
 end )
 
 BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocalization" )
@@ -44,15 +55,19 @@ BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "Refres
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
 
 GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
+
 	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuBackdrop.ShowMap( map ) end
+
 end )
 
 GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
+
 	if ( name == "newgame" ) then
 		GModMenuBackdrop.ShowMap( GModMenuStore.Map )
 	else
 		GModMenuBackdrop.ClearMapOverride()
 	end
+
 end )
 
 BindPanelMethod( "InGameChanged", "PageRefreshForInGame", "Page", "RefreshFromStore" )
@@ -102,10 +117,14 @@ BindPopupRefresh( "ServerViewChanged", "ServerRegionsPopupApplyView", "regions" 
 BindPopupRefresh( "ServersChanged", "ServerRegionsPopupApplyServers", "regions" )
 
 GModMenuEvents.Listen( "ScreenResized", "PopupsUpdatePositions", function()
+
 	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )
+
 end )
 
 GModMenuEvents.Listen( "PageChanged", "ServerBrowserApplyPage", function( name )
+
 	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
 	if ( name != "multiplayer" ) then GModMenuServerBrowser.Stop() end
+
 end )

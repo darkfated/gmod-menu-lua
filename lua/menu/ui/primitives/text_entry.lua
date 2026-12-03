@@ -1,8 +1,11 @@
+
 local PANEL = {}
 
 local function TargetHeight( style )
+
 	local ng = GModMenuTheme.NewGame
 	return style == "search" && ng.SearchHeight || ng.TextHeight
+
 end
 
 function PANEL:Init()
@@ -22,7 +25,9 @@ function PANEL:Init()
 end
 
 function PANEL:SetPlaceholderText( text )
+
 	self.Placeholder = text or ""
+
 end
 
 function PANEL:SetInputStyle( style )

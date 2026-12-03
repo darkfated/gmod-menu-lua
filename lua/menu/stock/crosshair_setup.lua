@@ -13,14 +13,17 @@ local crosshair_sliders = {
 }
 
 local function GetCrosshairColor()
+
 	return Color( GetConVarNumber( "cl_crosshaircolor_r" ),
 		GetConVarNumber( "cl_crosshaircolor_g" ),
 		GetConVarNumber( "cl_crosshaircolor_b" ),
 		GetConVarNumber( "cl_crosshairalpha" )
 	)
+
 end
 
 local function DrawCrosshairRect( color, x0, y0, x1, y1, bAdditive )
+
 	if ( GetConVarNumber( "cl_crosshair_drawoutline" ) != 0 ) then
 		local flThick = GetConVarNumber( "cl_crosshair_outlinethickness" )
 		surface.SetDrawColor( 0, 0, 0, color.a )
@@ -34,10 +37,12 @@ local function DrawCrosshairRect( color, x0, y0, x1, y1, bAdditive )
 	else
 		surface.DrawRect( x0, y0, x1 - x0, y1 - y0 )
 	end
+
 end
 
 local additiveTex = Material( "vgui/white_additive" )
 local function DrawSimpleCrosshairPreview( x, y )
+
 	local color = GetCrosshairColor()
 
 	local bAdditive = GetConVarNumber( "cl_crosshairusealpha" ) == 0
@@ -80,6 +85,7 @@ local function DrawSimpleCrosshairPreview( x, y )
 		y1 = y0 + iBarThickness
 		DrawCrosshairRect( color, x0, y0, x1, y1, bAdditive )
 	end
+
 end
 
 
@@ -107,6 +113,7 @@ concommand.Add( "crosshair_setup", function()
 	preview:SetMouseInputEnabled( true )
 	preview:SetImage( "gui/crosshair_bg.png" )
 	preview.PaintOver = function( p, w, h )
+
 		if ( GetConVarNumber( "cl_crosshairstyle" ) == 0 ) then
 			surface.SetFont( "Crosshairs" )
 			surface.SetTextColor( 255, 208, 64, 255 )
@@ -129,6 +136,7 @@ concommand.Add( "crosshair_setup", function()
 			surface.SetTextPos( w / 2 - width / 2, h / 2 - height / 2 )
 			surface.DrawText( "{ ]" )
 		end
+
 	end
 
 	local previewBtns = vgui.Create( "Panel", preview )
@@ -149,6 +157,7 @@ concommand.Add( "crosshair_setup", function()
 	settings:DockPadding( 5, 0, 0, 0 )
 
 	local function HideUselessStuff( style )
+
 		style = style or GetConVarNumber( "cl_crosshairstyle" )
 
 		for i, pnl in pairs( settings:GetChildren() ) do
@@ -163,6 +172,7 @@ concommand.Add( "crosshair_setup", function()
 			end
 		end
 		settings:InvalidateLayout()
+
 	end
 
 	for i, str in pairs( crosshair_sliders ) do
@@ -197,12 +207,14 @@ concommand.Add( "crosshair_setup", function()
 
 	local resetCrosshair = vgui.Create( "DButton", preview )
 	resetCrosshair.DoClick = function()
+
 		for i, str in pairs( crosshair_sliders ) do
 			local def = GetConVar( str.cvar ):GetDefault()
 			RunConsoleCommand( str.cvar, def )
 		end
 		mixer:SetColor( color_white ) -- hack
 		HideUselessStuff()
+
 	end
 	resetCrosshair:SetText( "#option_crosshair.reset_crosshair" )
 	resetCrosshair:Dock( BOTTOM )

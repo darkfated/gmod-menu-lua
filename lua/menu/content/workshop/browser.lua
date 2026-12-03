@@ -1,3 +1,4 @@
+
 local CATEGORY_INFO = {
 	trending = { type = "trending", userid = "0" },
 	popular = { type = "popular", userid = "0" },
@@ -27,52 +28,72 @@ local function CreateBrowser( config )
 	local BuildList
 
 	local function Get( name )
+
 		return GModMenuStore[ prefix .. name ]
+
 	end
 
 	local function Set( name, ... )
+
 		GModMenuStore[ "Set" .. prefix .. name ]( ... )
+
 	end
 
 	local function SetSelected( value )
+
 		GModMenuStore[ "SetSelected" .. prefix ]( value )
+
 	end
 
 	local function NormalizeId( value )
+
 		return tostring( value or "" )
+
 	end
 
 	local function MakeKey( source, id )
+
 		return source .. ":" .. id
+
 	end
 
 	local function ListKey( category, page, size )
+
 		return category .. ":" .. page .. ":" .. size
+
 	end
 
 	local function PageCount( total, size )
+
 		if ( total <= 0 || size <= 0 ) then return 0 end
 		return math.ceil( total / size )
+
 	end
 
 	local function ResultKeys( results )
+
 		local keys = {}
 		for key in pairs( results ) do
 			if ( tonumber( key ) ) then table.insert( keys, key ) end
 		end
 		table.sort( keys )
 		return keys
+
 	end
 
 	local function StopLoading()
+
 		if ( Get( "Loading" ) ) then Set( "Loading", false ) end
+
 	end
 
 	local function RequestPreview( wsid, previewid )
+
 		if ( icons[ wsid ] || requestedPreview[ wsid ] ) then return end
 		requestedPreview[ wsid ] = true
 
 		steamworks.Download( previewid, false, function( name )
+
 			if ( !name ) then
 				requestedPreview[ wsid ] = nil
 				return
@@ -87,10 +108,13 @@ local function CreateBrowser( config )
 			GModMenuAssets.GetAspectRatio( mat )
 			icons[ wsid ] = mat
 			GModMenuEvents.Broadcast( config.iconEvent, wsid )
+
 		end )
+
 	end
 
 	local function ApplyWorkshopInfo( wsid, info )
+
 		local record = workshopInfo[ wsid ] or {}
 
 		if ( info && info.error == nil ) then
@@ -106,19 +130,25 @@ local function CreateBrowser( config )
 		end
 
 		workshopInfo[ wsid ] = record
+
 	end
 
 	local function RequestWorkshopInfo( wsid )
+
 		if ( !wsid || wsid == "" || wsid == "0" || requestedInfo[ wsid ] ) then return end
 		requestedInfo[ wsid ] = true
 
 		steamworks.FileInfo( wsid, function( info )
+
 			ApplyWorkshopInfo( wsid, info )
 			BuildList()
+
 		end )
+
 	end
 
 	local function ApplyRecord( item, wsid )
+
 		local record = workshopInfo[ wsid ]
 		if ( !record ) then return end
 		if ( record.title && record.title != "" ) then item.title = record.title end
@@ -127,9 +157,11 @@ local function CreateBrowser( config )
 		item.favorite = record.favorite == true
 
 		if ( config.ReadRecord ) then config.ReadRecord( item, record ) end
+
 	end
 
 	local function WorkshopEntry( wsid )
+
 		local record = workshopInfo[ wsid ] or {}
 		local title = record.title
 		if ( !title || title == "" ) then title = wsid end
@@ -147,9 +179,11 @@ local function CreateBrowser( config )
 
 		if ( config.DecorateWorkshopEntry ) then config.DecorateWorkshopEntry( entry, record ) end
 		return entry
+
 	end
 
 	local function LoadLocal()
+
 		local files = file.Find( config.localPattern, "MOD", "datedesc" )
 		local items = {}
 
@@ -176,9 +210,11 @@ local function CreateBrowser( config )
 		end
 
 		localItems = items
+
 	end
 
 	local function LoadSubscribed()
+
 		local items = {}
 		subscribedIds = {}
 
@@ -210,9 +246,11 @@ local function CreateBrowser( config )
 		end
 
 		subscribedItems = items
+
 	end
 
 	BuildList = function()
+
 		local category = Get( "Category" )
 		local page = Get( "Page" )
 		local size = Get( "PageSize" )
@@ -253,9 +291,11 @@ local function CreateBrowser( config )
 			end
 			if ( !found ) then SetSelected( nil ) end
 		end
+
 	end
 
 	local function FetchWorkshopCategory( category )
+
 		local info = CATEGORY_INFO[ category ]
 		if ( !info ) then
 			StopLoading()
@@ -283,6 +323,7 @@ local function CreateBrowser( config )
 		Set( "Loading", true )
 
 		steamworks.GetList( info.type, { config.tag }, ( page - 1 ) * size, size, 0, info.userid, function( data )
+
 			local current = Get( "Category" ) == category && Get( "Page" ) == page && Get( "PageSize" ) == size
 			local results = data && data.results || data || {}
 			local keys = ResultKeys( results )
@@ -303,38 +344,51 @@ local function CreateBrowser( config )
 				StopLoading()
 				BuildList()
 			end
+
 		end )
+
 	end
 
 	function Browser.Refresh()
+
 		workshopLists = {}
 		workshopTotals = {}
 		LoadLocal()
 		LoadSubscribed()
 		FetchWorkshopCategory( Get( "Category" ) )
 		BuildList()
+
 	end
 
 	function Browser.Find( id )
+
 		if ( !id ) then return end
 		for _, item in ipairs( GModMenuStore[ listField ] ) do
 			if ( item.id == id ) then return item end
 		end
+
 	end
 
 	function Browser.GetVisible()
+
 		return GModMenuStore[ listField ]
+
 	end
 
 	function Browser.GetPage()
+
 		return Get( "Page" )
+
 	end
 
 	function Browser.GetTotalPages()
+
 		return PageCount( Get( "Total" ), Get( "PageSize" ) )
+
 	end
 
 	function Browser.SetPage( value )
+
 		local page = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 		local totalPages = Browser.GetTotalPages()
 		if ( totalPages > 0 ) then page = math.min( page, totalPages ) end
@@ -343,9 +397,11 @@ local function CreateBrowser( config )
 		Set( "Page", page )
 		FetchWorkshopCategory( Get( "Category" ) )
 		BuildList()
+
 	end
 
 	function Browser.SetPageSize( value )
+
 		local size = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 		if ( size == Get( "PageSize" ) ) then return end
 
@@ -353,24 +409,30 @@ local function CreateBrowser( config )
 		local totalPages = Browser.GetTotalPages()
 		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then Browser.SetPage( totalPages ) end
 		Browser.Refresh()
+
 	end
 
 	function Browser.GetIcon( id )
+
 		local item = Browser.Find( id )
 		if ( item && item.icon ) then return item.icon end
 
 		local wsid = item && item.wsid || id
 		return icons[ wsid ] or GModMenuAssets.GetFallbackIcon()
+
 	end
 
 	function Browser.SetCategory( value )
+
 		if ( value == Get( "Category" ) ) then return end
 		Set( "Category", value )
 		SetSelected( nil )
 		Browser.Refresh()
+
 	end
 
 	function Browser.DeleteLocal( id )
+
 		local item = Browser.Find( id )
 		if ( !item || !item.localFile ) then return false end
 
@@ -381,17 +443,21 @@ local function CreateBrowser( config )
 		local totalPages = Browser.GetTotalPages()
 		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then Browser.SetPage( totalPages ) end
 		return true
+
 	end
 
 	function Browser.PublishLocal( id )
+
 		local item = Browser.Find( id )
 		if ( !item || !item.localFile ) then return false end
 
 		RunConsoleCommand( config.publishCommand, item.file, item.preview )
 		return true
+
 	end
 
 	function Browser.SetSubscribed( id, value )
+
 		local item = Browser.Find( id )
 		if ( !item || item.localFile || Browser.WorkshopDisabled() ) then return false end
 
@@ -402,9 +468,11 @@ local function CreateBrowser( config )
 		if ( value ) then subscribedIds[ wsid ] = true else subscribedIds[ wsid ] = nil end
 
 		local function ApplySubscription( list )
+
 			for _, entry in ipairs( list ) do
 				if ( entry.wsid == wsid ) then entry.subscribed = value == true end
 			end
+
 		end
 
 		ApplySubscription( localItems )
@@ -412,9 +480,11 @@ local function CreateBrowser( config )
 		for _, list in pairs( workshopLists ) do ApplySubscription( list ) end
 
 		return true
+
 	end
 
 	function Browser.SetFavorite( id, value )
+
 		local item = Browser.Find( id )
 		if ( !item || item.localFile || Browser.WorkshopDisabled() ) then return false end
 
@@ -427,23 +497,30 @@ local function CreateBrowser( config )
 		workshopInfo[ wsid ] = record
 		BuildList()
 		return true
+
 	end
 
 	function Browser.OpenWorkshop( id )
+
 		local item = Browser.Find( id )
 		if ( !item || item.localFile ) then return false end
 
 		steamworks.ViewFile( item.wsid )
 		return true
+
 	end
 
 	function Browser.WorkshopDisabled()
+
 		local _, noworkshop = GetAddonStatus()
 		return noworkshop == true
+
 	end
 
 	Browser[ config.actionName ] = function( id )
+
 		return config.Activate( Browser, id )
+
 	end
 
 	return Browser

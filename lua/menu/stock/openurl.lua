@@ -37,7 +37,9 @@ function GMOD_OpenURLNoOverlay( url )
 	BrowserInst:SetURL( url )
 
 	timer.Simple( 0, function()
+
 		if ( !gui.IsGameUIVisible() ) then gui.ActivateGameUI() end
+
 	end )
 
 end
@@ -82,7 +84,9 @@ function PANEL:Init()
 	self.CustomPanel:SetVisible( false )
 	self.CustomPanel.Color = Color( 0, 0, 0, 0 )
 	self.CustomPanel.Paint = function( s, w, h )
+
 		draw.RoundedBox( 0, 0, 0, w, h, s.Color )
+
 	end
 
 	self.Buttons = vgui.Create( "Panel", self )
@@ -134,6 +138,7 @@ function PANEL:LoadServerInfo()
 	self.CustomPanel:SizeToContents()
 
 	serverlist.PingServer( self:GetURL(), function( ping, name, desc, map, players, maxplayers, bot, pass, lp, ip, gamemode )
+
 		if ( !IsValid( self ) ) then return end
 
 		if ( !ping ) then
@@ -143,6 +148,7 @@ function PANEL:LoadServerInfo()
 			self.CustomPanel:SetText( string.format( "%s\n%i/%i players | %s | %s | %ims", name, players, maxplayers, map, desc, ping ) )
 		end
 		self.CustomPanel:SizeToContents()
+
 	end )
 
 end
@@ -160,6 +166,7 @@ end
 function PANEL:AlwaysThink()
 
 	-- Ping the server for details
+
 	if ( SysTime() - self.StartTime > 0.1 && self.Type == "askconnect" && !self.CustomPanel:IsVisible() ) then
 		self:LoadServerInfo()
 	end
@@ -218,6 +225,7 @@ function PANEL:DoNope()
 	if ( remember ) then
 		RememberedDenials[ self.uniquePermID ] = true
 	end
+
 end
 
 function PANEL:DoYes()
@@ -278,7 +286,9 @@ local function OpenConfirmationDialog( address, confirm_type )
 	PanelInst:SetURL( address )
 
 	timer.Simple( 0, function()
+
 		if ( !gui.IsGameUIVisible() ) then gui.ActivateGameUI() end
+
 	end )
 
 end

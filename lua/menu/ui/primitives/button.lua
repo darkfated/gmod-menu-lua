@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -82,7 +83,9 @@ function PANEL:SetDisabled( value )
 end
 
 function PANEL:IsEnabled()
+
 	return !self.Disabled
+
 end
 
 function PANEL:HasIconTexture()
@@ -265,13 +268,17 @@ function PANEL:Paint( w, h )
 end
 
 function PANEL:OnCursorEntered()
+
 	if ( !self:IsEnabled() ) then return end
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function PANEL:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function PANEL:OnMousePressed( mouse )
@@ -286,7 +293,9 @@ function PANEL:OnMousePressed( mouse )
 end
 
 function PANEL:DoClick()
+
 	self:OnMousePressed( MOUSE_LEFT )
+
 end
 
 vgui.Register( "GModMenuButton", PANEL, "EditablePanel" )

@@ -1,3 +1,4 @@
+
 local NUMBER = {}
 
 function NUMBER:Init()
@@ -17,12 +18,15 @@ function NUMBER:Init()
 	self.Entry:SetFont( t.Fonts.Control )
 	self.Entry:SetInputStyle( "text" )
 	self.Entry.AllowInput = function( _, str )
+
 		for i = 1, #str do
 			local char = string.sub( str, i, i )
 			if ( char < "0" || char > "9" ) then return true end
 		end
+
 	end
 	self.Entry.OnChange = function()
+
 		if ( self.Updating ) then return end
 		local raw = self.Entry:GetValue()
 		local value = string.gsub( raw, "%D", "" )
@@ -35,53 +39,71 @@ function NUMBER:Init()
 		self.Value = math.Clamp( tonumber( value ) or 0, 0, 99999 )
 		self.Applied = self.Value
 		self.OnValue( value == "" && "0" || value )
+
 	end
 	self.Entry.OnEnter = function()
+
 		self:Commit()
 		self.Entry:KillFocus()
+
 	end
 	local baseLose = self.Entry.OnLoseFocus
 	self.Entry.OnLoseFocus = function( entry )
+
 		if ( baseLose ) then baseLose( entry ) end
 		self:Commit()
+
 	end
 	local baseGet = self.Entry.OnGetFocus
 	self.Entry.OnGetFocus = function( entry )
+
 		if ( baseGet ) then baseGet( entry ) end
 		entry:SelectAll()
+
 	end
 	local basePress = self.Entry.OnMousePressed
 	self.Entry.OnMousePressed = function( entry, mouse )
+
 		if ( basePress ) then basePress( entry, mouse ) end
 		entry:RequestFocus()
 		entry:SelectAll()
 		return true
+
 	end
 
 	self.OnMousePressed = function( _, mouse )
+
 		if ( mouse != MOUSE_LEFT ) then return end
 		self.Entry:RequestFocus()
 		self.Entry:SelectAll()
 		return true
+
 	end
 
 end
 
 function NUMBER:SetLabelKey( key )
+
 	self.LabelKey = key or ""
 	self.LabelText = language.GetPhrase( self.LabelKey )
+
 end
 
 function NUMBER:SetLabelText( text )
+
 	self.LabelText = text or ""
 	self.LabelKey = ""
+
 end
 
 function NUMBER:ApplyLocalizedText()
+
 	if ( self.LabelKey != "" ) then self.LabelText = language.GetPhrase( self.LabelKey ) end
+
 end
 
 function NUMBER:Commit()
+
 	local value = string.gsub( self.Entry:GetValue(), "%D", "" )
 	local number = math.Clamp( tonumber( value ) or 0, 0, 99999 )
 	local changed = number != self.Applied
@@ -92,15 +114,18 @@ function NUMBER:Commit()
 	self.Entry:SetText( value )
 	self.Updating = false
 	if ( changed ) then self.OnValue( value ) end
+
 end
 
 function NUMBER:SetValue( value )
+
 	self.Value = math.Clamp( math.floor( tonumber( value ) or 0 ), 0, 99999 )
 	self.Applied = self.Value
 	if ( self.Entry:HasFocus() ) then return end
 	self.Updating = true
 	self.Entry:SetText( tostring( self.Value ) )
 	self.Updating = false
+
 end
 
 function NUMBER:PerformLayout()
@@ -201,6 +226,7 @@ function PANEL:RefreshContent()
 		row:SetLabelText( data.text )
 		row:SetValue( filters[ data.key ] )
 		row.OnValue = function( value )
+
 			local previous = GModMenuStore.ServerFilters
 			local updated = UpdateFilter( data.key, tonumber( value ) or 0 )
 			if ( data.key == "PlayerMin" && updated.PlayerMax != previous.PlayerMax ) then
@@ -208,6 +234,7 @@ function PANEL:RefreshContent()
 			elseif ( data.key == "PlayerMax" && updated.PlayerMin != previous.PlayerMin ) then
 				rows.PlayerMin:SetValue( updated.PlayerMin )
 			end
+
 		end
 		row:Dock( TOP )
 		row:DockMargin( 0, 0, 0, id < #numbers && gap or 0 )
@@ -220,8 +247,10 @@ function PANEL:RefreshContent()
 	separator:Dock( TOP )
 	separator:DockMargin( 0, t.Spacing.M, 0, t.Spacing.M )
 	separator.Paint = function( _, sw, sh )
+
 		surface.SetDrawColor( t.Colors.PopupBorder )
 		surface.DrawRect( 0, 0, sw, sh )
+
 	end
 	self.Scroll:AddItem( separator )
 
@@ -234,7 +263,9 @@ function PANEL:RefreshContent()
 		check:Dock( TOP )
 		check:DockMargin( t.Spacing.S, 0, 0, id < #toggles && gap or 0 )
 		check.OnChange = function( value )
+
 			UpdateFilter( data.key, value )
+
 		end
 		self.Scroll:AddItem( check )
 	end
@@ -244,8 +275,10 @@ function PANEL:RefreshContent()
 	separatorTwo:Dock( TOP )
 	separatorTwo:DockMargin( 0, t.Spacing.M, 0, t.Spacing.M )
 	separatorTwo.Paint = function( _, sw, sh )
+
 		surface.SetDrawColor( t.Colors.PopupBorder )
 		surface.DrawRect( 0, 0, sw, sh )
+
 	end
 	self.Scroll:AddItem( separatorTwo )
 
@@ -258,7 +291,9 @@ function PANEL:RefreshContent()
 		check:Dock( TOP )
 		check:DockMargin( t.Spacing.S, 0, 0, id < #flags && gap or 0 )
 		check.OnChange = function( value )
+
 			UpdateFlag( data.key, value )
+
 		end
 		self.Scroll:AddItem( check )
 	end

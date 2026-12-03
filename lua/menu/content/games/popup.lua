@@ -1,3 +1,4 @@
+
 local LEGEND = {}
 
 function LEGEND:Init()
@@ -82,11 +83,15 @@ function ROW:Paint( w, h )
 end
 
 function ROW:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ROW:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ROW:OnMousePressed( mouse )
@@ -147,8 +152,10 @@ function PANEL:RefreshContent()
 	line:Dock( TOP )
 	line:DockMargin( 0, 0, 0, t.Spacing.S )
 	line.Paint = function( _, lw, lh )
+
 		surface.SetDrawColor( GModMenuTheme.Colors.PopupBorder )
 		surface.DrawRect( 0, 0, lw, lh )
+
 	end
 	self.Scroll:AddItem( line )
 

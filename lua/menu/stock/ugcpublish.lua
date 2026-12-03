@@ -2,6 +2,7 @@
 local PANEL = {}
 
 function PANEL:Init()
+
 	self:SetSize( 700, 200 )
 	self:Center()
 	self:DockPadding( 10, 24 + 10, 10, 10 )
@@ -85,8 +86,10 @@ function PANEL:Init()
 	self.UpdateProgress:SetZPos( 100 )
 	self.UpdateProgress:SetVisible( false )
 	self.UpdateProgress.Paint = function( s, w, h )
+
 		s:StretchToParent( 4, 4, 4, 4 )
 		draw.RoundedBox( 0, 0, 0, w, h, Color( 200, 200, 200, 255 ) ) -- TODO: Prolly should be hooked to skin
+
 	end
 
 
@@ -111,16 +114,21 @@ PANEL.TagsPerType = {
 }
 
 function PANEL:FitContents()
+
 	-- Make this panel smaller, stuff below won't shrink it, only expand it
+
 	self:SetTall( 200 )
 
 	-- Set the window height to nicely fit everything, no extra space anywhere
 	self:InvalidateLayout( true )
 	self:SizeToChildren( false, true )
+
 end
 
 function PANEL:OnRowSelected( rowID, row )
+
 	-- Create new node, reset the fields
+
 	if ( !row.WorkshopData ) then
 		self.Publish:SetText( "#ugc_upload.publish" )
 		self.ChangeNotes:SetVisible( false )
@@ -146,9 +154,11 @@ function PANEL:OnRowSelected( rowID, row )
 	self.ChangeNotesLabel:SetVisible( true )
 	self:FitContents()
 	self:CheckInput()
+
 end
 
 function PANEL:Setup( ugcType, file, imageFile, handler )
+
 	self.ugcType = ugcType
 	self.ugcFile = file
 	self.ugcImage = imageFile
@@ -165,6 +175,7 @@ function PANEL:Setup( ugcType, file, imageFile, handler )
 			rb:DockMargin( 4, 0, 0, 2 )
 
 			rb.OnChange = function( s, val )
+
 				self:CheckInput()
 
 				local num = 0
@@ -174,6 +185,7 @@ function PANEL:Setup( ugcType, file, imageFile, handler )
 					pnl:SetValue( false ) -- Validate that only 1 is selected
 				end
 				if ( !val && num == 0 ) then s:SetValue( true ) end -- Don't allow to unselect the only 1 selected
+
 			end
 
 			Derma_Hook( rb.Button, "Paint", "Paint", "RadioButton" )
@@ -189,9 +201,11 @@ function PANEL:Setup( ugcType, file, imageFile, handler )
 	self:FitContents()
 
 	self:UpdateWorkshopItems()
+
 end
 
 function PANEL:UpdateWorkshopItems()
+
 	self.AddonListLabel:SetVisible( true )
 	self.AddonListLabel:SetText( "#ugc_upload.loading" )
 
@@ -200,42 +214,53 @@ function PANEL:UpdateWorkshopItems()
 	self.AddonList:SelectFirstItem()
 
 	steamworks.GetList( "mine", { self.ugcType }, 0, 9999, 0, "1", function( data )
+
 		for i, id in pairs( data.results ) do
 			steamworks.FileInfo( id, function( info )
+
 				local a = self.AddonList:AddLine( info.title )
 				a:SetTooltip( "#ugc_upload.rightclickopen" )
 				a.WorkshopID = id
 				a.WorkshopData = info
 				a.OnRightClick = function( s )
+
 					if ( !s.WorkshopID ) then return end
 
 					steamworks.ViewFile( s.WorkshopID )
+
 				end
 
 				self.AddonList:SetMouseInputEnabled( true )
 				self.AddonListLabel:SetVisible( false )
+
 			end )
 		end
 
 		if ( data.totalresults == 0 ) then
 			self.AddonListLabel:SetText( "#ugc_upload.nothingfound" )
 		end
+
 	end )
+
 end
 
 function PANEL:GetChosenTag()
+
 	for k, v in pairs( self.Tags:GetChildren() ) do
 		if ( v:GetChecked() ) then
 			return v:GetName()
 		end
 	end
+
 end
 
 function PANEL:CheckInput()
+
 	if ( self.TagsPerType[ self.ugcType ] && !self:GetChosenTag() ) then return self.Publish:SetEnabled( false ) end
 	if ( self.Title:GetText() == "" ) then return self.Publish:SetEnabled( false ) end
 
 	self.Publish:SetEnabled( true )
+
 end
 
 local errors = {}
@@ -248,13 +273,17 @@ errors[ "badwords" ] = "Please refrain from uploading spam, vulgar, sexual or of
 errors[ "termsofservice" ] = "You must accept Steam Workshop Terms of Service before you can upload content!\nWould you like to open it right now?"
 
 function PANEL:DisplayError( err )
+
 	-- Unlock the UI and allow user to try again/make changes
+
 	self.UpdateProgress:SetVisible( false )
 	self:SetMouseInputEnabled( true )
 
 	if ( err == "termsofservice" ) then
 		Derma_Query( errors[ err ], "#ugc_upload.error.title", "#openurl.yes", function()
+
 			gui.OpenURL( "http://steamcommunity.com/sharedfiles/workshoplegalagreement" )
+
 		end, "#openurl.nope" )
 		return
 	end
@@ -262,9 +291,11 @@ function PANEL:DisplayError( err )
 	if ( errors[ err ] ) then err = errors[ err ] end
 
 	Derma_Message( err or "#ugc_upload.error.title", "#ugc_upload.error.title", "#preset.okay" )
+
 end
 
 function PANEL:OnPublishFinished( wsid, err )
+
 	if ( !wsid ) then
 		self:DisplayError( err )
 		return
@@ -274,9 +305,11 @@ function PANEL:OnPublishFinished( wsid, err )
 
 	steamworks.ViewFile( wsid )
 	self:Remove()
+
 end
 
 function PANEL:DoPublish()
+
 	local ChosenTag = self:GetChosenTag()
 
 	if ( self.TagsPerType[ self.ugcType ] && ChosenTag == nil ) then

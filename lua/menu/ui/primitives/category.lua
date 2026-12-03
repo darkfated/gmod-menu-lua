@@ -1,3 +1,4 @@
+
 local CATEGORY = {}
 
 local function DrawArrow( x, y, expanded, color )
@@ -35,7 +36,9 @@ function CATEGORY:Init()
 end
 
 function CATEGORY:SetFont( font )
+
 	self.Font = font or GModMenuTheme.Fonts.Body
+
 end
 
 function CATEGORY:SetRowHeight( height )
@@ -46,7 +49,9 @@ function CATEGORY:SetRowHeight( height )
 end
 
 function CATEGORY:SetDepth( depth )
+
 	self.Depth = depth or 0
+
 end
 
 function CATEGORY:BindLocalizationKey( key )
@@ -75,11 +80,15 @@ function CATEGORY:ApplyLocalizedText()
 end
 
 function CATEGORY:SetAction( action )
+
 	self.Action = action
+
 end
 
 function CATEGORY:HasSubCategories()
+
 	return #self.SubCategories > 0
+
 end
 
 function CATEGORY:SetExpandedState( value )
@@ -182,7 +191,9 @@ function CATEGORY:OnCursorEntered()
 end
 
 function CATEGORY:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function CATEGORY:OnMousePressed( mouse )

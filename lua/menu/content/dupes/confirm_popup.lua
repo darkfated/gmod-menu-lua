@@ -1,6 +1,8 @@
+
 local POPUP = {}
 
 function POPUP:Init()
+
 	self.BaseClass.Init( self )
 	local t = GModMenuTheme
 	local ng = t.NewGame
@@ -29,10 +31,12 @@ function POPUP:Init()
 	self.Confirm:SetFont( ng.ControlFont )
 	self.Confirm:BindLocalizationKey( "addons.confirm" )
 	self.Confirm.Action = function()
+
 		local callback = self.OnConfirm
 		self.OnConfirm = nil
 		self:Close()
 		if ( callback ) then callback() end
+
 	end
 
 	self.Cancel = vgui.Create( "GModMenuButton", self )
@@ -40,22 +44,28 @@ function POPUP:Init()
 	self.Cancel:SetFont( ng.ControlFont )
 	self.Cancel:BindLocalizationKey( "addons.cancel" )
 	self.Cancel.Action = function()
+
 		self.OnConfirm = nil
 		self:Close()
+
 	end
 
 	self:RefreshContent()
+
 end
 
 function POPUP:SetRequest( title, message, confirmText, callback )
+
 	self.Title:SetText( title or "" )
 	self.Message:SetText( message or "" )
 	self.Confirm:SetButtonText( confirmText or language.GetPhrase( "addons.confirm" ) )
 	self.OnConfirm = callback
 	self:RefreshContent()
+
 end
 
 function POPUP:RefreshContent()
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local pad = self.ContentPadding
@@ -77,21 +87,26 @@ function POPUP:RefreshContent()
 	self.Cancel:SetSize( buttonW, buttonH )
 
 	self:SetTall( buttonY + buttonH + pad )
+
 end
 
 function POPUP:UpdatePosition()
+
 	local w, h = self:GetSize()
 	self:SetPos(
 		math.floor( math.max( 0, ScrW() - w ) / 2 ),
 		math.floor( math.max( 0, ScrH() - h ) / 2 )
 	)
+
 end
 
 function POPUP:OnKeyCodePressed( key )
+
 	if ( key == KEY_ESCAPE ) then
 		self.OnConfirm = nil
 		self:Close()
 	end
+
 end
 
 vgui.Register( "GModMenuDupesConfirmPopup", POPUP, "GModMenuPopupPanel" )

@@ -1,3 +1,4 @@
+
 local Loading = {}
 
 local PANEL = {}
@@ -7,7 +8,9 @@ local CARD = {}
 local singleton = nil
 
 local function Normalize( value )
+
 	return tostring( value or "" )
+
 end
 
 local function BuildMonogram( name )
@@ -295,11 +298,15 @@ local function GetPanel()
 end
 
 function GetLoadPanel()
+
 	return GetPanel()
+
 end
 
 function IsInLoading()
+
 	return IsValid( singleton ) && singleton:IsVisible()
+
 end
 
 function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers, steamID, gamemode )

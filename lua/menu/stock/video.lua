@@ -7,6 +7,7 @@ local activeVideo
 local videoStart
 
 concommand.Add( "gm_video", function()
+
 	if ( activeVideo ) then
 		activeVideo:Finish()
 		activeVideo = nil

@@ -1,3 +1,4 @@
+
 local Pages = {}
 
 local registry = {}
@@ -6,15 +7,21 @@ local activePanel = nil
 local activeName = ""
 
 function Pages.Register( name, class )
+
 	registry[ name ] = class
+
 end
 
 function Pages.BindContainer( panel )
+
 	container = panel
+
 end
 
 function Pages.GetActiveName()
+
 	return activeName
+
 end
 
 function Pages.LayoutActive()

@@ -1,3 +1,4 @@
+
 local ITEM = {}
 
 function ITEM:Init()
@@ -36,11 +37,15 @@ function ITEM:Paint( w, h )
 end
 
 function ITEM:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ITEM:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ITEM:OnMousePressed( mouse )
@@ -92,12 +97,16 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( "searchbar_placeholder" ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
+
 		self.OnSearch( self.Search:GetValue() )
+
 	end
 
 	self.Gamemode = vgui.Create( "GModMenuDropdown", self )
 	self.Gamemode.OnSelect = function( value )
+
 		GModMenuGamemodeCatalog.Select( value )
+
 	end
 
 	self.Back = vgui.Create( "GModMenuButton", self )
@@ -107,7 +116,9 @@ function PANEL:Init()
 	self.Back:BindLocalizationKey( "back_to_main_menu" )
 	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
 	self.Back.Action = function()
+
 		GModMenuPages.Show( "main" )
+
 	end
 
 	self:RefreshGamemodes()
@@ -171,7 +182,9 @@ function PANEL:Refresh()
 	end
 
 	table.sort( names, function( a, b )
+
 		return CategoryOrder( a ) < CategoryOrder( b )
+
 	end )
 
 	for id, name in ipairs( names ) do
@@ -182,8 +195,10 @@ function PANEL:Refresh()
 		item.Count = self:CountMaps( name )
 		item.Active = name == GModMenuStore.MapCategory
 		item.OnSelect = function()
+
 			GModMenuStore.SetMapSelection( GModMenuStore.Map, name )
 			self.OnSelect( name )
+
 		end
 		self.Scroll:AddItem( item )
 		table.insert( self.Items, item )

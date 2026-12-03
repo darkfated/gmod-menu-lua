@@ -1,9 +1,11 @@
+
 local COLUMNS = 6
 local ROWS = 4
 
 local ROW = {}
 
 local function DrawThumbnail( row, x, y, size )
+
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local mat = row.Thumbnail
@@ -32,6 +34,7 @@ local function DrawThumbnail( row, x, y, size )
 	for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
 	if ( monogram == "" ) then monogram = row.MapName end
 	draw.SimpleText( monogram, t.Fonts.Body, x + size / 2, y + size / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 end
 
 function ROW:Init()
@@ -98,12 +101,16 @@ function ROW:IsFavoriteHotspot( x, y )
 end
 
 function ROW:OnCursorEntered()
+
 	self:SetCursor( "hand" )
 	surface.PlaySound( "garrysmod/ui_hover.wav" )
+
 end
 
 function ROW:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ROW:OnMousePressed( mouse )
@@ -168,7 +175,9 @@ function PANEL:ApplyFrame( x, y, w, h )
 end
 
 function PANEL:SelectMap( name )
+
 	GModMenuStore.SetMapSelection( name, self.Category )
+
 end
 
 function PANEL:SetCategory( category, search )
@@ -226,7 +235,9 @@ function PANEL:Refresh()
 		empty:SetSize( available, ng.MapRowHeight )
 		empty:SetPos( pad, pad )
 		empty.Paint = function( _, w, h )
+
 			draw.SimpleText( language.GetPhrase( "addons.none" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 		end
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + pad * 2 )
 		self.Scroll:GetVBar():SetScroll( 0 )

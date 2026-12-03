@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -13,41 +14,61 @@ function PANEL:Init()
 	GModMenuContext.BindPanel( "Actions", self.Actions )
 
 	GModMenuContext.ForEachPopup( function( popup, name )
+
 		local anchor = self.Actions:GetPopupAnchor( name )
 		popup:BindAnchorButton( anchor or self.Actions, self.Actions )
+
 	end )
 
 	self.Menu:AddMenuItem( "resume_game", function()
+
 		gui.HideGameUI()
+
 	end )
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "new_game", function()
+
 		GModMenuPages.Show( "newgame" )
+
 	end )
 	self.Menu:AddMenuItem( "find_mp_game", function()
+
 		GModMenuPages.Show( "multiplayer" )
+
 	end )
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "addons", function()
+
 		GModMenuPages.Show( "addons" )
+
 	end )
 	self.Menu:AddMenuItem( "dupes", function()
+
 		GModMenuPages.Show( "dupes" )
+
 	end )
 	self.Menu:AddMenuItem( "saves", function()
+
 		GModMenuPages.Show( "saves" )
+
 	end )
 	self.Menu:AddMenuItem( "demos", function() end )
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "options", function()
+
 		RunGameUICommand( "OpenOptionsDialog" )
+
 	end )
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "disconnect", function()
+
 		RunGameUICommand( "Disconnect" )
+
 	end )
 	self.Menu:AddMenuItem( "quit", function()
+
 		RunGameUICommand( "QuitNoConfirm" )
+
 	end )
 
 	self:RefreshFromStore()
@@ -83,7 +104,9 @@ function PANEL:LayoutPage()
 end
 
 function PANEL:PerformLayout()
+
 	self:LayoutPage()
+
 end
 
 vgui.Register( "GModMenuMainPage", PANEL, "GModMenuBasePage" )

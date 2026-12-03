@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -15,11 +16,15 @@ function PANEL:Init()
 end
 
 function PANEL:SetIndent( value )
+
 	self.Indent = value or 0
+
 end
 
 function PANEL:SetFont( font )
+
 	self.Font = font or GModMenuTheme.Fonts.Body
+
 end
 
 function PANEL:SetLabelText( text )
@@ -32,11 +37,15 @@ function PANEL:SetLabelText( text )
 end
 
 function PANEL:SetChecked( value )
+
 	self.Checked = value == true
+
 end
 
 function PANEL:IsChecked()
+
 	return self.Checked
+
 end
 
 function PANEL:Paint( w, h )
@@ -67,11 +76,15 @@ function PANEL:Paint( w, h )
 end
 
 function PANEL:OnCursorEntered()
+
 	if ( self:IsEnabled() ) then self:SetCursor( "hand" ) end
+
 end
 
 function PANEL:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function PANEL:OnMousePressed( mouse )

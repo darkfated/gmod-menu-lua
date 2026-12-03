@@ -1,3 +1,4 @@
+
 local SORT_OPTIONS = {
 	{ value = "rank", text = "server_ranking" },
 	{ value = "ping", text = "server_ping" },
@@ -23,12 +24,14 @@ function PANEL:Init()
 	self.Search:SetPlaceholderText( language.GetPhrase( self.SearchPlaceholderKey ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
+
 		local value = self.Search:GetValue()
 		if ( self.OnSearch ) then
 			self.OnSearch( value )
 		else
 			GModMenuStore.SetServerSearch( value )
 		end
+
 	end
 
 	self.RefreshButton = vgui.Create( "GModMenuButton", self )
@@ -36,17 +39,21 @@ function PANEL:Init()
 	self.RefreshButton:SetFont( t.Fonts.Control )
 	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
 	self.RefreshButton.Action = function()
+
 		if ( GModMenuServerBrowser.IsRefreshing() ) then
 			GModMenuServerBrowser.Stop()
 		else
 			GModMenuServerBrowser.Refresh()
 		end
+
 	end
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self.Sort.OnSelect = function( value )
+
 		GModMenuStore.SetServerSort( value )
+
 	end
 
 	self.Filters = vgui.Create( "GModMenuButton", self )
@@ -54,17 +61,21 @@ function PANEL:Init()
 	self.Filters:SetFont( t.Fonts.Control )
 	self.Filters:SetButtonText( "Filters" )
 	self.Filters.Action = function()
+
 		local popup = GModMenuContext.GetPopup( "filters" )
 		if ( IsValid( popup ) ) then
 			popup:SetAnchorDirection( "below", "end" )
 			popup:Toggle()
 		end
+
 	end
 	self.Filters.OnMousePressed = function( button, mouse )
+
 		if ( mouse != MOUSE_LEFT ) then return end
 		surface.PlaySound( "garrysmod/ui_click.wav" )
 		if ( button.Action ) then button.Action() end
 		return true
+
 	end
 
 	local popup = GModMenuContext.GetPopup( "filters" )

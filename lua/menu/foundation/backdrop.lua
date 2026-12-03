@@ -1,3 +1,4 @@
+
 local Backdrop = {}
 
 local spareMaterial = nil
@@ -57,7 +58,9 @@ local function CreateState( materialAsset, imageName, lifetime )
 end
 
 local function CanAnimate()
+
 	return !IsInGame() || animationOwner == "loading"
+
 end
 
 function Backdrop.SetAnimationOwner( owner )

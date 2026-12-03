@@ -1,3 +1,4 @@
+
 local Browser = {}
 
 Browser.Pending = {}
@@ -7,6 +8,7 @@ local iconRequested = {}
 local addonInfo = {}
 
 local function Normalize( entry, source, index )
+
 	local raw = tostring( entry.wsid or "0" )
 	local localFile = raw == "0" || raw == ""
 	local wsid = localFile && tostring( -index ) || raw
@@ -28,21 +30,27 @@ local function Normalize( entry, source, index )
 		updated = tonumber( entry.updated ) or 0,
 		mounted = steamworks.ShouldMountAddon( wsid ) == true
 	}
+
 end
 
 local function ApplyAddonInfo( addon )
+
 	local info = addonInfo[ addon.wsid ]
 	if ( !info ) then return end
 	if ( info.title && info.title != "" ) then addon.title = info.title end
 	if ( info.description && info.description != "" ) then addon.description = info.description end
 	if ( info.author && info.author != "" ) then addon.author = info.author end
+
 end
 
 function Browser.GetIcon( id )
+
 	return iconMaterials[ id ] or GModMenuAssets.GetFallbackIcon()
+
 end
 
 local function RequestIcons()
+
 	for index, addon in ipairs( GModMenuStore.Addons ) do
 		if ( addon.localFile || iconMaterials[ addon.id ] || iconRequested[ addon.id ] ) then continue end
 
@@ -53,6 +61,7 @@ local function RequestIcons()
 		iconRequested[ addonId ] = true
 
 		local function OnInfo( result )
+
 			if ( !result || result.error != nil ) then
 				iconRequested[ addonId ] = nil
 				return
@@ -77,6 +86,7 @@ local function RequestIcons()
 			end
 
 			steamworks.Download( previewid, false, function( name )
+
 				if ( !name ) then
 					iconRequested[ addonId ] = nil
 					return
@@ -91,14 +101,18 @@ local function RequestIcons()
 				GModMenuAssets.GetAspectRatio( mat )
 				iconMaterials[ addonId ] = mat
 				GModMenuEvents.Broadcast( "AddonIconChanged", addonId )
+
 			end )
+
 		end
 
 		steamworks.FileInfo( wsid, OnInfo )
 	end
+
 end
 
 function Browser.Refresh()
+
 	local list = {}
 	local addons = engine.GetAddons()
 	local ugc = engine.GetUserContent() or {}
@@ -134,16 +148,20 @@ function Browser.Refresh()
 	if ( GModMenuStore.AddonSelected && !Browser.Find( GModMenuStore.AddonSelected ) ) then
 		GModMenuStore.SetSelectedAddon( nil )
 	end
+
 end
 
 function Browser.Find( id )
+
 	if ( !id ) then return end
 	for index, addon in ipairs( GModMenuStore.Addons ) do
 		if ( addon.id == id ) then return addon end
 	end
+
 end
 
 function Browser.GetVisible()
+
 	local category = GModMenuStore.AddonCategory
 	local search = string.lower( string.Trim( GModMenuStore.AddonSearch or "" ) )
 	local result = {}
@@ -159,28 +177,38 @@ function Browser.GetVisible()
 
 	local sort = GModMenuStore.AddonSort
 	table.sort( result, function( a, b )
+
 		if ( sort == "name" ) then return string.lower( a.title ) < string.lower( b.title ) end
 		if ( sort == "size" ) then return a.size > b.size end
 		if ( sort == "updated" ) then return a.updated > b.updated end
 		return a.added > b.added
+
 	end )
 
 	return result
+
 end
 
 function Browser.SetCategory( value )
+
 	GModMenuStore.SetAddonCategory( value )
+
 end
 
 function Browser.SetSearch( value )
+
 	GModMenuStore.SetAddonSearch( value )
+
 end
 
 function Browser.SetSort( value )
+
 	GModMenuStore.SetAddonSort( value )
+
 end
 
 function Browser.SetMounted( id, enabled )
+
 	local addon = Browser.Find( id )
 	if ( !addon ) then return false end
 
@@ -190,22 +218,28 @@ function Browser.SetMounted( id, enabled )
 	Browser.Pending[ addon.id ] = value
 	Browser.Refresh()
 	return true
+
 end
 
 function Browser.PendingCount()
+
 	return table.Count( Browser.Pending )
+
 end
 
 function Browser.Apply()
+
 	if ( Browser.PendingCount() == 0 ) then return false end
 
 	steamworks.ApplyAddons()
 	Browser.Pending = {}
 	Browser.Refresh()
 	return true
+
 end
 
 function Browser.Remove( id )
+
 	local addon = Browser.Find( id )
 	if ( !addon || addon.localFile ) then return false end
 
@@ -219,18 +253,23 @@ function Browser.Remove( id )
 	steamworks.ApplyAddons()
 	Browser.Refresh()
 	return true
+
 end
 
 function Browser.OpenWorkshop( id )
+
 	local addon = Browser.Find( id )
 	if ( !addon || addon.localFile ) then return false end
 	steamworks.ViewFile( addon.wsid )
 	return true
+
 end
 
 function Browser.WorkshopDisabled()
+
 	local _, noworkshop = GetAddonStatus()
 	return noworkshop == true
+
 end
 
 GModMenuAddonsBrowser = Browser

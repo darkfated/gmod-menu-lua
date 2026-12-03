@@ -1,25 +1,36 @@
+
 local Layout = {}
 
 function Layout.SnapEven( value )
+
 	return math.floor( ( value or 0 ) / 2 ) * 2
+
 end
 
 local SnapEven = Layout.SnapEven
 
 local function IsCompactWidth()
+
 	return ScrW() <= 1180
+
 end
 
 local function IsTinyWidth()
+
 	return ScrW() <= 780
+
 end
 
 local function IsShortHeight()
+
 	return ScrH() <= 660
+
 end
 
 local function IsVeryShortHeight()
+
 	return ScrH() <= 500
+
 end
 
 function Layout.GetMetrics()
@@ -101,7 +112,9 @@ function Layout.GetMetrics()
 end
 
 function Layout.IsNarrowLayout()
+
 	return ScrW() <= 800 || ScrH() <= 600
+
 end
 
 function Layout.GetContentMetrics( showSidePanel )
@@ -127,7 +140,9 @@ function Layout.GetContentMetrics( showSidePanel )
 	end
 
 	local function MapWidth()
+
 		return math.max( 0, m.screenWidth - t.Edge * 2 - settingsW - ( settingsW > 0 && t.Gap || 0 ) )
+
 	end
 
 	if ( settingsW > 0 && !narrow ) then
@@ -196,8 +211,10 @@ function Layout.GetFallbackPopupPosition( margin, height )
 end
 
 function Layout.MeasureTextWidth( text, font )
+
 	surface.SetFont( font or GModMenuTheme.Fonts.Body )
 	return surface.GetTextSize( text or "" )
+
 end
 
 function Layout.TruncateText( text, font, maxWidth )

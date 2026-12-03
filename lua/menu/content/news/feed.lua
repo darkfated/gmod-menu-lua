@@ -1,3 +1,4 @@
+
 local Feed = {}
 
 local loaded = false
@@ -49,7 +50,9 @@ local function PublishManifest( result )
 	end
 
 	table.sort( list, function( a, b )
+
 		return ( a.Timestamp or 0 ) > ( b.Timestamp or 0 )
+
 	end )
 
 	GModMenuStore.SetNews( list )
@@ -82,11 +85,15 @@ function Feed.LoadOnce()
 end
 
 function Feed.GetList()
+
 	return GModMenuStore.NewsList
+
 end
 
 function Feed.IsNew( item )
+
 	return istable( item ) && item.IsNew == true
+
 end
 
 local function NormalizeArticleURL( url )
@@ -100,7 +107,9 @@ local function NormalizeArticleURL( url )
 end
 
 function Feed.NormalizeURL( url )
+
 	return NormalizeArticleURL( url )
+
 end
 
 local function OpenExternalURL( url )

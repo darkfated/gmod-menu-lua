@@ -138,6 +138,7 @@ concommand.Add( "gm_demo_to_video", function( ply, cmd, args )
 	btnStart.DoClick = function()
 
 		-- Fill in the name here, or we'll be overwriting the same video!
+
 		local cleanname = string.GetFileFromFilename( demoname )
 		cleanname = cleanname:Replace( ".", "_" )
 		cleanname = cleanname .. " " .. util.DateStamp()

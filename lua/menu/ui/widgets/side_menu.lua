@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -77,7 +78,9 @@ function PANEL:LayoutMenu()
 end
 
 function PANEL:PerformLayout()
+
 	self:LayoutMenu()
+
 end
 
 function PANEL:Paint( w, h )

@@ -1,3 +1,4 @@
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -17,19 +18,27 @@ function PANEL:Init()
 end
 
 function PANEL:SetHeaderText( text )
+
 	self.HeaderText = text or ""
+
 end
 
 function PANEL:SetHeaderBadge( text )
+
 	self.HeaderBadge = text or ""
+
 end
 
 function PANEL:SetHeaderFont( font )
+
 	self.HeaderFont = font or GModMenuTheme.Fonts.Title
+
 end
 
 function PANEL:SetFrameless( value )
+
 	self.Frameless = value == true
+
 end
 
 function PANEL:Paint( w, h )

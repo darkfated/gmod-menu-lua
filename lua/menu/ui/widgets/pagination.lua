@@ -1,3 +1,4 @@
+
 local PAGE_WINDOW = 6
 
 local function MakeButton( parent, text, enabled, action )
@@ -68,7 +69,9 @@ function PANEL:Refresh()
 	for number = first, last do
 		local target = number
 		local button = MakeButton( self, tostring( target ), true, function()
+
 			browser.SetPage( target )
+
 		end )
 		button.Active = target == page
 	end

@@ -1,3 +1,4 @@
+
 local ROW = {}
 
 function ROW:Init()
@@ -34,11 +35,15 @@ function ROW:Paint( w, h )
 end
 
 function ROW:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ROW:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ROW:OnMousePressed( mouse )

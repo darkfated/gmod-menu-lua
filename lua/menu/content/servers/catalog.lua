@@ -1,3 +1,4 @@
+
 local ROW = {}
 
 function ROW:Init()
@@ -72,11 +73,15 @@ function ROW:Paint( w, h )
 end
 
 function ROW:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ROW:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ROW:OnMousePressed( mouse )
@@ -103,8 +108,10 @@ function PANEL:Init()
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
 	self.Toolbar:SetMode( "gamemodes" )
 	self.Toolbar.OnSearch = function( value )
+
 		self.SearchText = value or ""
 		self:Refresh()
+
 	end
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
@@ -169,7 +176,9 @@ function PANEL:Refresh()
 		empty:SetSize( rowW, ng.MapRowHeight )
 		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
+
 			draw.SimpleText( language.GetPhrase( "servers_gamemodes.subtitle" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 		end
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
 	else
@@ -179,7 +188,9 @@ function PANEL:Refresh()
 			row:SetPos( ng.Pad, ( id - 1 ) * step )
 			row:SetData( entry, false )
 			row.OnSelect = function( name )
+
 				if ( self.OnSelect ) then self.OnSelect( name ) end
+
 			end
 			table.insert( self.Rows, row )
 		end

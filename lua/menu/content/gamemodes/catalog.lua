@@ -1,7 +1,10 @@
+
 local Catalog = {}
 
 local function SupportsMenuSystem( value )
+
 	return value == true || value == 1 || value == "true" || value == "1"
+
 end
 
 function Catalog.Load()

@@ -1,3 +1,4 @@
+
 local Store = {
 	Version = "0",
 	Branch = "",
@@ -71,11 +72,15 @@ local Store = {
 }
 
 function Store.SetVersion( value )
+
 	Store.Version = value or "0"
+
 end
 
 function Store.SetBranch( value )
+
 	Store.Branch = value or ""
+
 end
 
 function Store.SetProblems( count, severity )
@@ -189,47 +194,64 @@ function Store.SetInGame( value )
 end
 
 function Store.SetServerSource( value )
+
 	Store.ServerSource = value or "internet"
 	GModMenuEvents.Broadcast( "ServerSourceChanged", Store.ServerSource )
+
 end
 
 function Store.SetServers( list )
+
 	Store.Servers = list or {}
 	GModMenuEvents.Broadcast( "ServersChanged", Store.Servers )
+
 end
 
 function Store.SetSelectedServer( address )
+
 	Store.ServerSelected = address
 	GModMenuEvents.Broadcast( "ServerSelectionChanged", Store.ServerSelected )
+
 end
 
 function Store.SetServerPlayers( address, list )
+
 	Store.ServerPlayersAddress = address or ""
 	Store.ServerPlayers = list or {}
 	GModMenuEvents.Broadcast( "ServerPlayersChanged", Store.ServerPlayersAddress, Store.ServerPlayers )
+
 end
 
 function Store.SetServerGamemode( value )
+
 	Store.ServerGamemode = value or ""
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetServerSearch( value )
+
 	Store.ServerSearch = value or ""
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetServerSort( value )
+
 	Store.ServerSort = value or "rank"
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetServerGamemodeSort( value )
+
 	Store.ServerGamemodeSort = value or "players"
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetServerFilters( filters )
+
 	local value = table.Copy( Store.ServerFilters )
 	for key, field in pairs( filters ) do
 		if ( key == "Flags" ) then
@@ -242,109 +264,148 @@ function Store.SetServerFilters( filters )
 	end
 	Store.ServerFilters = value
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetServerRefreshing( value )
+
 	Store.ServerRefreshing = value == true
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
+
 end
 
 function Store.SetAddons( list )
+
 	Store.Addons = list or {}
 	GModMenuEvents.Broadcast( "AddonsChanged", Store.Addons )
+
 end
 
 function Store.SetAddonCategory( value )
+
 	Store.AddonCategory = value or "subscribed"
 	GModMenuEvents.Broadcast( "AddonViewChanged" )
+
 end
 
 function Store.SetAddonSearch( value )
+
 	Store.AddonSearch = value or ""
 	GModMenuEvents.Broadcast( "AddonViewChanged" )
+
 end
 
 function Store.SetAddonSort( value )
+
 	Store.AddonSort = value or "added"
 	GModMenuEvents.Broadcast( "AddonViewChanged" )
+
 end
 
 function Store.SetSelectedAddon( id )
+
 	Store.AddonSelected = id
 	GModMenuEvents.Broadcast( "AddonSelectionChanged", Store.AddonSelected )
+
 end
 
 function Store.SetDupes( list, total )
+
 	Store.Dupes = list or {}
 	Store.DupeTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Dupes ) )
 	GModMenuEvents.Broadcast( "DupesChanged", Store.Dupes )
+
 end
 
 function Store.SetDupeCategory( value )
+
 	Store.DupeCategory = value or "local"
 	Store.DupePage = 1
 	Store.DupeTotal = 0
 	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
 end
 
 function Store.SetDupePage( value )
+
 	Store.DupePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
 end
 
 function Store.SetDupePageSize( value )
+
 	Store.DupePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
 end
 
 function Store.SetDupeLoading( value )
+
 	Store.DupeLoading = value == true
 	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
 end
 
 function Store.SetSelectedDupe( id )
+
 	Store.DupeSelected = id
 	GModMenuEvents.Broadcast( "DupeSelectionChanged", Store.DupeSelected )
+
 end
 
 function Store.SetSaves( list, total )
+
 	Store.Saves = list or {}
 	Store.SaveTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Saves ) )
 	GModMenuEvents.Broadcast( "SavesChanged", Store.Saves )
+
 end
 
 function Store.SetSaveCategory( value )
+
 	Store.SaveCategory = value or "local"
 	Store.SavePage = 1
 	Store.SaveTotal = 0
 	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
 end
 
 function Store.SetSavePage( value )
+
 	Store.SavePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
 end
 
 function Store.SetSavePageSize( value )
+
 	Store.SavePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
 end
 
 function Store.SetSaveLoading( value )
+
 	Store.SaveLoading = value == true
 	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
 end
 
 function Store.SetSelectedSave( id )
+
 	Store.SaveSelected = id
 	GModMenuEvents.Broadcast( "SaveSelectionChanged", Store.SaveSelected )
+
 end
 
 function Store.FindServer( address )
+
 	if ( !address ) then return end
 	for id, server in ipairs( Store.Servers ) do
 		if ( server.address == address ) then return server end
 	end
+
 end
 
 GModMenuStore = Store

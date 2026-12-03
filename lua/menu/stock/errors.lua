@@ -70,6 +70,7 @@ end )
 hook.Add( "OnProblemReceived", "FireProblemNotification", function( problem )
 
 	-- Only for highest severity problems
+
 	if ( problem.severity != 2 ) then return end
 
 	-- Strip off everything after a new line

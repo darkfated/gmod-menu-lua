@@ -1,14 +1,18 @@
+
 local ROW = {}
 
 local function RankLevel( rank )
+
 	if ( rank < 50 ) then return 5 end
 	if ( rank < 100 ) then return 4 end
 	if ( rank < 200 ) then return 3 end
 	if ( rank < 300 ) then return 2 end
 	return 1
+
 end
 
 local function RankColor( level, selected )
+
 	local colors = {
 		Color( 214, 92, 92, selected && 235 || 215 ),
 		Color( 228, 156, 86, selected && 235 || 215 ),
@@ -18,15 +22,18 @@ local function RankColor( level, selected )
 	}
 
 	return colors[ math.Clamp( level, 1, 5 ) ]
+
 end
 
 local function DrawRank( x, y, w, h, rank, selected )
+
 	local level = RankLevel( rank )
 	local fillW = math.Clamp( math.floor( w * ( level / 5 ) ), 4, w )
 	local bg = selected && Color( 255, 255, 255, 40 ) || Color( 255, 255, 255, 24 )
 
 	draw.RoundedBox( math.floor( h / 2 ), x, y, w, h, bg )
 	draw.RoundedBox( math.floor( h / 2 ), x, y, fillW, h, RankColor( level, selected ) )
+
 end
 
 local function DrawFlagIcon( row, x, y, size )
@@ -171,11 +178,15 @@ function ROW:Paint( w, h )
 end
 
 function ROW:OnCursorEntered()
+
 	self:SetCursor( "hand" )
+
 end
 
 function ROW:OnCursorExited()
+
 	self:SetCursor( "arrow" )
+
 end
 
 function ROW:OnMousePressed( mouse )
@@ -288,7 +299,9 @@ function PANEL:Refresh()
 		empty:SetSize( rowW, ng.MapRowHeight )
 		empty:SetPos( ng.Pad, 0 )
 		empty.Paint = function( _, w, h )
+
 			draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
 		end
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
 		self.Scroll:GetVBar():SetScroll( 0 )
@@ -305,13 +318,19 @@ function PANEL:Refresh()
 		row:SetPos( ng.Pad, ( id - 1 ) * step )
 		row:SetServer( server, server.address == GModMenuStore.ServerSelected )
 		row.OnSelect = function( address )
+
 			if ( self.OnSelect ) then self.OnSelect( address ) end
+
 		end
 		row.OnFavorite = function( address )
+
 			if ( self.OnFavorite ) then self.OnFavorite( address ) end
+
 		end
 		row.OnJoin = function( address )
+
 			if ( self.OnJoin ) then self.OnJoin( address ) end
+
 		end
 		self.Rows[ id ] = row
 	end

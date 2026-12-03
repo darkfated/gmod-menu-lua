@@ -1,4 +1,6 @@
+
 local function SaveMeta( path )
+
 	local f = file.Open( path, "rb", "GAME" )
 	if ( !f ) then return "", 0 end
 
@@ -8,9 +10,11 @@ local function SaveMeta( path )
 	f:Close()
 
 	return map, size
+
 end
 
 local function RequestLoad( path, map )
+
 	if ( !path || path == "" ) then return end
 
 	if ( map != "" && !string.StartsWith( path, "content/4000" ) ) then
@@ -31,6 +35,7 @@ local function RequestLoad( path, map )
 	end
 
 	RunConsoleCommand( "gm_load", path )
+
 end
 
 GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
@@ -45,10 +50,13 @@ GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
 	actionName = "Load",
 
 	DecorateLocalEntry = function( save, path )
+
 		save.map, save.size = SaveMeta( path )
+
 	end,
 
 	Activate = function( browser, id )
+
 		local save = browser.Find( id )
 		if ( !save || ( !save.localFile && browser.WorkshopDisabled() ) ) then return false end
 
@@ -61,17 +69,22 @@ GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
 		if ( wsid == "" || wsid == "0" ) then return false end
 
 		steamworks.DownloadUGC( wsid, function( name )
+
 			if ( !name ) then return end
 
 			local map = ""
 			if ( !string.StartsWith( name, "content/4000" ) ) then map = SaveMeta( name ) end
 			RequestLoad( name, map )
+
 		end )
 
 		return true
+
 	end
 } )
 
 hook.Add( "PostGameSaved", "GModMenuSavesRefresh", function()
+
 	GModMenuSavesBrowser.Refresh()
+
 end )

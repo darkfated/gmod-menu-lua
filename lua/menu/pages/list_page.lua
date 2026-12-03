@@ -1,3 +1,4 @@
+
 local function CreateListPage( config )
 
 	local PANEL = {}
@@ -23,16 +24,20 @@ local function CreateListPage( config )
 		self.BackButton:SetButtonText( "Back" )
 		self.BackButton:UseBackIcon()
 		self.BackButton.Action = function()
+
 			self.ShowRightPanel = false
 			self:InvalidateLayout( true )
+
 		end
 
 		self.Catalog.OnSelect = function( id )
+
 			config.setSelected( id )
 			if ( GModMenuLayout.IsNarrowLayout() ) then
 				self.ShowRightPanel = true
 				self:InvalidateLayout( true )
 			end
+
 		end
 
 		if ( config.onStart ) then
@@ -41,7 +46,9 @@ local function CreateListPage( config )
 
 		if ( config.onChanged ) then
 			self.Details.OnChanged = function()
+
 				self:RefreshFromStore()
+
 			end
 		end
 
