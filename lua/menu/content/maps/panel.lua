@@ -243,7 +243,7 @@ function PANEL:Refresh()
 		card:SetSize( cardW, cardH )
 		card:SetPos( grid.x + col * grid.stepX, pad + row * stepY )
 		card:SetMapName( name )
-		card.Favorite = favorites[ name ] and true or false
+		card.Favorite = favorites[ name ] == true
 		card.Selected = name == string.Trim( GModMenuStore.Map )
 		card.Grid = self
 		self.Cards[ id ] = card

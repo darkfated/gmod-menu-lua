@@ -5,21 +5,6 @@ Browser.Pending = {}
 local iconMaterials = {}
 local iconRequested = {}
 local addonInfo = {}
-local fallbackIcon = nil
-
-local function GetFallbackIcon()
-	if ( !fallbackIcon ) then
-		fallbackIcon = GModMenuAssets.GetGamemodeIcon( "" )
-		if ( !GModMenuAssets.IsMaterialReady( fallbackIcon ) ) then fallbackIcon = GModMenuAssets.GetIcon( "whatsnew" ) end
-	end
-	return fallbackIcon
-end
-
-local function Mounted( id )
-	if ( !id || id == "" ) then return false end
-	local value = steamworks.ShouldMountAddon( id )
-	return value && true || false
-end
 
 local function Normalize( entry, source, index )
 	local raw = tostring( entry.wsid or "0" )
@@ -41,7 +26,7 @@ local function Normalize( entry, source, index )
 		size = tonumber( entry.size ) or 0,
 		added = added,
 		updated = tonumber( entry.updated ) or 0,
-		mounted = Mounted( wsid )
+		mounted = steamworks.ShouldMountAddon( wsid ) == true
 	}
 end
 
@@ -54,34 +39,7 @@ local function ApplyAddonInfo( addon )
 end
 
 function Browser.GetIcon( id )
-	return iconMaterials[ id ] or GetFallbackIcon()
-end
-
-function Browser.DrawPreview( mat, x, y, size )
-	if ( !GModMenuAssets.IsMaterialReady( mat ) || size <= 0 ) then return end
-
-	local aspect = GModMenuAssets.GetAspectRatio( mat ) or 1
-	local u1, v1, u2, v2 = 0, 0, 1, 1
-	if ( aspect > 1 ) then
-		local crop = ( 1 - 1 / aspect ) / 2
-		u1, u2 = crop, 1 - crop
-	elseif ( aspect < 1 ) then
-		local crop = ( 1 - aspect ) / 2
-		v1, v2 = crop, 1 - crop
-	end
-
-	surface.SetDrawColor( 255, 255, 255, 255 )
-	surface.SetMaterial( mat )
-	surface.DrawTexturedRectUV( x, y, size, size, u1, v1, u2, v2 )
-end
-
-local function CreateAddonMaterial( name )
-	if ( AddonMaterial ) then return AddonMaterial( name ) end
-
-	local path = string.gsub( name, "\\", "/" )
-	if ( !string.find( path, "^%.%./" ) ) then path = "../" .. path end
-
-	return GModMenuAssets.GetMaterial( path )
+	return iconMaterials[ id ] or GModMenuAssets.GetFallbackIcon()
 end
 
 local function RequestIcons()
@@ -124,7 +82,7 @@ local function RequestIcons()
 					return
 				end
 
-				local mat = CreateAddonMaterial( name )
+				local mat = GModMenuAssets.CreateImageMaterial( name )
 				if ( !GModMenuAssets.IsMaterialReady( mat ) ) then
 					iconRequested[ addonId ] = nil
 					return
@@ -143,8 +101,7 @@ end
 function Browser.Refresh()
 	local list = {}
 	local addons = engine.GetAddons()
-	local getUserContent = engine.GetUserContent
-	local ugc = getUserContent && getUserContent() or {}
+	local ugc = engine.GetUserContent() or {}
 	local localIndex = 0
 
 	for _, entry in pairs( addons ) do
@@ -186,7 +143,7 @@ function Browser.Find( id )
 	end
 end
 
-function Browser.GetVisibleAddons()
+function Browser.GetVisible()
 	local category = GModMenuStore.AddonCategory
 	local search = string.lower( string.Trim( GModMenuStore.AddonSearch or "" ) )
 	local result = {}
@@ -227,7 +184,7 @@ function Browser.SetMounted( id, enabled )
 	local addon = Browser.Find( id )
 	if ( !addon ) then return false end
 
-	local value = enabled && true || false
+	local value = enabled == true
 	steamworks.SetShouldMountAddon( addon.wsid, value )
 
 	Browser.Pending[ addon.id ] = value
@@ -236,9 +193,7 @@ function Browser.SetMounted( id, enabled )
 end
 
 function Browser.PendingCount()
-	local count = 0
-	for id, value in pairs( Browser.Pending ) do count = count + 1 end
-	return count
+	return table.Count( Browser.Pending )
 end
 
 function Browser.Apply()
@@ -275,7 +230,7 @@ end
 
 function Browser.WorkshopDisabled()
 	local _, noworkshop = GetAddonStatus()
-	return noworkshop && true || false
+	return noworkshop == true
 end
 
 GModMenuAddonsBrowser = Browser

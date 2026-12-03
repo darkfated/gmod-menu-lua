@@ -48,7 +48,9 @@ function PANEL:Paint( w, h )
 	local ng = t.NewGame
 	local focused = self:HasFocus()
 	local enabled = self:IsEnabled()
-	local border = focused && ng.FocusBorder || ( enabled && ng.InputBorder || ng.Disabled )
+	local border = ng.Disabled
+	if ( enabled ) then border = ng.InputBorder end
+	if ( focused ) then border = ng.FocusBorder end
 	local inset = math.max( 1, math.floor( ng.SmallRadius / 2 ) )
 
 	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, border )

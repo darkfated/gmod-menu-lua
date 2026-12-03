@@ -383,7 +383,7 @@ function PANEL:BuildPermissions()
 	end
 	for address, perm in pairs( perms.permanent or {} ) do
 		groups[ address ] = groups[ address ] or {}
-		for _, p in ipairs( string.Explode( ",", perm ) ) do if ( p != "" ) then groups[ address ][ p ] = groups[ address ][ p ] == true || false end end
+		for _, p in ipairs( string.Explode( ",", perm ) ) do if ( p != "" ) then groups[ address ][ p ] = groups[ address ][ p ] == true end end
 	end
 
 	local hasItems = false

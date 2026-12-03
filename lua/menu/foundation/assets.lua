@@ -2,6 +2,7 @@ local Assets = {}
 
 local materialCache = {}
 local sizeCache = setmetatable( {}, { __mode = "k" } )
+local fallbackIcon = nil
 
 function Assets.GetMaterial( path )
 
@@ -17,6 +18,61 @@ end
 
 function Assets.GetIcon( name )
 	return Assets.GetMaterial( "menu/" .. name .. ".png" )
+end
+
+function Assets.GetFallbackIcon()
+
+	if ( !fallbackIcon ) then
+		fallbackIcon = Assets.GetGamemodeIcon( "" )
+		if ( !Assets.IsMaterialReady( fallbackIcon ) ) then fallbackIcon = Assets.GetIcon( "whatsnew" ) end
+	end
+
+	return fallbackIcon
+
+end
+
+function Assets.GetLocalImage( path )
+
+	local mat = Assets.GetMaterial( path )
+	if ( Assets.IsMaterialReady( mat ) ) then return mat end
+
+	mat = Assets.GetMaterial( "../" .. path )
+	if ( Assets.IsMaterialReady( mat ) ) then return mat end
+
+	return Assets.GetFallbackIcon()
+
+end
+
+function Assets.CreateImageMaterial( name )
+
+	if ( AddonMaterial ) then return AddonMaterial( name ) end
+
+	local path = string.gsub( name, "\\", "/" )
+	if ( !string.find( path, "^%.%./" ) ) then path = "../" .. path end
+
+	return Assets.GetMaterial( path )
+
+end
+
+function Assets.DrawPreview( mat, x, y, size )
+
+	if ( !Assets.IsMaterialReady( mat ) || size <= 0 ) then return end
+
+	local aspect = Assets.GetAspectRatio( mat ) or 1
+	local u1, v1, u2, v2 = 0, 0, 1, 1
+
+	if ( aspect > 1 ) then
+		local crop = ( 1 - 1 / aspect ) / 2
+		u1, u2 = crop, 1 - crop
+	elseif ( aspect < 1 ) then
+		local crop = ( 1 - aspect ) / 2
+		v1, v2 = crop, 1 - crop
+	end
+
+	surface.SetDrawColor( 255, 255, 255, 255 )
+	surface.SetMaterial( mat )
+	surface.DrawTexturedRectUV( x, y, size, size, u1, v1, u2, v2 )
+
 end
 
 local function FindFirstValidMaterial( paths )

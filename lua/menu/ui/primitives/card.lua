@@ -29,7 +29,7 @@ function PANEL:SetHeaderFont( font )
 end
 
 function PANEL:SetFrameless( value )
-	self.Frameless = value and true or false
+	self.Frameless = value == true
 end
 
 function PANEL:Paint( w, h )

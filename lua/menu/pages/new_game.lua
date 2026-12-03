@@ -134,7 +134,10 @@ function CONTROLS:AddToggle( label, getValue, setValue, enabled, indent )
 	button:SetEnabled( enabled != false )
 	button:SetTall( ng.Row )
 	button:Dock( TOP )
-	button:DockMargin( indent or 0, indent && indent > 0 && ng.ControlSubGap || ng.ControlGap, 0, 0 )
+
+	local gap = ng.ControlGap
+	if ( indent && indent > 0 ) then gap = ng.ControlSubGap end
+	button:DockMargin( indent or 0, gap, 0, 0 )
 	button.OnChange = function( value )
 		setValue( value )
 	end
@@ -263,7 +266,7 @@ function PANEL:Init()
 		self.Controls:StartGame()
 	end
 	self.Grid.OnSelect = function()
-		if ( !GModMenuLayout.GetNewGameMetrics( true ).narrow ) then return end
+		if ( !GModMenuLayout.IsNarrowLayout() ) then return end
 		self.ShowSettings = true
 		self:InvalidateLayout( true )
 	end
@@ -311,10 +314,10 @@ end
 
 function PANEL:LayoutPage()
 
-	local narrow = GModMenuLayout.GetNewGameMetrics( true ).narrow
+	local narrow = GModMenuLayout.IsNarrowLayout()
 	local showSettingsPanel = narrow && self.ShowSettings
 	local showListPanel = !showSettingsPanel
-	local gm = GModMenuLayout.GetNewGameMetrics( !narrow || showSettingsPanel )
+	local gm = GModMenuLayout.GetContentMetrics( !narrow || showSettingsPanel )
 
 	self.MapFrame:SetVisible( showListPanel )
 	self.Categories:SetVisible( showListPanel )
@@ -324,14 +327,7 @@ function PANEL:LayoutPage()
 
 	if ( self.Controls:IsVisible() ) then
 		if ( showSettingsPanel ) then
-			local ng = GModMenuTheme.NewGame
-			local btnH = ng.ButtonHeight
-			local gap = ng.ControlGap
-			local btnW = math.max( 120, self.BackButton:GetContentWidth( ng.Pad ) )
-
-			self.BackButton:SetPos( gm.settingsX, gm.settingsY )
-			self.BackButton:SetSize( btnW, btnH )
-			self.Controls:ApplyFrame( gm.settingsX, gm.settingsY + btnH + gap, gm.settingsW, math.max( 0, gm.settingsH - btnH - gap ) )
+			GModMenuLayout.ApplySidePanelFrame( self.Controls, self.BackButton, gm )
 		else
 			self.Controls:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
 		end

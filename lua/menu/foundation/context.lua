@@ -4,29 +4,11 @@ local panelsByRole = {
 	Popups = {}
 }
 
-local pageRoles = {
-	Page = true,
-	SideMenu = true,
-	News = true,
-	Actions = true,
-	Problems = true,
-	MapCategories = true,
-	MapGrid = true,
-	NewGameControls = true,
-	ServerRail = true,
-	ServerCatalog = true,
-	ServerList = true,
-	ServerDetails = true,
-	ServerConnect = true,
-	AddonRail = true,
-	AddonCatalog = true,
-	AddonDetails = true,
-	DupeRail = true,
-	DupeCatalog = true,
-	DupeDetails = true,
-	SaveRail = true,
-	SaveCatalog = true,
-	SaveDetails = true
+-- Shell-owned panels stay bound while pages are replaced
+local persistentRoles = {
+	Root = true,
+	PageHost = true,
+	VersionBadge = true
 }
 
 function Context.BindPanel( role, panel )
@@ -55,7 +37,9 @@ end
 
 function Context.PrepareForNewPage()
 
-	for role in pairs( pageRoles ) do panelsByRole[ role ] = nil end
+	for role in pairs( panelsByRole ) do
+		if ( role != "Popups" && !persistentRoles[ role ] ) then panelsByRole[ role ] = nil end
+	end
 
 end
 

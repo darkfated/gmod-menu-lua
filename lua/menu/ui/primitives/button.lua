@@ -26,14 +26,14 @@ end
 
 function PANEL:UsePopupStyle( value )
 
-	self.PopupStyle = value and true or false
+	self.PopupStyle = value == true
 	self:InvalidateLayout()
 
 end
 
 function PANEL:UsePrimaryStyle( value )
 
-	self.PrimaryStyle = value and true or false
+	self.PrimaryStyle = value == true
 	self:InvalidateLayout()
 
 end
@@ -59,14 +59,14 @@ end
 
 function PANEL:SetTruncate( value )
 
-	self.Truncate = value and true or false
+	self.Truncate = value == true
 	self:InvalidateLayout()
 
 end
 
 function PANEL:UseIconOnly( value )
 
-	self.IconOnly = value and true or false
+	self.IconOnly = value == true
 	if ( self.IconOnly ) then self.HideText = true end
 	self:InvalidateLayout()
 
@@ -74,7 +74,7 @@ end
 
 function PANEL:SetDisabled( value )
 
-	self.Disabled = value and true or false
+	self.Disabled = value == true
 	self:SetMouseInputEnabled( !self.Disabled )
 	if ( self.Disabled ) then self:SetCursor( "arrow" ) end
 	self:InvalidateLayout()

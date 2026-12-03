@@ -24,7 +24,7 @@ function ITEM:ApplyLocalizedText()
 end
 
 function ITEM:SetActive( value )
-	self.Active = value and true or false
+	self.Active = value == true
 end
 
 function ITEM:Paint( w, h )

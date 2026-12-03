@@ -9,8 +9,6 @@ local Store = {
 	Language = "en",
 	Games = {},
 	InGame = false,
-
-
 	ServerSource = "internet",
 	Servers = {},
 	ServerSelected = nil,
@@ -72,10 +70,6 @@ local Store = {
 	}
 }
 
-local function Broadcast( event, ... )
-	GModMenuEvents.Broadcast( event, ... )
-end
-
 function Store.SetVersion( value )
 	Store.Version = value or "0"
 end
@@ -88,42 +82,42 @@ function Store.SetProblems( count, severity )
 
 	Store.ProblemCount = count or 0
 	Store.ProblemSeverity = severity or 0
-	Broadcast( "ProblemsChanged", Store.ProblemCount, Store.ProblemSeverity )
+	GModMenuEvents.Broadcast( "ProblemsChanged", Store.ProblemCount, Store.ProblemSeverity )
 
 end
 
 function Store.SetGamemodes( list )
 
 	Store.Gamemodes = list or {}
-	Broadcast( "GamemodesChanged", Store.Gamemodes )
+	GModMenuEvents.Broadcast( "GamemodesChanged", Store.Gamemodes )
 
 end
 
 function Store.SetGamemode( name )
 
 	Store.Gamemode = name or ""
-	Broadcast( "GamemodeChanged", Store.Gamemode )
+	GModMenuEvents.Broadcast( "GamemodeChanged", Store.Gamemode )
 
 end
 
 function Store.SetLanguages( list )
 
 	Store.Languages = list or {}
-	Broadcast( "LanguagesChanged", Store.Languages )
+	GModMenuEvents.Broadcast( "LanguagesChanged", Store.Languages )
 
 end
 
 function Store.SetLanguage( value )
 
 	Store.Language = value or "en"
-	Broadcast( "LanguageChanged", Store.Language )
+	GModMenuEvents.Broadcast( "LanguageChanged", Store.Language )
 
 end
 
 function Store.SetGames( list )
 
 	Store.Games = list or {}
-	Broadcast( "GamesChanged", Store.Games )
+	GModMenuEvents.Broadcast( "GamesChanged", Store.Games )
 
 end
 
@@ -131,15 +125,15 @@ function Store.SetGameMounted( game, mounted )
 
 	if ( !game ) then return end
 
-	game.mounted = mounted and true or false
-	Broadcast( "GamesChanged", Store.Games )
+	game.mounted = mounted == true
+	GModMenuEvents.Broadcast( "GamesChanged", Store.Games )
 
 end
 
 function Store.SetKinectAvailable( value )
 
-	Store.KinectAvailable = value and true or false
-	Broadcast( "KinectChanged", Store.KinectAvailable )
+	Store.KinectAvailable = value == true
+	GModMenuEvents.Broadcast( "KinectChanged", Store.KinectAvailable )
 
 end
 
@@ -153,7 +147,7 @@ end
 function Store.SetMaps( list )
 
 	Store.Maps = list or {}
-	Broadcast( "MapsChanged", Store.Maps )
+	GModMenuEvents.Broadcast( "MapsChanged", Store.Maps )
 
 end
 
@@ -161,7 +155,7 @@ function Store.SetMapSelection( map, category )
 
 	Store.Map = map or "gm_flatgrass"
 	Store.MapCategory = category or Store.MapCategory
-	Broadcast( "MapChanged", Store.Map, Store.MapCategory )
+	GModMenuEvents.Broadcast( "MapChanged", Store.Map, Store.MapCategory )
 
 end
 
@@ -175,7 +169,7 @@ end
 function Store.SetServerSettings( settings, silent )
 
 	Store.ServerSettings = settings or {}
-	if ( !silent ) then Broadcast( "ServerSettingsChanged", Store.ServerSettings ) end
+	if ( !silent ) then GModMenuEvents.Broadcast( "ServerSettingsChanged", Store.ServerSettings ) end
 
 end
 
@@ -183,56 +177,56 @@ function Store.SetNews( list )
 
 	Store.NewsList = list or {}
 	Store.CurrentNews = Store.NewsList[ 1 ]
-	Broadcast( "NewsChanged", Store.NewsList, Store.CurrentNews )
+	GModMenuEvents.Broadcast( "NewsChanged", Store.NewsList, Store.CurrentNews )
 
 end
 
 function Store.SetInGame( value )
 
-	Store.InGame = value and true or false
-	Broadcast( "InGameChanged", Store.InGame )
+	Store.InGame = value == true
+	GModMenuEvents.Broadcast( "InGameChanged", Store.InGame )
 
 end
 
 function Store.SetServerSource( value )
 	Store.ServerSource = value or "internet"
-	Broadcast( "ServerSourceChanged", Store.ServerSource )
+	GModMenuEvents.Broadcast( "ServerSourceChanged", Store.ServerSource )
 end
 
 function Store.SetServers( list )
 	Store.Servers = list or {}
-	Broadcast( "ServersChanged", Store.Servers )
+	GModMenuEvents.Broadcast( "ServersChanged", Store.Servers )
 end
 
 function Store.SetSelectedServer( address )
 	Store.ServerSelected = address
-	Broadcast( "ServerSelectionChanged", Store.ServerSelected )
+	GModMenuEvents.Broadcast( "ServerSelectionChanged", Store.ServerSelected )
 end
 
 function Store.SetServerPlayers( address, list )
 	Store.ServerPlayersAddress = address or ""
 	Store.ServerPlayers = list or {}
-	Broadcast( "ServerPlayersChanged", Store.ServerPlayersAddress, Store.ServerPlayers )
+	GModMenuEvents.Broadcast( "ServerPlayersChanged", Store.ServerPlayersAddress, Store.ServerPlayers )
 end
 
 function Store.SetServerGamemode( value )
 	Store.ServerGamemode = value or ""
-	Broadcast( "ServerViewChanged" )
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetServerSearch( value )
 	Store.ServerSearch = value or ""
-	Broadcast( "ServerViewChanged" )
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetServerSort( value )
 	Store.ServerSort = value or "rank"
-	Broadcast( "ServerViewChanged" )
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetServerGamemodeSort( value )
 	Store.ServerGamemodeSort = value or "players"
-	Broadcast( "ServerViewChanged" )
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetServerFilters( filters )
@@ -247,103 +241,103 @@ function Store.SetServerFilters( filters )
 		end
 	end
 	Store.ServerFilters = value
-	Broadcast( "ServerViewChanged" )
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetServerRefreshing( value )
-	Store.ServerRefreshing = value and true or false
-	Broadcast( "ServerViewChanged" )
+	Store.ServerRefreshing = value == true
+	GModMenuEvents.Broadcast( "ServerViewChanged" )
 end
 
 function Store.SetAddons( list )
 	Store.Addons = list or {}
-	Broadcast( "AddonsChanged", Store.Addons )
+	GModMenuEvents.Broadcast( "AddonsChanged", Store.Addons )
 end
 
 function Store.SetAddonCategory( value )
 	Store.AddonCategory = value or "subscribed"
-	Broadcast( "AddonViewChanged" )
+	GModMenuEvents.Broadcast( "AddonViewChanged" )
 end
 
 function Store.SetAddonSearch( value )
 	Store.AddonSearch = value or ""
-	Broadcast( "AddonViewChanged" )
+	GModMenuEvents.Broadcast( "AddonViewChanged" )
 end
 
 function Store.SetAddonSort( value )
 	Store.AddonSort = value or "added"
-	Broadcast( "AddonViewChanged" )
+	GModMenuEvents.Broadcast( "AddonViewChanged" )
 end
 
 function Store.SetSelectedAddon( id )
 	Store.AddonSelected = id
-	Broadcast( "AddonSelectionChanged", Store.AddonSelected )
+	GModMenuEvents.Broadcast( "AddonSelectionChanged", Store.AddonSelected )
 end
 
 function Store.SetDupes( list, total )
 	Store.Dupes = list or {}
 	Store.DupeTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Dupes ) )
-	Broadcast( "DupesChanged", Store.Dupes )
+	GModMenuEvents.Broadcast( "DupesChanged", Store.Dupes )
 end
 
 function Store.SetDupeCategory( value )
 	Store.DupeCategory = value or "local"
 	Store.DupePage = 1
 	Store.DupeTotal = 0
-	Broadcast( "DupeViewChanged" )
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
 end
 
 function Store.SetDupePage( value )
 	Store.DupePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-	Broadcast( "DupeViewChanged" )
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
 end
 
 function Store.SetDupePageSize( value )
 	Store.DupePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-	Broadcast( "DupeViewChanged" )
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
 end
 
 function Store.SetDupeLoading( value )
-	Store.DupeLoading = value and true or false
-	Broadcast( "DupeViewChanged" )
+	Store.DupeLoading = value == true
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
 end
 
 function Store.SetSelectedDupe( id )
 	Store.DupeSelected = id
-	Broadcast( "DupeSelectionChanged", Store.DupeSelected )
+	GModMenuEvents.Broadcast( "DupeSelectionChanged", Store.DupeSelected )
 end
 
 function Store.SetSaves( list, total )
 	Store.Saves = list or {}
 	Store.SaveTotal = math.max( 0, math.floor( tonumber( total ) or #Store.Saves ) )
-	Broadcast( "SavesChanged", Store.Saves )
+	GModMenuEvents.Broadcast( "SavesChanged", Store.Saves )
 end
 
 function Store.SetSaveCategory( value )
 	Store.SaveCategory = value or "local"
 	Store.SavePage = 1
 	Store.SaveTotal = 0
-	Broadcast( "SaveViewChanged" )
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
 end
 
 function Store.SetSavePage( value )
 	Store.SavePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-	Broadcast( "SaveViewChanged" )
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
 end
 
 function Store.SetSavePageSize( value )
 	Store.SavePageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-	Broadcast( "SaveViewChanged" )
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
 end
 
 function Store.SetSaveLoading( value )
-	Store.SaveLoading = value and true or false
-	Broadcast( "SaveViewChanged" )
+	Store.SaveLoading = value == true
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
 end
 
 function Store.SetSelectedSave( id )
 	Store.SaveSelected = id
-	Broadcast( "SaveSelectionChanged", Store.SaveSelected )
+	GModMenuEvents.Broadcast( "SaveSelectionChanged", Store.SaveSelected )
 end
 
 function Store.FindServer( address )

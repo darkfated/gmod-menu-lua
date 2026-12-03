@@ -68,7 +68,7 @@ end
 function ROW:SetServer( server, selected )
 
 	self.Server = server
-	self.Selected = selected and true or false
+	self.Selected = selected == true
 
 end
 
@@ -126,7 +126,7 @@ function ROW:Paint( w, h )
 	right = favX - gap
 
 	local lockW = 14
-	local hasLock = server.pass and true or false
+	local hasLock = server.pass == true
 	local lockX = right - lockW
 	if ( hasLock ) then right = lockX - gap end
 

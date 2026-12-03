@@ -16,7 +16,7 @@ end
 function TILE:SetDupe( dupe, selected )
 	self.Dupe = dupe
 	self.Icon = dupe && GModMenuDupesBrowser.GetIcon( dupe.id )
-	self.Selected = selected && true || false
+	self.Selected = selected == true
 end
 
 function TILE:GetChipText()
@@ -36,7 +36,7 @@ function TILE:Paint( w, h )
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	GModMenuDupesBrowser.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
+	GModMenuAssets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 	local chipText = self:GetChipText()
 	if ( chipText != "" ) then
@@ -103,7 +103,8 @@ function PANEL:Init()
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	self.Pagination = vgui.Create( "GModMenuDupesPagination", self )
+	self.Pagination = vgui.Create( "GModMenuPagination", self )
+	self.Pagination:SetBrowser( GModMenuDupesBrowser )
 
 	self.Tiles = {}
 	self.OnSelect = nil
@@ -147,7 +148,7 @@ function PANEL:Refresh()
 
 	GModMenuDupesBrowser.SetPageSize( capacity )
 
-	local list = GModMenuDupesBrowser.GetVisibleDupes()
+	local list = GModMenuDupesBrowser.GetVisible()
 	local total = GModMenuStore.DupeTotal
 	self:SetHeaderText( language.GetPhrase( "dupes." .. GModMenuStore.DupeCategory ) )
 	self:SetHeaderBadge( total .. " " .. language.GetPhrase( "dupes" ) )
@@ -158,7 +159,13 @@ function PANEL:Refresh()
 		empty:SetSize( available, math.min( ng.MapRowHeight, availableH ) )
 		empty:SetPos( pad, 0 )
 		empty.Paint = function( _, w, h )
-			local key = GModMenuStore.DupeLoading && "dupes.loading" || ( disabled && "ugc.disabled" || "dupes.none" )
+			local key = "dupes.none"
+			if ( GModMenuStore.DupeLoading ) then
+				key = "dupes.loading"
+			elseif ( disabled ) then
+				key = "ugc.disabled"
+			end
+
 			draw.SimpleText( language.GetPhrase( key ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		end
 		self.Scroll:GetCanvas():SetTall( math.min( ng.MapRowHeight, availableH ) + pad )

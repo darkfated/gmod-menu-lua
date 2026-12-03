@@ -32,7 +32,7 @@ function PANEL:SetLabelText( text )
 end
 
 function PANEL:SetChecked( value )
-	self.Checked = value and true or false
+	self.Checked = value == true
 end
 
 function PANEL:IsChecked()

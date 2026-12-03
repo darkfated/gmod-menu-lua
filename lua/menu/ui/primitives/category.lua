@@ -84,7 +84,7 @@ end
 
 function CATEGORY:SetExpandedState( value )
 
-	self.Expanded = value and true or false
+	self.Expanded = value == true
 	self:InvalidateLayout( true )
 
 end

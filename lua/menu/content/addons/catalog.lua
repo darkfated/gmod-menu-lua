@@ -14,7 +14,7 @@ end
 function TILE:SetAddon( addon, selected )
 	self.Addon = addon
 	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id )
-	self.Selected = selected && true || false
+	self.Selected = selected == true
 end
 
 function TILE:GetStatusText()
@@ -36,7 +36,7 @@ function TILE:Paint( w, h )
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	GModMenuAddonsBrowser.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
+	GModMenuAssets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 	local chipText = self:GetStatusText()
 	if ( chipText != "" ) then
@@ -118,7 +118,7 @@ end
 function PANEL:Refresh()
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local list = GModMenuAddonsBrowser.GetVisibleAddons()
+	local list = GModMenuAddonsBrowser.GetVisible()
 	local key = self:CategoryTitleKey()
 
 	self:SetHeaderText( language.GetPhrase( key ) )

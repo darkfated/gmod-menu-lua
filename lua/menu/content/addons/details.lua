@@ -1,5 +1,8 @@
 local function RemoveLabel( addon )
-	return addon && addon.source == "ugc" && "Remove addon" || "Uninstall addon"
+
+	if ( addon && addon.source == "ugc" ) then return "Remove addon" end
+	return "Uninstall addon"
+
 end
 
 local PANEL = {}
@@ -63,10 +66,20 @@ function PANEL:AddonRows()
 	local addon = self.Addon
 	if ( !addon ) then return {} end
 
+	local updated = addon.added
+	if ( addon.updated > 0 ) then updated = addon.updated end
+
+	local source = addon.wsid
+	if ( addon.localFile ) then
+		source = "GMA"
+	elseif ( addon.source == "ugc" ) then
+		source = language.GetPhrase( "addons.downloaded_ugc" )
+	end
+
 	local rows = {
 		{ label = language.GetPhrase( "addons.size" ), value = string.format( "%.1f MB", addon.size / 1048576 ) },
-		{ label = language.GetPhrase( "addons.update_date" ), value = os.date( "%Y-%m-%d", addon.updated > 0 && addon.updated or addon.added ) },
-		{ label = language.GetPhrase( "steam_workshop" ), value = addon.source == "ugc" && language.GetPhrase( "addons.downloaded_ugc" ) || ( addon.localFile && "GMA" || addon.wsid ) }
+		{ label = language.GetPhrase( "addons.update_date" ), value = os.date( "%Y-%m-%d", updated ) },
+		{ label = language.GetPhrase( "steam_workshop" ), value = source }
 	}
 
 	if ( addon.author && addon.author != "" ) then table.insert( rows, { label = "Author", value = addon.author } ) end
@@ -148,11 +161,17 @@ end
 
 function PANEL:Refresh()
 	local addon = self.Addon
-	self.Toggle:SetButtonText( addon && addon.mounted && "Disable addon" || "Enable addon" )
+
+	local toggleText = "Enable addon"
+	if ( addon && addon.mounted ) then toggleText = "Disable addon" end
+	self.Toggle:SetButtonText( toggleText )
 	self.Remove:SetButtonText( RemoveLabel( addon ) )
 
 	local pending = GModMenuAddonsBrowser.PendingCount()
-	self.Apply:SetButtonText( pending > 0 && ( "Apply changes (" .. pending .. ")" ) || "Apply changes" )
+	local applyText = "Apply changes"
+	if ( pending > 0 ) then applyText = "Apply changes (" .. pending .. ")" end
+
+	self.Apply:SetButtonText( applyText )
 	self.Apply:SetDisabled( pending == 0 )
 
 	local blocked = GModMenuAddonsBrowser.WorkshopDisabled()
@@ -236,17 +255,22 @@ function PANEL:Paint( w, h )
 
 	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
 	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuAddonsBrowser.DrawPreview( GModMenuAddonsBrowser.GetIcon( addon.id ), previewX, pad, previewSize )
+	GModMenuAssets.DrawPreview( GModMenuAddonsBrowser.GetIcon( addon.id ), previewX, pad, previewSize )
 
 	local titleY = pad + previewSize + ng.ControlGap
-	local status = addon.localFile && "GMA" || ( addon.mounted && "ON" || "OFF" )
+
+	local status = addon.mounted && "ON" || "OFF"
+	if ( addon.localFile ) then status = "GMA" end
 	if ( addon.pending && !addon.localFile ) then status = status .. "*" end
+
 	local chipFont = t.Fonts.Body
 	local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
 	local chipFill = ng.Category
 	local chipTextColor = ng.Text
+
 	if ( status != "GMA" ) then
-		chipFill = string.sub( status, 1, 2 ) == "ON" && cfg.StatusOn || cfg.StatusOff
+		chipFill = cfg.StatusOff
+		if ( addon.mounted ) then chipFill = cfg.StatusOn end
 		chipTextColor = t.Colors.White
 	end
 	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )

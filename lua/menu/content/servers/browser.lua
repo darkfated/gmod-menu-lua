@@ -39,10 +39,6 @@ local function QueueFlush()
 	end )
 end
 
-local function ToBool( value )
-	return value == true || value == "1" || value == "true"
-end
-
 local function Number( value )
 	return tonumber( value ) or 0
 end
@@ -100,12 +96,12 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 		players = humanPlayers,
 		maxplayers = slots,
 		botplayers = bots,
-		pass = ToBool( pass ),
+		pass = pass == true,
 		lastplayed = Number( lastplayed ),
 		flag = flag,
 		category = category,
 		workshopid = workshopid,
-		isAnon = ToBool( isAnon ),
+		isAnon = isAnon == true,
 		version = version,
 		version_c = versionState,
 		favorite = serverlist.IsServerFavorite( address ),

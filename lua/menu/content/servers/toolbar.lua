@@ -100,9 +100,15 @@ function PANEL:ApplyFrame( x, y, w, h )
 	local refreshLabel = language.GetPhrase( "servers_refresh" )
 	local stopLabel = language.GetPhrase( "servers_stoprefresh" )
 	local refreshW = math.Clamp( math.max( GModMenuLayout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( stopLabel, t.Fonts.Control ) ) + ng.HeaderInset * 2, 132, 196 )
-	local sortW = self.ShowSort && math.Clamp( refreshW, 132, 180 ) || 0
-	local filterW = self.ShowFilters && math.Clamp( refreshW, 132, 180 ) || 0
-	local controlCount = 1 + ( self.ShowSort && 1 || 0 ) + ( self.ShowFilters && 1 || 0 )
+	local sortW = 0
+	if ( self.ShowSort ) then sortW = math.Clamp( refreshW, 132, 180 ) end
+
+	local filterW = 0
+	if ( self.ShowFilters ) then filterW = math.Clamp( refreshW, 132, 180 ) end
+
+	local controlCount = 1
+	if ( self.ShowSort ) then controlCount = controlCount + 1 end
+	if ( self.ShowFilters ) then controlCount = controlCount + 1 end
 	local searchW = math.max( 80, usable - refreshW - sortW - filterW - gap * controlCount )
 
 	local rowH = math.min( ng.Row, h )

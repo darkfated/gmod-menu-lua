@@ -61,9 +61,21 @@ function PANEL:SaveRows()
 	local save = self.Save
 	if ( !save ) then return {} end
 
-	local sourceValue = save.localFile && save.file || ( save.wsid != "" && save.wsid || language.GetPhrase( "steam_workshop" ) )
-	local author = save.author != "" && save.author || ( save.localFile && language.GetPhrase( "saves.local" ) || language.GetPhrase( "steam_workshop" ) )
-	local map = save.map != "" && save.map || language.GetPhrase( "saves.noneonmap" )
+	local sourceValue = language.GetPhrase( "steam_workshop" )
+	if ( save.localFile ) then
+		sourceValue = save.file
+	elseif ( save.wsid != "" ) then
+		sourceValue = save.wsid
+	end
+
+	local author = save.author
+	if ( author == "" ) then
+		author = language.GetPhrase( "steam_workshop" )
+		if ( save.localFile ) then author = language.GetPhrase( "saves.local" ) end
+	end
+
+	local map = save.map
+	if ( !map || map == "" ) then map = language.GetPhrase( "saves.noneonmap" ) end
 
 	return {
 		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
@@ -242,7 +254,7 @@ function PANEL:Paint( w, h )
 
 	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
 	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuSavesBrowser.DrawPreview( GModMenuSavesBrowser.GetIcon( save.id ), previewX, pad, previewSize )
+	GModMenuAssets.DrawPreview( GModMenuSavesBrowser.GetIcon( save.id ), previewX, pad, previewSize )
 
 	local titleY = pad + previewSize + ng.ControlGap
 	local status = save.localFile && "LOCAL" || "WS"

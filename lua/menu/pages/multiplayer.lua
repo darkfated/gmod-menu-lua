@@ -46,7 +46,7 @@ function PANEL:Init()
 
 	self.Catalog.OnSelect = function( name )
 		GModMenuStore.SetServerGamemode( name )
-		if ( GModMenuLayout.GetNewGameMetrics( true ).narrow ) then
+		if ( GModMenuLayout.IsNarrowLayout() ) then
 			self.ShowRightPanel = false
 			self:InvalidateLayout( true )
 		end
@@ -54,7 +54,7 @@ function PANEL:Init()
 
 	self.List.OnSelect = function( address )
 		GModMenuStore.SetSelectedServer( address )
-		if ( GModMenuLayout.GetNewGameMetrics( true ).narrow ) then
+		if ( GModMenuLayout.IsNarrowLayout() ) then
 			self.ShowRightPanel = true
 			self:InvalidateLayout( true )
 		end
@@ -136,11 +136,11 @@ end
 
 function PANEL:LayoutPage()
 
-	local narrow = GModMenuLayout.GetNewGameMetrics( true ).narrow
+	local narrow = GModMenuLayout.IsNarrowLayout()
 	local inCatalog = GModMenuStore.ServerGamemode == ""
 	local showRightPanel = narrow && !inCatalog && self.ShowRightPanel
 	local showLeftPanel = !showRightPanel
-	local gm = GModMenuLayout.GetNewGameMetrics( !narrow || showRightPanel )
+	local gm = GModMenuLayout.GetContentMetrics( !narrow || showRightPanel )
 
 	self.Rail:SetVisible( showLeftPanel )
 	self.Catalog:SetVisible( showLeftPanel && inCatalog )
@@ -170,14 +170,7 @@ function PANEL:LayoutPage()
 
 	if ( self.Details:IsVisible() ) then
 		if ( showRightPanel ) then
-			local ng = GModMenuTheme.NewGame
-			local btnH = ng.ButtonHeight
-			local gap = ng.ControlGap
-			local btnW = math.max( 120, self.BackButton:GetContentWidth( ng.Pad ) )
-
-			self.BackButton:SetPos( gm.settingsX, gm.settingsY )
-			self.BackButton:SetSize( btnW, btnH )
-			self.Details:ApplyFrame( gm.settingsX, gm.settingsY + btnH + gap, gm.settingsW, math.max( 0, gm.settingsH - btnH - gap ) )
+			GModMenuLayout.ApplySidePanelFrame( self.Details, self.BackButton, gm )
 		else
 			self.Details:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
 		end

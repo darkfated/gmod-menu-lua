@@ -46,7 +46,7 @@ function Settings.Load()
 					text = option.text or option.name,
 					type = option.type,
 					value = convar:GetString(),
-					singleplayer = option.singleplayer and true or false
+					singleplayer = option.singleplayer == true
 				}
 			end
 		end

@@ -1,4 +1,4 @@
-// Support for old addons
+-- Support for old addons
 
 function GetMapList()
 	return GModMenuStore.Maps

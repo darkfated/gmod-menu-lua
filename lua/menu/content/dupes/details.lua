@@ -60,8 +60,18 @@ function PANEL:DupeRows()
 	local dupe = self.Dupe
 	if ( !dupe ) then return {} end
 
-	local sourceValue = dupe.localFile && dupe.file || ( dupe.wsid != "" && dupe.wsid || language.GetPhrase( "steam_workshop" ) )
-	local author = dupe.author != "" && dupe.author || ( dupe.localFile && language.GetPhrase( "dupes.local" ) || language.GetPhrase( "steam_workshop" ) )
+	local sourceValue = language.GetPhrase( "steam_workshop" )
+	if ( dupe.localFile ) then
+		sourceValue = dupe.file
+	elseif ( dupe.wsid != "" ) then
+		sourceValue = dupe.wsid
+	end
+
+	local author = dupe.author
+	if ( author == "" ) then
+		author = language.GetPhrase( "steam_workshop" )
+		if ( dupe.localFile ) then author = language.GetPhrase( "dupes.local" ) end
+	end
 
 	return {
 		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
@@ -230,7 +240,7 @@ function PANEL:Paint( w, h )
 
 	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
 	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuDupesBrowser.DrawPreview( GModMenuDupesBrowser.GetIcon( dupe.id ), previewX, pad, previewSize )
+	GModMenuAssets.DrawPreview( GModMenuDupesBrowser.GetIcon( dupe.id ), previewX, pad, previewSize )
 
 	local titleY = pad + previewSize + ng.ControlGap
 	local status = dupe.localFile && "LOCAL" || "WS"

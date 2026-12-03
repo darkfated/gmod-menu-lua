@@ -1,12 +1,7 @@
 local Catalog = {}
 
 local function SupportsMenuSystem( value )
-
-	if ( value == true || value == 1 ) then return true end
-	if ( isstring( value ) ) then return value == "true" || value == "1" end
-
-	return false
-
+	return value == true || value == 1 || value == "true" || value == "1"
 end
 
 function Catalog.Load()
@@ -31,13 +26,7 @@ function Catalog.Load()
 	table.sort( list, function( a, b ) return a.name < b.name end )
 
 	GModMenuStore.SetGamemodes( list )
-	Catalog.ApplyActive( engine.ActiveGamemode() )
-
-end
-
-function Catalog.ApplyActive( name )
-
-	GModMenuStore.SetGamemode( name )
+	GModMenuStore.SetGamemode( engine.ActiveGamemode() )
 
 end
 
@@ -45,7 +34,7 @@ function Catalog.Select( name )
 
 	if ( !name || name == "" ) then return end
 
-	Catalog.ApplyActive( name )
+	GModMenuStore.SetGamemode( name )
 	RunConsoleCommand( "gamemode", name )
 
 end

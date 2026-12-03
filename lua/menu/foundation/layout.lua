@@ -100,21 +100,25 @@ function Layout.GetMetrics()
 
 end
 
-function Layout.GetNewGameMetrics( showSettings )
+function Layout.IsNarrowLayout()
+	return ScrW() <= 800 || ScrH() <= 600
+end
+
+function Layout.GetContentMetrics( showSidePanel )
 
 	local m = Layout.GetMetrics()
 	local t = GModMenuTheme.NewGame
 
-	local narrow = ScrW() <= 800 || ScrH() <= 600
+	local narrow = Layout.IsNarrowLayout()
 	local top = t.Edge
 	local height = math.max( 160, SnapEven( m.screenHeight - m.bottomInset - t.Edge ) )
-	local settingsW = showSettings && t.SettingsWidth || 0
+	local settingsW = showSidePanel && t.SettingsWidth || 0
 	local categoryW = t.CategoryWidth
 	local pad = t.Pad
 	local minRowW = t.MapRowMinWidth + pad * 2
 
 	if ( narrow ) then
-		if ( showSettings ) then
+		if ( showSidePanel ) then
 			settingsW = m.screenWidth - t.Edge * 2
 			categoryW = 0
 		else
@@ -148,7 +152,6 @@ function Layout.GetNewGameMetrics( showSettings )
 		pad = pad,
 		row = t.Row,
 		narrow = narrow,
-		showSettings = settingsW > 0,
 		mapX = t.Edge,
 		mapY = top,
 		mapW = mapW,
@@ -169,6 +172,19 @@ function Layout.GetNewGameMetrics( showSettings )
 		mapRowH = t.MapRowHeight,
 		mapRowGap = t.MapRowGap
 	}
+
+end
+
+function Layout.ApplySidePanelFrame( panel, backButton, metrics )
+
+	local ng = GModMenuTheme.NewGame
+	local buttonHeight = ng.ButtonHeight
+	local gap = ng.ControlGap
+	local buttonWidth = math.max( 120, backButton:GetContentWidth( ng.Pad ) )
+
+	backButton:SetPos( metrics.settingsX, metrics.settingsY )
+	backButton:SetSize( buttonWidth, buttonHeight )
+	panel:ApplyFrame( metrics.settingsX, metrics.settingsY + buttonHeight + gap, metrics.settingsW, math.max( 0, metrics.settingsH - buttonHeight - gap ) )
 
 end
 

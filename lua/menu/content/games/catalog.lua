@@ -1,13 +1,5 @@
 local Catalog = {}
 
-local function ToBool( value )
-
-	if ( value == 1 || value == true || value == "1" || value == "true" ) then return true end
-
-	return false
-
-end
-
 function Catalog.Load()
 
 	local list = {}
@@ -23,9 +15,9 @@ function Catalog.Load()
 				depot = game.depot,
 				folder = game.folder,
 				title = game.title or game.folder or id,
-				mounted = ToBool( game.mounted ),
-				installed = ToBool( game.installed ),
-				owned = ToBool( game.owned )
+				mounted = game.mounted == true,
+				installed = game.installed == true,
+				owned = game.owned == true
 			} )
 		end
 	end

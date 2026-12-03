@@ -1,6 +1,7 @@
 local PAGE_WINDOW = 6
 
 local function MakeButton( parent, text, enabled, action )
+
 	local button = vgui.Create( "GModMenuButton", parent )
 	button:UsePopupStyle( true )
 	button:SetFont( GModMenuTheme.Fonts.Control )
@@ -8,25 +9,39 @@ local function MakeButton( parent, text, enabled, action )
 	button:SetButtonText( text )
 	button:SetDisabled( !enabled )
 	button.Action = action
+
 	table.insert( parent.Buttons, button )
 	return button
+
 end
 
 local PANEL = {}
 
 function PANEL:Init()
+
 	self:SetMouseInputEnabled( true )
 	self.Buttons = {}
 	self.LabelText = ""
 	self.LabelX = 0
+
+end
+
+function PANEL:SetBrowser( browser )
+
+	self.Browser = browser
+	self:Refresh()
+
 end
 
 function PANEL:PreferredHeight()
+
 	if ( #self.Buttons <= 0 ) then return 0 end
 	return GModMenuTheme.NewGame.Row
+
 end
 
 function PANEL:Refresh()
+
 	for _, button in ipairs( self.Buttons ) do
 		if ( IsValid( button ) ) then button:Remove() end
 	end
@@ -34,15 +49,18 @@ function PANEL:Refresh()
 	self.Buttons = {}
 	self.LabelText = ""
 
-	local page = GModMenuSavesBrowser.GetPage()
-	local totalPages = GModMenuSavesBrowser.GetTotalPages()
+	local browser = self.Browser
+	if ( !browser ) then return end
+
+	local page = browser.GetPage()
+	local totalPages = browser.GetTotalPages()
 	if ( totalPages <= 0 ) then return end
 
 	self.LabelText = page .. "/" .. totalPages
 
 	local previous = math.max( 1, page - 1 )
 	local following = math.min( totalPages, page + 1 )
-	MakeButton( self, "<", page > 1, function() GModMenuSavesBrowser.SetPage( previous ) end )
+	MakeButton( self, "<", page > 1, function() browser.SetPage( previous ) end )
 
 	local first = math.floor( ( page - 1 ) / PAGE_WINDOW ) * PAGE_WINDOW + 1
 	local last = math.min( first + PAGE_WINDOW - 1, totalPages )
@@ -50,15 +68,17 @@ function PANEL:Refresh()
 	for number = first, last do
 		local target = number
 		local button = MakeButton( self, tostring( target ), true, function()
-			GModMenuSavesBrowser.SetPage( target )
+			browser.SetPage( target )
 		end )
 		button.Active = target == page
 	end
 
-	MakeButton( self, ">", page < totalPages, function() GModMenuSavesBrowser.SetPage( following ) end )
+	MakeButton( self, ">", page < totalPages, function() browser.SetPage( following ) end )
+
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
+
 	local t = GModMenuTheme
 	local gap = t.Spacing.S
 	local rowH = math.min( t.NewGame.Row, h )
@@ -71,6 +91,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 	local widths = {}
 	local buttonsW = 0
+
 	for id, button in ipairs( self.Buttons ) do
 		local width = math.ceil( button:GetContentWidth( t.Nav.ButtonPadX + t.Spacing.S ) )
 		widths[ id ] = width
@@ -89,12 +110,16 @@ function PANEL:ApplyFrame( x, y, w, h )
 	end
 
 	self.LabelX = buttonX + labelGap - gap
+
 end
 
 function PANEL:Paint( w, h )
+
 	if ( self.LabelText == "" ) then return end
+
 	local t = GModMenuTheme
 	draw.SimpleText( self.LabelText, t.Fonts.Control, self.LabelX, h / 2, t.Colors.White, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+
 end
 
-vgui.Register( "GModMenuSavesPagination", PANEL, "EditablePanel" )
+vgui.Register( "GModMenuPagination", PANEL, "EditablePanel" )

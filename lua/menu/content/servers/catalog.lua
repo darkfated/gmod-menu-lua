@@ -17,7 +17,7 @@ end
 function ROW:SetData( entry, active )
 
 	self.Entry = entry
-	self.Active = active and true or false
+	self.Active = active == true
 	self.Name = entry && entry.name or ""
 	self.Title = tostring( entry && ( entry.title or entry.name ) || self.Name )
 	self.Count = entry && entry.count or 0
