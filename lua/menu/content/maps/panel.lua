@@ -12,7 +12,7 @@ local function DrawThumbnail( row, x, y, size )
 
 	if ( mat ) then
 		local mw, mh = GModMenuAssets.GetSize( mat )
-		if ( mw && mh ) then
+		if ( mw > 0 && mh > 0 ) then
 			local scale = math.max( size / mw, size / mh )
 			local sw, sh = size / scale, size / scale
 			local u1 = ( mw - sw ) / ( mw * 2 )

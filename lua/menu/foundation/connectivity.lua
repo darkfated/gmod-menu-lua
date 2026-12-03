@@ -54,19 +54,23 @@ BindPanelMethod( "ProblemsChanged", "ProblemsPanelRefresh", "Problems", "Refresh
 BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
 
+GModMenuEvents.Listen( "GamemodeChanged", "BackdropApplyGamemode", function( name )
+
+	GModMenuBackdrop.ReloadSet( name )
+
+end )
+
 GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
 
-	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuBackdrop.ShowMap( map ) end
+	if ( GModMenuPages.GetActiveName() != "newgame" ) then return end
+	if ( !GModMenuBackdrop.ShowMap( map, "none" ) && GModMenuBackdrop.MapName ) then GModMenuBackdrop.ShowMenu( "none" ) end
 
 end )
 
 GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
 
-	if ( name == "newgame" ) then
-		GModMenuBackdrop.ShowMap( GModMenuStore.Map )
-	else
-		GModMenuBackdrop.ClearMapOverride()
-	end
+	if ( name == "newgame" && GModMenuBackdrop.ShowMap( GModMenuStore.Map, "none" ) ) then return end
+	if ( GModMenuBackdrop.MapName ) then GModMenuBackdrop.ShowMenu( "none" ) end
 
 end )
 

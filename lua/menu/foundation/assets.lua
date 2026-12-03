@@ -61,7 +61,9 @@ function Assets.DrawPreview( mat, x, y, size )
 
 	if ( !Assets.IsMaterialReady( mat ) || size <= 0 ) then return end
 
-	local aspect = Assets.GetAspectRatio( mat ) or 1
+	local aspect = Assets.GetAspectRatio( mat )
+	if ( aspect <= 0 ) then return end
+
 	local u1, v1, u2, v2 = 0, 0, 1, 1
 
 	if ( aspect > 1 ) then
@@ -162,11 +164,14 @@ end
 
 function Assets.GetSize( mat )
 
+	if ( !mat ) then return 0, 0 end
+
 	local cached = sizeCache[ mat ]
 	if ( cached ) then return cached.w, cached.h end
 
 	local w, h = mat:Width(), mat:Height()
-	sizeCache[ mat ] = { w = w, h = h }
+	if ( w > 0 && h > 0 ) then sizeCache[ mat ] = { w = w, h = h } end
+
 	return w, h
 
 end
@@ -174,9 +179,9 @@ end
 function Assets.GetAspectRatio( mat )
 
 	local matW, matH = Assets.GetSize( mat )
-	if ( matH > 0 ) then return matW / matH end
+	if ( matW > 0 && matH > 0 ) then return matW / matH end
 
-	return 1.777
+	return 0
 
 end
 

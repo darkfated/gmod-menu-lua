@@ -19,9 +19,7 @@ function PANEL:Init()
 
 	self.Background = vgui.Create( "GModMenuBackground", self )
 	self.Background:SetZPos( -30 )
-	self.Background:SetFill( GModMenuBackdrop.GetFill() )
-	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
-	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+	self.Background:SetBackdrop()
 
 	self.PageHost = vgui.Create( "EditablePanel", self )
 	self.PageHost:SetZPos( -10 )
@@ -74,9 +72,7 @@ end
 function PANEL:RefreshAllData()
 
 	GModMenuBackdrop.ReloadSet()
-	self.Background:SetFill( GModMenuBackdrop.GetFill() )
-	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
-	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+	self.Background:SetBackdrop()
 	GModMenuGamemodeCatalog.Load()
 	GModMenuLanguageCatalog.Load()
 	GModMenuGameCatalog.Load()
@@ -158,8 +154,7 @@ function PANEL:Think()
 
 	if ( GModMenuBackdrop.HasAnimationOwner( "root" ) ) then
 		GModMenuBackdrop.Advance()
-		self.Background:SetFill( GModMenuBackdrop.GetFill() )
-		self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+		self.Background:SetBackdrop()
 	end
 	self:PollEngineState()
 

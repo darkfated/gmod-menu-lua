@@ -31,6 +31,17 @@ local function IsCustomURL( url )
 
 end
 
+local function CacheBust( url )
+
+	if ( string.sub( url, 1, 4 ) != "http" ) then return url end
+
+	local separator = "?"
+	if ( string.find( url, "?", 1, true ) ) then separator = "&" end
+
+	return url .. separator .. "reload=" .. os.time()
+
+end
+
 function CARD:Paint( w, h )
 
 	local panel = self:GetParent()
@@ -105,9 +116,7 @@ function PANEL:Init()
 
 	self.Background = vgui.Create( "GModMenuBackground", self )
 	self.Background:SetZPos( 0 )
-	self.Background:SetFill( GModMenuBackdrop.GetFill() )
-	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
-	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+	self.Background:SetBackdrop()
 
 	self.Card = vgui.Create( "GModMenuLoadingCard", self )
 	self.Card:SetZPos( 10 )
@@ -154,16 +163,21 @@ end
 
 function PANEL:RefreshBackground()
 
-	if ( self.MapName == "" || !self.IconMaterial ) then
-		GModMenuBackdrop.ClearMapOverride()
-	else
-		GModMenuBackdrop.ShowMap( self.MapName )
+	if ( self.MapName == "" || !GModMenuBackdrop.ShowMap( self.MapName, "none" ) ) then
+		if ( GModMenuBackdrop.MapName ) then GModMenuBackdrop.ShowMenu( "none" ) end
 	end
 
-	self.Background:SetFill( GModMenuBackdrop.GetFill() )
-	self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
-	self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+	self.Background:SetBackdrop()
 	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then self.Background:SetVisible( true ) end
+
+end
+
+function PANEL:ClearURL()
+
+	self.WebURL = nil
+	self.Card:SetVisible( true )
+
+	if ( IsValid( self.Web ) ) then self.Web:SetVisible( false ) end
 
 end
 
@@ -175,6 +189,7 @@ function PANEL:ShowURL( url, force )
 	if ( IsValid( self.Web ) && !force && self.WebURL == url && self.Web:IsVisible() ) then return end
 
 	self.ServerURL = url
+	self.WebURL = url
 
 	if ( !IsValid( self.Web ) ) then
 		self.Web = vgui.Create( "HTML", self )
@@ -184,11 +199,7 @@ function PANEL:ShowURL( url, force )
 		self:PerformLayout()
 	end
 
-	if ( self.WebURL != url ) then
-		self.Web:OpenURL( url )
-		self.WebURL = url
-	end
-
+	self.Web:OpenURL( CacheBust( url ) )
 	self.Web:SetVisible( true )
 
 	self.Card:SetVisible( false )
@@ -206,7 +217,7 @@ function PANEL:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visible
 	self.ServerMap = Normalize( mapName )
 	if ( self.ServerMap == "" ) then self.ServerMap = self.MapName end
 
-	if ( self.ServerMap != self.MapName ) then self:SetMap( self.ServerMap ) end
+	if ( self.ServerMap != "" ) then self:SetMap( self.ServerMap ) end
 
 	self.Gamemode = Normalize( gamemode )
 	self.NiceGamemode = self.Gamemode
@@ -247,8 +258,13 @@ function PANEL:OnDeactivate()
 
 	self.Card:SetVisible( true )
 	self.Background:SetVisible( true )
-	if ( GModMenuPages.GetActiveName() == "newgame" ) then GModMenuPages.Show( "main" ) end
-	GModMenuBackdrop.ClearMapOverride()
+
+	if ( GModMenuPages.GetActiveName() == "newgame" ) then
+		GModMenuPages.Show( "main" )
+	elseif ( GModMenuBackdrop.MapName ) then
+		GModMenuBackdrop.ShowMenu( "none" )
+	end
+
 	self:SetVisible( false )
 	system.FlashWindow()
 
@@ -274,9 +290,7 @@ function PANEL:Think()
 
 	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
 		GModMenuBackdrop.Advance()
-		self.Background:SetFill( GModMenuBackdrop.GetFill() )
-		self.Background:SetGradient( GModMenuBackdrop.GetGradient() )
-		self.Background:SetLayers( GModMenuBackdrop.GetLayers() )
+		self.Background:SetBackdrop()
 	end
 
 	if ( self.CheckedSingleplayer || !IsHostingGame() ) then return end
@@ -321,6 +335,7 @@ function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers
 
 	local panel = GetPanel()
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
+	panel:ClearURL()
 
 	if ( maxPlayers > 1 && IsCustomURL( serverURL ) ) then
 		local cvar = GetConVar( "cl_enable_loadingurl" )
@@ -341,13 +356,8 @@ function Loading.Prepare( mapName, maxPlayers )
 	local players = maxPlayers or GModMenuStore.MaxPlayers
 	local panel = GetPanel()
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
+	panel:ClearURL()
 
-	if ( IsValid( panel.Web ) ) then
-		panel.Web:SetVisible( false )
-		panel.WebURL = nil
-	end
-
-	panel.Card:SetVisible( true )
 	panel.Background:SetVisible( true )
 
 	panel:SetMap( mapName )

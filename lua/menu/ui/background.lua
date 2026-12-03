@@ -5,10 +5,13 @@ local function MakeLayer( materialAsset, transform )
 
 	transform = transform or {}
 
+	local aspectRatio = tonumber( transform.AspectRatio )
+	if ( !aspectRatio || aspectRatio <= 0 ) then aspectRatio = GModMenuAssets.GetAspectRatio( materialAsset ) end
+
 	return {
 		Material = materialAsset,
-		AspectRatio = tonumber( transform.AspectRatio ) or GModMenuAssets.GetAspectRatio( materialAsset ),
-		Size = tonumber( transform.Size ) or 1,
+		AspectRatio = aspectRatio,
+		Zoom = tonumber( transform.Zoom ) or 1,
 		Angle = tonumber( transform.Angle ) or 0,
 		Alpha = tonumber( transform.Alpha ) or 255
 	}
@@ -41,6 +44,14 @@ end
 function PANEL:SetGradient( materialAsset )
 
 	self.Gradient = materialAsset
+
+end
+
+function PANEL:SetBackdrop()
+
+	self:SetFill( GModMenuBackdrop.GetFill() )
+	self:SetGradient( GModMenuBackdrop.GetGradient() )
+	self:SetLayers( GModMenuBackdrop.GetLayers() )
 
 end
 
@@ -148,11 +159,24 @@ function PANEL:Paint( w, h )
 	if ( self.FillColor ) then draw.RoundedBox( self.FillRadius, 0, 0, w, h, self.FillColor ) end
 	if ( self.URL ) then return end
 
+	local panelAspect = w / math.max( 1, h )
+
 	for _, layer in ipairs( self.Layers ) do
+
+		local aspect = layer.AspectRatio
+		if ( !aspect || aspect <= 0 ) then aspect = panelAspect end
+
+		local radians = math.rad( layer.Angle )
+		local cos, sin = math.abs( math.cos( radians ) ), math.abs( math.sin( radians ) )
+		local drawW = math.max( w * cos + h * sin, ( w * sin + h * cos ) * aspect )
+		local drawH = drawW / aspect
+
+		drawW = drawW * layer.Zoom
+		drawH = drawH * layer.Zoom
 
 		surface.SetMaterial( layer.Material )
 		surface.SetDrawColor( 255, 255, 255, layer.Alpha )
-		surface.DrawTexturedRectRotated( w * 0.5, h * 0.5, h * layer.Size * layer.AspectRatio, h * layer.Size, layer.Angle )
+		surface.DrawTexturedRectRotated( w * 0.5, h * 0.5, drawW, drawH, layer.Angle )
 
 	end
 
