@@ -28,7 +28,7 @@ The goal of this project is to bring the functionality and familiar experience o
 
 ## Installation
 
-1. [Download the archive](https://github.com/darkfated/gmod-menu-lua).
+1. [Download the archive](https://github.com/darkfated/gmod-menu-lua/archive/refs/heads/master.zip).
 2. Delete the `garrysmod/lua/menu` folder (back it up first if needed).
 3. Extract the archive into the `garrysmod` folder.
 4. Run Garry's Mod.
