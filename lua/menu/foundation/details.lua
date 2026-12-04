@@ -33,13 +33,13 @@ function Details.Init( panel, browser, emptyText, disabledText )
 	panel.Like:UsePopupStyle( true )
 	panel.Like:SetFont( ng.ControlFont )
 	panel.Like:SetButtonText( "Like" )
-	panel.Like.Action = function() panel:Vote( true ) end
+	panel.Like.Action = function() Details.Vote( panel, true ) end
 
 	panel.Unlike = vgui.Create( "GModMenuButton", panel )
 	panel.Unlike:UsePopupStyle( true )
 	panel.Unlike:SetFont( ng.ControlFont )
 	panel.Unlike:SetButtonText( "Unlike" )
-	panel.Unlike.Action = function() panel:Vote( false ) end
+	panel.Unlike.Action = function() Details.Vote( panel, false ) end
 
 end
 
