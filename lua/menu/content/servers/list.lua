@@ -123,57 +123,88 @@ function ROW:Paint( w, h )
 
 	local rankW = 44
 	local rankH = 6
-	local rankX = right - rankW
-	right = rankX - gap
-
 	local favSize = 16
-	local favX = right - favSize
-	local favY = math.floor( ( h - favSize ) / 2 )
-	self.FavoriteHitX, self.FavoriteHitY, self.FavoriteHitW, self.FavoriteHitH = favX, favY, favSize, favSize
-	right = favX - gap
-
 	local lockW = 14
 	local hasLock = server.pass == true
-	local lockX = right - lockW
-	if ( hasLock ) then right = lockX - gap end
 
 	local playersText = server.players .. " / " .. server.maxplayers
 	local pingText = math.floor( server.ping ) .. " ms"
 	local infoW = math.max( 56, GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
-	local infoRight = right
-	local availableW = math.max( 0, infoRight - infoW - gap - textX )
-	local mapW = math.Clamp( math.floor( availableW * config.MapColumnRatio ), 0, config.MapColumnMax )
-	local mapRight = infoRight - infoW - gap
-	local nameW = math.max( 0, mapRight - mapW - gap - textX )
+
+	local function GetLayout( showBadges, showInfo, showMap )
+
+		local r = right
+		local rankX = showBadges && r - rankW || 0
+		if ( showBadges ) then r = rankX - gap end
+
+		local favX = showBadges && r - favSize || 0
+		if ( showBadges ) then r = favX - gap end
+
+		local lockX = r - lockW
+		if ( hasLock ) then r = lockX - gap end
+
+		local infoRight = r
+		local contentRight = showInfo && infoRight - infoW - gap || infoRight
+		local availableW = math.max( 0, contentRight - textX )
+		local mapW = showMap && math.Clamp( math.floor( availableW * config.MapColumnRatio ), 0, config.MapColumnMax ) || 0
+		local nameRight = showMap && contentRight - mapW - gap || contentRight
+
+		return {
+			rankX = rankX,
+			favX = favX,
+			lockX = lockX,
+			infoRight = infoRight,
+			mapRight = contentRight,
+			mapW = mapW,
+			nameW = math.max( 0, nameRight - textX ),
+			showBadges = showBadges,
+			showInfo = showInfo,
+			showMap = showMap
+		}
+
+	end
+
+	local layout = GetLayout( true, true, true )
+	if ( layout.nameW < config.NameMinWidth ) then layout = GetLayout( false, true, true ) end
+	if ( layout.nameW < config.NameMinWidth ) then layout = GetLayout( false, true, false ) end
+	if ( layout.nameW < config.NameMinWidth ) then layout = GetLayout( false, false, false ) end
+
+	local favY = math.floor( ( h - favSize ) / 2 )
+	self.FavoriteHitX, self.FavoriteHitY = layout.showBadges && layout.favX || -1, favY
+	self.FavoriteHitW, self.FavoriteHitH = layout.showBadges && favSize || 0, favSize
 
 	local topY = math.floor( h / 2 - 8 )
 	local bottomY = math.floor( h / 2 + 8 )
 
 	local nameColor = self.Selected && t.Colors.Ink || ink
-	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.List.TitleFont, nameW ), t.List.TitleFont, textX, h / 2, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.List.TitleFont, layout.nameW ), t.List.TitleFont, textX, h / 2, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
-	if ( mapW > 0 ) then
+	if ( layout.mapW > 0 ) then
 		local detail = server.map or ""
-		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, mapW ), t.Fonts.Control, mapRight, h / 2, subInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, layout.mapW ), t.Fonts.Control, layout.mapRight, h / 2, subInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
-	draw.SimpleText( playersText, t.Fonts.Control, infoRight, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( pingText, t.Fonts.Body, infoRight, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	if ( layout.showInfo ) then
+		draw.SimpleText( playersText, t.Fonts.Control, layout.infoRight, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( pingText, t.Fonts.Body, layout.infoRight, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	end
 
 	if ( hasLock && GModMenuAssets.IsMaterialReady( self.LockIcon ) ) then
 		surface.SetDrawColor( 255, 255, 255, 210 )
 		surface.SetMaterial( self.LockIcon )
-		surface.DrawTexturedRect( lockX, math.floor( ( h - lockW ) / 2 ), lockW, lockW )
+		surface.DrawTexturedRect( layout.lockX, math.floor( ( h - lockW ) / 2 ), lockW, lockW )
 	end
 
-	local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-	if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
-		surface.SetDrawColor( 255, 255, 255, 235 )
-		surface.SetMaterial( favIcon )
-		surface.DrawTexturedRect( favX, favY, favSize, favSize )
-	end
+	if ( layout.showBadges ) then
+		local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
+		if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
+			surface.SetDrawColor( 255, 255, 255, 235 )
+			surface.SetMaterial( favIcon )
+			surface.DrawTexturedRect( layout.favX, favY, favSize, favSize )
+		end
 
-	DrawRank( rankX, math.floor( ( h - rankH ) / 2 ), rankW, rankH, server.rank or 0, self.Selected )
+		DrawRank( layout.rankX, math.floor( ( h - rankH ) / 2 ), rankW, rankH, server.rank or 0, self.Selected )
+	end
 
 end
 
@@ -248,7 +279,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:SetSize( w, h )
 
 	local toolbarY = ng.Row + ng.CategoryGap
-	local toolbarH = ng.Row
+	local toolbarH = self.Toolbar:PreferredHeight( w )
 	local scrollY = toolbarY + toolbarH + ng.CategoryGap * 2
 
 	self.Toolbar:ApplyFrame( 0, toolbarY, w, toolbarH )

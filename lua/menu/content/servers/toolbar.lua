@@ -7,6 +7,8 @@ local SORT_OPTIONS = {
 	{ value = "map", text = "server_mapname" }
 }
 
+local MIN_SEARCH_WIDTH = 160
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -96,6 +98,47 @@ function PANEL:SetMode( mode )
 
 end
 
+function PANEL:GetRefreshWidth()
+
+	local t = GModMenuTheme
+	local ng = t.NewGame
+	local refreshLabel = language.GetPhrase( "servers_refresh" )
+	local stopLabel = language.GetPhrase( "servers_stoprefresh" )
+	local labelW = math.max( GModMenuLayout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( stopLabel, t.Fonts.Control ) )
+
+	return math.Clamp( labelW + ng.HeaderInset * 2, 132, 196 )
+
+end
+
+function PANEL:GetControlWidth()
+
+	return math.Clamp( self:GetRefreshWidth(), 132, 180 )
+
+end
+
+function PANEL:IsCompact( width )
+
+	if ( !self.ShowSort && !self.ShowFilters ) then return false end
+
+	local ng = GModMenuTheme.NewGame
+	local gap = ng.CategoryGap
+	local usable = math.max( 0, ( width or self:GetWide() ) - gap * 2 )
+	local sortW = self.ShowSort && self:GetControlWidth() || 0
+	local filterW = self.ShowFilters && self:GetControlWidth() || 0
+	local count = 1 + ( self.ShowSort && 1 || 0 ) + ( self.ShowFilters && 1 || 0 )
+
+	return usable - self:GetRefreshWidth() - sortW - filterW - gap * count < MIN_SEARCH_WIDTH
+
+end
+
+function PANEL:PreferredHeight( width )
+
+	local ng = GModMenuTheme.NewGame
+
+	return self:IsCompact( width ) && ng.Row * 2 + ng.CategoryGap || ng.Row
+
+end
+
 function PANEL:ApplyFrame( x, y, w, h )
 
 	local t = GModMenuTheme
@@ -108,21 +151,42 @@ function PANEL:ApplyFrame( x, y, w, h )
 	self:Refresh()
 
 	local usable = math.max( 0, w - gap * 2 )
-	local refreshLabel = language.GetPhrase( "servers_refresh" )
-	local stopLabel = language.GetPhrase( "servers_stoprefresh" )
-	local refreshW = math.Clamp( math.max( GModMenuLayout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( stopLabel, t.Fonts.Control ) ) + ng.HeaderInset * 2, 132, 196 )
-	local sortW = 0
-	if ( self.ShowSort ) then sortW = math.Clamp( refreshW, 132, 180 ) end
-
-	local filterW = 0
-	if ( self.ShowFilters ) then filterW = math.Clamp( refreshW, 132, 180 ) end
-
-	local controlCount = 1
-	if ( self.ShowSort ) then controlCount = controlCount + 1 end
-	if ( self.ShowFilters ) then controlCount = controlCount + 1 end
-	local searchW = math.max( 80, usable - refreshW - sortW - filterW - gap * controlCount )
-
 	local rowH = math.min( ng.Row, h )
+
+	if ( self:IsCompact( w ) ) then
+		local refreshW = math.min( self:GetRefreshWidth(), math.max( 96, math.floor( usable * 0.34 ) ) )
+		local searchW = math.max( 80, usable - refreshW - gap )
+		local bottomY = ng.Row + gap
+
+		self.Search:SetPos( gap, 0 )
+		self.Search:SetSize( searchW, rowH )
+
+		self.RefreshButton:SetPos( w - gap - refreshW, 0 )
+		self.RefreshButton:SetSize( refreshW, rowH )
+
+		local count = ( self.ShowSort && 1 || 0 ) + ( self.ShowFilters && 1 || 0 )
+		local controlW = math.max( 60, math.floor( ( usable - gap * ( count - 1 ) ) / math.max( 1, count ) ) )
+		local xPos = gap
+
+		if ( self.ShowSort ) then
+			self.Sort:SetPos( xPos, bottomY )
+			self.Sort:SetSize( controlW, rowH )
+			xPos = xPos + controlW + gap
+		end
+
+		if ( self.ShowFilters ) then
+			self.Filters:SetPos( xPos, bottomY )
+			self.Filters:SetSize( controlW, rowH )
+		end
+
+		return
+	end
+
+	local refreshW = self:GetRefreshWidth()
+	local sortW = self.ShowSort && self:GetControlWidth() || 0
+	local filterW = self.ShowFilters && self:GetControlWidth() || 0
+	local count = 1 + ( self.ShowSort && 1 || 0 ) + ( self.ShowFilters && 1 || 0 )
+	local searchW = math.max( 80, usable - refreshW - sortW - filterW - gap * count )
 	local yCenter = math.floor( ( h - rowH ) / 2 )
 	local xPos = gap
 

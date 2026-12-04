@@ -111,6 +111,12 @@ function Layout.GetMetrics()
 
 end
 
+function Layout.IsNarrowDetails()
+
+	return ScrW() <= 1024
+
+end
+
 function Layout.GetContentMetrics()
 
 	local m = Layout.GetMetrics()
@@ -130,6 +136,7 @@ function Layout.GetContentMetrics()
 	local catalogW = math.max( 0, usable - railW - detailsW )
 
 	return {
+		screenWidth = m.screenWidth,
 		edge = edge,
 		gap = gap,
 		top = top,

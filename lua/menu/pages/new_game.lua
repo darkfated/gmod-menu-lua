@@ -264,6 +264,7 @@ function PANEL:Init()
 	end
 
 	self.SearchText = ""
+	self.DetailOpen = false
 
 	self.Categories = vgui.Create( "GModMenuMapCategoryList", self )
 	self.Grid = vgui.Create( "GModMenuMapGrid", self )
@@ -273,9 +274,23 @@ function PANEL:Init()
 	GModMenuContext.BindPanel( "MapGrid", self.Grid )
 	GModMenuContext.BindPanel( "NewGameControls", self.Controls )
 
+	self.Categories.Nav.Back.Action = function()
+
+		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+			self:CloseDetails()
+		else
+			GModMenuPages.Show( "main" )
+		end
+
+	end
+	self:RefreshBackButton()
+
 	self.Categories.OnSelect = function()
 
+		self.DetailOpen = false
+		self:RefreshBackButton()
 		self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
+		self:InvalidateLayout( true )
 
 	end
 	self.Categories.OnSearch = function( text )
@@ -290,6 +305,11 @@ function PANEL:Init()
 		self.Controls:StartGame()
 
 	end
+	self.Grid.OnSelect = function()
+
+		self:OpenDetails()
+
+	end
 
 	GModMenuNewGameSettings.Load()
 	self:RefreshFromStore()
@@ -302,8 +322,36 @@ function PANEL:Init()
 
 end
 
+function PANEL:RefreshBackButton()
+
+	if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+		self.Categories.Nav:SetBackText( "Back to List" )
+	else
+		self.Categories.Nav:BindBackLocalizationKey( "back_to_main_menu" )
+	end
+
+end
+
+function PANEL:OpenDetails()
+
+	if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+	self.DetailOpen = true
+	self:RefreshBackButton()
+	self:InvalidateLayout( true )
+
+end
+
+function PANEL:CloseDetails()
+
+	self.DetailOpen = false
+	self:RefreshBackButton()
+	self:InvalidateLayout( true )
+
+end
+
 function PANEL:RefreshFromStore()
 
+	self:RefreshBackButton()
 	self.Categories:Refresh()
 	self.Categories:RefreshGamemodes()
 	self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
@@ -341,10 +389,28 @@ end
 function PANEL:LayoutPage()
 
 	local gm = GModMenuLayout.GetContentMetrics()
+	local narrow = GModMenuLayout.IsNarrowDetails()
+	local detailOpen = narrow && self.DetailOpen
 
 	self.Categories:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
-	self.Grid:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
-	self.Controls:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
+
+	if ( !narrow ) then
+		self.Grid:SetVisible( true )
+		self.Controls:SetVisible( true )
+		self.Grid:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
+		self.Controls:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
+		return
+	end
+
+	if ( detailOpen ) then
+		self.Grid:SetVisible( false )
+		self.Controls:SetVisible( true )
+		self.Controls:ApplyFrame( gm.catalogX, gm.catalogY, gm.screenWidth - gm.catalogX - gm.edge, gm.catalogH )
+	else
+		self.Controls:SetVisible( false )
+		self.Grid:SetVisible( true )
+		self.Grid:ApplyFrame( gm.catalogX, gm.catalogY, gm.screenWidth - gm.catalogX - gm.edge, gm.catalogH )
+	end
 
 end
 

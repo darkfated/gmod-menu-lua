@@ -6,6 +6,9 @@ local function CreateListPage( config )
 	function PANEL:Init()
 
 		self:SetMouseInputEnabled( true )
+		self.DetailOpen = false
+		self.LastCategory = ""
+		self.LastSelected = ""
 
 		self.Rail = vgui.Create( "GModMenuNavRail", self )
 		for id, item in ipairs( config.navItems ) do
@@ -26,6 +29,7 @@ local function CreateListPage( config )
 		self.Catalog.OnSelect = function( id )
 
 			config.setSelected( id )
+			self:OpenDetails()
 
 		end
 
@@ -49,29 +53,64 @@ local function CreateListPage( config )
 
 	end
 
+	function PANEL:OpenDetails()
+
+		if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+		self.DetailOpen = true
+		self:RefreshBackButton()
+		self:InvalidateLayout( true )
+
+	end
+
+	function PANEL:CloseDetails()
+
+		self.DetailOpen = false
+		self:RefreshBackButton()
+		self:InvalidateLayout( true )
+
+	end
+
+	function PANEL:RefreshBackButton()
+
+		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+			self.Rail:SetBackText( "Back to List" )
+			self.Rail:SetBackAction( function() self:CloseDetails() end )
+			return
+		end
+
+		self.Rail:BindBackLocalizationKey( "back_to_main_menu" )
+		self.Rail:SetBackAction( function() GModMenuPages.Show( "main" ) end )
+
+	end
+
 	function PANEL:RefreshFromStore()
 
 		local category = config.getCategory()
+		local selected = config.getSelected()
+		if ( category != self.LastCategory ) then self.DetailOpen = false end
+		self.LastCategory = category
+		self.LastSelected = selected
 		self.Rail:SetActive( category )
+		self:RefreshBackButton()
 
 		local visible = config.getVisible()
-		local selected = config.browser.Find( config.getSelected() )
+		local selectedItem = config.browser.Find( selected )
 		local inView = false
 
 		for _, item in ipairs( visible ) do
-			if ( selected && item.id == selected.id ) then
+			if ( selectedItem && item.id == selectedItem.id ) then
 				inView = true
 				break
 			end
 		end
 
 		if ( !inView ) then
-			selected = visible[ 1 ]
-			config.setSelected( selected && selected.id )
+			selectedItem = visible[ 1 ]
+			config.setSelected( selectedItem && selectedItem.id )
 		end
 
 		self.Catalog:Refresh()
-		config.setDetails( self.Details, selected )
+		config.setDetails( self.Details, selectedItem )
 		self:InvalidateLayout( true )
 
 	end
@@ -101,10 +140,29 @@ local function CreateListPage( config )
 	function PANEL:LayoutPage()
 
 		local gm = GModMenuLayout.GetContentMetrics()
+		local narrow = GModMenuLayout.IsNarrowDetails()
+		local detailOpen = narrow && self.DetailOpen
 
 		self.Rail:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
-		self.Catalog:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
-		self.Details:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
+
+		if ( !narrow ) then
+			self.Catalog:SetVisible( true )
+			self.Details:SetVisible( true )
+			self.Catalog:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
+			self.Details:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
+			return
+		end
+
+		if ( detailOpen ) then
+			if ( self.Catalog:IsVisible() ) then self.Catalog:CloseMenus() end
+			self.Catalog:SetVisible( false )
+			self.Details:SetVisible( true )
+			self.Details:ApplyFrame( gm.catalogX, gm.catalogY, gm.screenWidth - gm.catalogX - gm.edge, gm.catalogH )
+		else
+			self.Details:SetVisible( false )
+			self.Catalog:SetVisible( true )
+			self.Catalog:ApplyFrame( gm.catalogX, gm.catalogY, gm.screenWidth - gm.catalogX - gm.edge, gm.catalogH )
+		end
 
 	end
 

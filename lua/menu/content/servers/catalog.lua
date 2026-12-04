@@ -128,7 +128,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 	local ng = GModMenuTheme.NewGame
 	local gap = ng.CategoryGap
 	local toolbarY = ng.Row + gap
-	local toolbarH = ng.Row
+	local toolbarH = self.Toolbar:PreferredHeight( w )
 	local scrollY = toolbarY + toolbarH + gap * 2
 
 	self:SetPos( x, y )

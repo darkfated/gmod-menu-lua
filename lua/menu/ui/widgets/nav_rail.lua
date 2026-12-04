@@ -163,6 +163,12 @@ function PANEL:SetBackText( text )
 
 end
 
+function PANEL:BindBackLocalizationKey( key )
+
+	self.Back:BindLocalizationKey( key )
+
+end
+
 function PANEL:LayoutItems()
 
 	local ng = GModMenuTheme.NewGame

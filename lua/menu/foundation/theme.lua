@@ -172,6 +172,7 @@ Theme.Servers = {
 	MapColumnRatio = 0.36,
 	MapColumnMax = 180,
 	FilterEntryWidth = Theme.Popups.FlagCellWidth * 2 + Theme.Spacing.XS,
+	NameMinWidth = 200,
 	PollInterval = 10,
 	RankEmpty = 72,
 	RankPassword = 300,
