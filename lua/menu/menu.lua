@@ -6,6 +6,7 @@ include( "foundation/store.lua" )
 include( "foundation/theme.lua" )
 include( "foundation/layout.lua" )
 include( "foundation/assets.lua" )
+include( "foundation/details.lua" )
 include( "foundation/backdrop.lua" )
 include( "foundation/localization.lua" )
 

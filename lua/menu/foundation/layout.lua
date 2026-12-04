@@ -278,4 +278,12 @@ function Layout.GetTileGrid( scroll, columns, rows )
 
 end
 
+function Layout.FormatScore( value )
+
+	value = math.floor( tonumber( value ) or 0 )
+	if ( value > 0 ) then return "+" .. value end
+	return tostring( value )
+
+end
+
 GModMenuLayout = Layout

@@ -187,10 +187,11 @@ Theme.Addons = {
 	TilePad = Theme.Spacing.XS,
 	TileTextPad = Theme.Spacing.M,
 	TileGap = Theme.Spacing.M,
-	ChipHeight = 20,
+	ChipHeight = 24,
 	StatusOn = Color( 46, 176, 92, 210 ),
 	StatusOff = Color( 208, 64, 64, 210 ),
-	DetailsPreview = 120,
+	StatusNeutral = Color( 104, 112, 122, 210 ),
+	DetailsPreview = 168,
 	DetailsPad = Theme.Spacing.M * 2,
 	ConfirmWidth = 360
 }

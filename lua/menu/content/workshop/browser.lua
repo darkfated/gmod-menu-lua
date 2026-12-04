@@ -23,6 +23,7 @@ local function CreateBrowser( config )
 	local subscribedIds = {}
 	local icons = {}
 	local requestedInfo = {}
+	local requestedUser = {}
 	local requestedPreview = {}
 
 	local BuildList
@@ -113,6 +114,26 @@ local function CreateBrowser( config )
 
 	end
 
+	local function RequestUserInfo( wsid )
+
+		if ( !wsid || wsid == "" || wsid == "0" || requestedUser[ wsid ] ) then return end
+		requestedUser[ wsid ] = true
+
+		steamworks.FileUserInfo( wsid, function( info )
+
+			if ( !info || info.error != nil ) then return end
+
+			local record = workshopInfo[ wsid ] or {}
+			if ( info.favorite != nil ) then record.favorite = info.favorite == true end
+			if ( info.voted_up == true ) then record.vote = true
+			elseif ( info.voted_down == true ) then record.vote = false end
+			workshopInfo[ wsid ] = record
+			BuildList()
+
+		end )
+
+	end
+
 	local function ApplyWorkshopInfo( wsid, info )
 
 		local record = workshopInfo[ wsid ] or {}
@@ -122,6 +143,12 @@ local function CreateBrowser( config )
 			record.description = tostring( info.description or "" )
 			record.author = tostring( info.ownername or info.owner or "" )
 			record.favorite = info.favorite == true
+			record.up = tonumber( info.up or info.upvotes or info.votesup or record.up ) or 0
+			record.down = tonumber( info.down or info.downvotes or info.votesdown or record.down ) or 0
+			record.score = record.up - record.down
+			if ( info.voted_up == true ) then record.vote = true
+			elseif ( info.voted_down == true ) then record.vote = false
+			elseif ( info.vote != nil ) then record.vote = info.vote end
 
 			if ( config.ReadWorkshopInfo ) then config.ReadWorkshopInfo( record, info ) end
 
@@ -141,6 +168,7 @@ local function CreateBrowser( config )
 		steamworks.FileInfo( wsid, function( info )
 
 			ApplyWorkshopInfo( wsid, info )
+			RequestUserInfo( wsid )
 			BuildList()
 
 		end )
@@ -155,6 +183,10 @@ local function CreateBrowser( config )
 		if ( record.description && record.description != "" ) then item.description = record.description end
 		if ( record.author && record.author != "" ) then item.author = record.author end
 		item.favorite = record.favorite == true
+		item.score = tonumber( record.score ) or 0
+		item.up = tonumber( record.up ) or 0
+		item.down = tonumber( record.down ) or 0
+		item.vote = record.vote
 
 		if ( config.ReadRecord ) then config.ReadRecord( item, record ) end
 
@@ -174,7 +206,11 @@ local function CreateBrowser( config )
 			description = record.description or "",
 			author = record.author or "",
 			subscribed = subscribedIds[ wsid ] == true,
-			favorite = record.favorite == true
+			favorite = record.favorite == true,
+			score = tonumber( record.score ) or 0,
+			up = tonumber( record.up ) or 0,
+			down = tonumber( record.down ) or 0,
+			vote = record.vote
 		}
 
 		if ( config.DecorateWorkshopEntry ) then config.DecorateWorkshopEntry( entry, record ) end
@@ -495,6 +531,36 @@ local function CreateBrowser( config )
 		local record = workshopInfo[ wsid ] or {}
 		record.favorite = value == true
 		workshopInfo[ wsid ] = record
+		BuildList()
+		return true
+
+	end
+
+	function Browser.SetVote( id, value )
+
+		local item = Browser.Find( id )
+		if ( !item || item.localFile || Browser.WorkshopDisabled() ) then return false end
+
+		local wsid = item.wsid
+		if ( wsid == "" || wsid == "0" ) then return false end
+
+		local vote = value == true
+		local record = workshopInfo[ wsid ] or {}
+		local up = math.max( 0, tonumber( record.up ) or 0 )
+		local down = math.max( 0, tonumber( record.down ) or 0 )
+		local old = record.vote
+		if ( old == vote ) then return false end
+
+		if ( old == true ) then up = math.max( 0, up - 1 ) elseif ( old == false ) then down = math.max( 0, down - 1 ) end
+		if ( vote ) then up = up + 1 else down = down + 1 end
+
+		record.vote = vote
+		record.up = up
+		record.down = down
+		record.score = up - down
+		workshopInfo[ wsid ] = record
+
+		steamworks.Vote( wsid, vote )
 		BuildList()
 		return true
 

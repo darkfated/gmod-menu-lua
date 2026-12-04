@@ -6,6 +6,7 @@ Browser.Pending = {}
 local iconMaterials = {}
 local iconRequested = {}
 local addonInfo = {}
+local requestedUser = {}
 
 local function Normalize( entry, source, index )
 
@@ -40,12 +41,40 @@ local function ApplyAddonInfo( addon )
 	if ( info.title && info.title != "" ) then addon.title = info.title end
 	if ( info.description && info.description != "" ) then addon.description = info.description end
 	if ( info.author && info.author != "" ) then addon.author = info.author end
+	addon.score = tonumber( info.score ) or addon.score or 0
+	addon.up = tonumber( info.up ) or addon.up or 0
+	addon.down = tonumber( info.down ) or addon.down or 0
+	if ( info.vote != nil ) then addon.vote = info.vote end
 
 end
 
 function Browser.GetIcon( id )
 
 	return iconMaterials[ id ] or GModMenuAssets.GetFallbackIcon()
+
+end
+
+local function RequestUserInfo( wsid, addonId )
+
+	if ( requestedUser[ wsid ] ) then return end
+	requestedUser[ wsid ] = true
+
+	steamworks.FileUserInfo( wsid, function( info )
+
+		if ( !info || info.error != nil ) then return end
+
+		local data = addonInfo[ wsid ] or {}
+		if ( info.voted_up == true ) then data.vote = true
+		elseif ( info.voted_down == true ) then data.vote = false end
+		addonInfo[ wsid ] = data
+
+		local current = Browser.Find( addonId )
+		if ( current ) then
+			ApplyAddonInfo( current )
+			GModMenuEvents.Broadcast( "AddonsChanged", GModMenuStore.Addons )
+		end
+
+	end )
 
 end
 
@@ -67,11 +96,15 @@ local function RequestIcons()
 				return
 			end
 
-			addonInfo[ wsid ] = {
-				title = tostring( result.title or "" ),
-				description = tostring( result.description or "" ),
-				author = tostring( result.ownername or result.owner or "" )
-			}
+			local data = addonInfo[ wsid ] or {}
+			data.title = tostring( result.title or "" )
+			data.description = tostring( result.description or "" )
+			data.author = tostring( result.ownername or result.owner or "" )
+			data.up = tonumber( result.up or result.upvotes or result.votesup or data.up ) or 0
+			data.down = tonumber( result.down or result.downvotes or result.votesdown or data.down ) or 0
+			data.score = data.up - data.down
+			addonInfo[ wsid ] = data
+			RequestUserInfo( wsid, addonId )
 
 			local current = Browser.Find( addonId )
 			if ( current ) then
@@ -251,6 +284,36 @@ function Browser.Remove( id )
 
 	Browser.Pending[ addon.id ] = nil
 	steamworks.ApplyAddons()
+	Browser.Refresh()
+	return true
+
+end
+
+function Browser.SetVote( id, value )
+
+	local addon = Browser.Find( id )
+	if ( !addon || addon.localFile || Browser.WorkshopDisabled() ) then return false end
+
+	local wsid = addon.wsid
+	if ( !wsid || wsid == "" || wsid == "0" ) then return false end
+
+	local vote = value == true
+	local info = addonInfo[ wsid ] or {}
+	local up = math.max( 0, tonumber( info.up ) or 0 )
+	local down = math.max( 0, tonumber( info.down ) or 0 )
+	local old = info.vote
+	if ( old == vote ) then return false end
+
+	if ( old == true ) then up = math.max( 0, up - 1 ) elseif ( old == false ) then down = math.max( 0, down - 1 ) end
+	if ( vote ) then up = up + 1 else down = down + 1 end
+
+	info.vote = vote
+	info.up = up
+	info.down = down
+	info.score = up - down
+	addonInfo[ wsid ] = info
+
+	steamworks.Vote( wsid, vote )
 	Browser.Refresh()
 	return true
 

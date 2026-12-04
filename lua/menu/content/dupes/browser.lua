@@ -14,8 +14,6 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 
 		record.tags = tostring( info.tags or "" )
 		record.updated = tonumber( info.timeupdated or info.time_updated or 0 ) or 0
-		record.up = tonumber( info.up or 0 ) or 0
-		record.down = tonumber( info.down or 0 ) or 0
 		record.blocked = info.blocked == true
 
 	end,
@@ -37,8 +35,6 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 		dupe.updated = record.updated or 0
 		dupe.added = 0
 		dupe.blocked = record.blocked == true
-		dupe.up = record.up or 0
-		dupe.down = record.down or 0
 
 	end,
 
@@ -50,8 +46,6 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 		dupe.added = index
 		dupe.blocked = false
 		dupe.subscribed = false
-		dupe.up = 0
-		dupe.down = 0
 
 	end,
 
@@ -64,8 +58,6 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 		dupe.updated = tonumber( content.updated or 0 ) or 0
 		dupe.added = tonumber( content.timeadded or 0 ) or 0
 		dupe.blocked = false
-		dupe.up = 0
-		dupe.down = 0
 
 	end,
 

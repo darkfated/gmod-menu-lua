@@ -5,17 +5,7 @@ function PANEL:Init()
 
 	local ng = GModMenuTheme.NewGame
 
-	self:SetMouseInputEnabled( true )
-	self.Save = nil
-	self.OnChanged = nil
-	self.TitleLines = {}
-	self.RowData = {}
-	self.DescriptionLines = {}
-
-	self.InfoScroll = vgui.Create( "GModMenuScrollPanel", self )
-	self.InfoScroll.Paint = function() end
-	self.Info = vgui.Create( "EditablePanel", self.InfoScroll:GetCanvas() )
-	self.Info.Paint = function( _, w, h ) self:DrawInfo( w, h ) end
+	GModMenuDetails.Init( self, GModMenuSavesBrowser, "saves", "ugc.disabled" )
 
 	self.Load = vgui.Create( "GModMenuButton", self )
 	self.Load:UsePopupStyle( true )
@@ -24,8 +14,8 @@ function PANEL:Init()
 	self.Load:SetButtonText( "Load save" )
 	self.Load.Action = function()
 
-		if ( !self.Save ) then return end
-		if ( GModMenuSavesBrowser.Load( self.Save.id ) && self.Save.localFile ) then self:Refresh() end
+		if ( !self.Record ) then return end
+		if ( GModMenuSavesBrowser.Load( self.Record.id ) && self.Record.localFile ) then self:Refresh() end
 
 	end
 
@@ -34,11 +24,11 @@ function PANEL:Init()
 	self.Secondary:SetFont( ng.ControlFont )
 	self.Secondary.Action = function()
 
-		if ( !self.Save ) then return end
-		if ( self.Save.localFile ) then
+		if ( !self.Record ) then return end
+		if ( self.Record.localFile ) then
 			self:ConfirmDelete()
 		else
-			GModMenuSavesBrowser.SetSubscribed( self.Save.id, !self.Save.subscribed )
+			GModMenuSavesBrowser.SetSubscribed( self.Record.id, !self.Record.subscribed )
 			if ( self.OnChanged ) then self.OnChanged() end
 		end
 
@@ -49,11 +39,11 @@ function PANEL:Init()
 	self.Tertiary:SetFont( ng.ControlFont )
 	self.Tertiary.Action = function()
 
-		if ( !self.Save ) then return end
-		if ( self.Save.localFile ) then
-			GModMenuSavesBrowser.PublishLocal( self.Save.id )
+		if ( !self.Record ) then return end
+		if ( self.Record.localFile ) then
+			GModMenuSavesBrowser.PublishLocal( self.Record.id )
 		else
-			GModMenuSavesBrowser.OpenWorkshop( self.Save.id )
+			GModMenuSavesBrowser.OpenWorkshop( self.Record.id )
 		end
 
 	end
@@ -62,15 +52,23 @@ end
 
 function PANEL:SetSave( save )
 
-	self.Save = save
-	self.InfoScroll:GetVBar():SetScroll( 0 )
-	self:Refresh()
+	GModMenuDetails.SetRecord( self, save )
 
 end
 
-function PANEL:SaveRows()
+function PANEL:FormatSize( size )
 
-	local save = self.Save
+	size = tonumber( size ) or 0
+	if ( size <= 0 ) then return "" end
+	if ( size < 1024 ) then return size .. " B" end
+	if ( size < 1024 * 1024 ) then return math.floor( size / 1024 ) .. " KB" end
+	return string.format( "%.1f MB", size / 1024 / 1024 )
+
+end
+
+function PANEL:DetailRows()
+
+	local save = self.Record
 	if ( !save ) then return {} end
 
 	local sourceValue = language.GetPhrase( "steam_workshop" )
@@ -90,103 +88,38 @@ function PANEL:SaveRows()
 	if ( !map || map == "" ) then map = language.GetPhrase( "saves.noneonmap" ) end
 
 	return {
-		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
 		{ label = "Author", value = author },
+		{ label = language.GetPhrase( "steam_workshop" ), value = sourceValue },
 		{ label = "Map", value = map },
 		{ label = "Size", value = self:FormatSize( save.size ) }
 	}
 
 end
 
-function PANEL:FormatSize( size )
+function PANEL:DetailIcon()
 
-	size = tonumber( size ) or 0
-	if ( size <= 0 ) then return "" end
-	if ( size < 1024 ) then return size .. " B" end
-	if ( size < 1024 * 1024 ) then return math.floor( size / 1024 ) .. " KB" end
-	return string.format( "%.1f MB", size / 1024 / 1024 )
+	return GModMenuSavesBrowser.GetIcon( self.Record.id )
 
 end
 
-function PANEL:LayoutInfo()
-
-	local save = self.Save
-	local blocked = GModMenuSavesBrowser.WorkshopDisabled() && save && !save.localFile
-	if ( !save || blocked || self.InfoScroll:GetWide() <= 0 ) then
-		self.InfoScroll:SetVisible( false )
-		return
-	end
+function PANEL:DetailStatus()
 
 	local t = GModMenuTheme
-	local ng = t.NewGame
 	local cfg = t.Addons
-	local bar = self.InfoScroll:GetVBar()
-	local infoW = math.max( 0, self.InfoScroll:GetWide() - bar:GetWide() - t.ScrollGap )
-	local pad = cfg.DetailsPad
-	local wrapW = math.max( 0, infoW - pad * 2 )
-	local rowH = ng.CaptionHeight
-	local titleFont = t.Fonts.Title
-	local valueFont = ng.ControlFont
-
-	self.TitleLines = GModMenuLayout.WrapText( save.title, titleFont, wrapW )
-	self.RowData = self:SaveRows()
-	self.DescriptionLines = GModMenuLayout.WrapText( save.description, valueFont, wrapW )
-
-	local contentH = #self.TitleLines * rowH
-	if ( #self.RowData > 0 ) then contentH = contentH + ng.ControlGap + #self.RowData * rowH end
-	if ( #self.DescriptionLines > 0 ) then contentH = contentH + ng.ControlGap + #self.DescriptionLines * rowH end
-	contentH = contentH + cfg.DetailsPad
-
-	self.Info:SetPos( 0, 0 )
-	self.Info:SetSize( infoW, contentH )
-	self.InfoScroll:GetCanvas():SetTall( contentH )
-	self.InfoScroll:SetVisible( true )
-
-end
-
-function PANEL:DrawInfo( w, h )
-
-	local t = GModMenuTheme
-	local ng = t.NewGame
-	local cfg = t.Addons
-	local pad = cfg.DetailsPad
-	local rowH = ng.CaptionHeight
-	local titleFont = t.Fonts.Title
-	local valueFont = ng.ControlFont
-	local labelFont = ng.ControlFont
-	local y = 0
-
-	for id, line in ipairs( self.TitleLines ) do
-		draw.SimpleText( line, titleFont, pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		y = y + rowH
-	end
-
-	if ( #self.RowData > 0 ) then y = y + ng.ControlGap end
-
-	local labelLimit = math.max( 0, math.floor( w * 0.42 ) - pad )
-	for id, row in ipairs( self.RowData ) do
-		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelLimit )
-		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
-		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
-		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
-
-		draw.SimpleText( label, labelFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( value, valueFont, w - pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-		y = y + rowH
-	end
-
-	if ( #self.DescriptionLines > 0 ) then y = y + ng.ControlGap end
-
-	for id, line in ipairs( self.DescriptionLines ) do
-		draw.SimpleText( line, valueFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		y = y + rowH
-	end
+	local save = self.Record
+	local status = save.localFile && "LOCAL" || "WS"
+	local green = save.localFile || save.subscribed
+	return status, green && cfg.StatusOn || cfg.StatusNeutral, t.Colors.White
 
 end
 
 function PANEL:Refresh()
 
-	local save = self.Save
+	local save = self.Record
+	local blocked = GModMenuSavesBrowser.WorkshopDisabled()
+	self.DetailsDisabled = blocked && save && !save.localFile || false
+
+	GModMenuDetails.UpdateVotes( self )
 
 	if ( save && !save.localFile ) then
 		self.Secondary:SetButtonText( save.subscribed && "Unsubscribe" || "Subscribe" )
@@ -196,11 +129,10 @@ function PANEL:Refresh()
 		self.Tertiary:SetButtonText( "Publish save" )
 	end
 
-	local blocked = GModMenuSavesBrowser.WorkshopDisabled()
 	self.Load:SetDisabled( !save || ( blocked && !save.localFile ) )
 	self.Secondary:SetDisabled( !save || ( blocked && !save.localFile ) )
 	self.Tertiary:SetDisabled( !save || ( blocked && !save.localFile ) )
-	self:LayoutInfo()
+	GModMenuDetails.LayoutInfo( self )
 
 end
 
@@ -212,7 +144,7 @@ end
 
 function PANEL:ConfirmDelete()
 
-	local save = self.Save
+	local save = self.Record
 	if ( !save || !save.localFile ) then return end
 
 	local popup = GModMenuContext.GetPopup( "saveConfirm" )
@@ -234,66 +166,21 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local t = GModMenuTheme
-	local ng = t.NewGame
-	local cfg = t.Addons
-	local pad = cfg.DetailsPad
-	local buttonH = ng.ButtonHeight
-	local buttonGap = ng.ControlGap
-	local buttonY = h - pad - buttonH * 3 - buttonGap * 2
+	GModMenuDetails.ApplyFrame( self, x, y, w, h, 3 )
 
-	self:SetPos( x, y )
-	self:SetSize( w, h )
-
-	self.Load:SetPos( pad, buttonY )
-	self.Load:SetSize( math.max( 0, w - pad * 2 ), buttonH )
-	self.Secondary:SetPos( pad, buttonY + buttonH + buttonGap )
-	self.Secondary:SetSize( math.max( 0, w - pad * 2 ), buttonH )
-	self.Tertiary:SetPos( pad, buttonY + ( buttonH + buttonGap ) * 2 )
-	self.Tertiary:SetSize( math.max( 0, w - pad * 2 ), buttonH )
-
-	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
-	local infoY = pad + previewSize + ng.ControlGap + cfg.ChipHeight + ng.ControlGap
-	local infoH = math.max( 0, buttonY - infoY - ng.ControlGap )
-	self.InfoScroll:SetPos( 0, infoY )
-	self.InfoScroll:SetSize( math.max( 0, w ), infoH )
-
-	self:Refresh()
+	local pad, innerW, buttonH, gap, buttonY = GModMenuDetails.GetButtonFrame( self, 3 )
+	self.Load:SetPos( pad, buttonY + buttonH + gap )
+	self.Load:SetSize( innerW, buttonH )
+	self.Secondary:SetPos( pad, buttonY + ( buttonH + gap ) * 2 )
+	self.Secondary:SetSize( innerW, buttonH )
+	self.Tertiary:SetPos( pad, buttonY + ( buttonH + gap ) * 3 )
+	self.Tertiary:SetSize( innerW, buttonH )
 
 end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
-	local ng = t.NewGame
-	local cfg = t.Addons
-	local pad = cfg.DetailsPad
-	local save = self.Save
-
-	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Panel )
-
-	if ( !save ) then
-		draw.SimpleText( language.GetPhrase( "saves" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-		return
-	end
-
-	if ( GModMenuSavesBrowser.WorkshopDisabled() && !save.localFile ) then
-		draw.SimpleText( language.GetPhrase( "ugc.disabled" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-		return
-	end
-
-	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
-	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuAssets.DrawPreview( GModMenuSavesBrowser.GetIcon( save.id ), previewX, pad, previewSize )
-
-	local titleY = pad + previewSize + ng.ControlGap
-	local status = save.localFile && "LOCAL" || "WS"
-	local chipFont = t.Fonts.Body
-	local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
-	local greenChip = save.localFile || save.subscribed
-	local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
-	draw.RoundedBox( ng.SmallRadius, w - pad - chipW, titleY, chipW, cfg.ChipHeight, chipFill )
-	draw.SimpleText( status, chipFont, w - pad - chipW / 2, titleY + cfg.ChipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+	GModMenuDetails.Paint( self, w, h )
 
 end
 

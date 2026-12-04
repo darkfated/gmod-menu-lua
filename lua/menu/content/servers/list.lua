@@ -143,8 +143,8 @@ function ROW:Paint( w, h )
 	local infoRight = right
 	local availableW = math.max( 0, infoRight - infoW - gap - textX )
 	local mapW = math.Clamp( math.floor( availableW * config.MapColumnRatio ), 0, config.MapColumnMax )
-	local mapX = infoRight - infoW - gap - mapW / 2
-	local nameW = math.max( 0, mapX - mapW / 2 - gap - textX )
+	local mapRight = infoRight - infoW - gap
+	local nameW = math.max( 0, mapRight - mapW - gap - textX )
 
 	local topY = math.floor( h / 2 - 8 )
 	local bottomY = math.floor( h / 2 + 8 )
@@ -154,7 +154,7 @@ function ROW:Paint( w, h )
 
 	if ( mapW > 0 ) then
 		local detail = server.map or ""
-		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, mapW ), t.Fonts.Control, mapX, h / 2, subInk, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, mapW ), t.Fonts.Control, mapRight, h / 2, subInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	draw.SimpleText( playersText, t.Fonts.Control, infoRight, topY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
