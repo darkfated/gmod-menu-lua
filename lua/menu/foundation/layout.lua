@@ -111,95 +111,42 @@ function Layout.GetMetrics()
 
 end
 
-function Layout.IsNarrowLayout()
-
-	return ScrW() <= 800 || ScrH() <= 600
-
-end
-
-function Layout.GetContentMetrics( showSidePanel )
+function Layout.GetContentMetrics()
 
 	local m = Layout.GetMetrics()
-	local t = GModMenuTheme.NewGame
+	local ng = GModMenuTheme.NewGame
 
-	local narrow = Layout.IsNarrowLayout()
-	local top = t.Edge
-	local height = math.max( 160, SnapEven( m.screenHeight - m.bottomInset - t.Edge ) )
-	local settingsW = showSidePanel && t.SettingsWidth || 0
-	local categoryW = t.CategoryWidth
-	local pad = t.Pad
-	local minRowW = t.MapRowMinWidth + pad * 2
+	local edge = SnapEven( math.Clamp( m.screenWidth * 0.02, ng.Edge, ng.Edge * 2 ) )
+	local gap = ng.Gap
+	local top = edge
+	local height = math.max( 200, SnapEven( m.screenHeight - top - m.bottomInset ) )
+	local usable = math.max( 0, m.screenWidth - edge * 2 - gap * 2 )
 
-	if ( narrow ) then
-		if ( showSidePanel ) then
-			settingsW = m.screenWidth - t.Edge * 2
-			categoryW = 0
-		else
-			settingsW = 0
-		end
-	end
+	local railW = SnapEven( math.Clamp( m.screenWidth * 0.16, 190, 260 ) )
+	local detailsW = SnapEven( math.Clamp( m.screenWidth * 0.21, 260, 340 ) )
+	railW = math.min( railW, math.floor( usable * 0.34 ) )
+	detailsW = math.min( detailsW, math.floor( usable * 0.38 ) )
 
-	local function MapWidth()
-
-		return math.max( 0, m.screenWidth - t.Edge * 2 - settingsW - ( settingsW > 0 && t.Gap || 0 ) )
-
-	end
-
-	if ( settingsW > 0 && !narrow ) then
-		local minMapW = categoryW + pad * 2 + t.ContentGap + minRowW
-		if ( MapWidth() < minMapW ) then
-			settingsW = math.max( t.SettingsMinWidth, settingsW - ( minMapW - MapWidth() ) )
-		end
-		if ( MapWidth() < minMapW ) then
-			categoryW = math.max( t.CategoryMinWidth, categoryW - ( minMapW - MapWidth() ) )
-		end
-	end
-
-	local mapW = MapWidth()
-	local gridW = math.max( 0, mapW - pad * 2 - categoryW - ( categoryW > 0 && t.ContentGap || 0 ) )
-	local rowW = math.max( t.MapRowMinWidth, SnapEven( math.max( minRowW, gridW - pad * 2 ) ) )
+	local catalogW = math.max( 0, usable - railW - detailsW )
 
 	return {
-		y = top,
+		edge = edge,
+		gap = gap,
+		top = top,
 		height = height,
-		edge = t.Edge,
-		gap = t.Gap,
-		pad = pad,
-		row = t.Row,
-		narrow = narrow,
-		mapX = t.Edge,
-		mapY = top,
-		mapW = mapW,
-		mapH = height,
-		categoryX = t.Edge + pad,
-		categoryY = top + pad,
-		categoryW = categoryW,
-		categoryH = height - pad * 2,
-		gridX = t.Edge + pad + categoryW + t.ContentGap,
-		gridY = top + pad,
-		gridW = gridW,
-		gridH = height - pad * 2,
-		settingsX = settingsW > 0 && m.screenWidth - t.Edge - settingsW || 0,
-		settingsY = top,
-		settingsW = settingsW,
-		settingsH = height,
-		mapRowW = rowW,
-		mapRowH = t.MapRowHeight,
-		mapRowGap = t.MapRowGap
+		railX = edge,
+		railY = top,
+		railW = railW,
+		railH = height,
+		catalogX = edge + railW + gap,
+		catalogY = top,
+		catalogW = catalogW,
+		catalogH = height,
+		detailsX = m.screenWidth - edge - detailsW,
+		detailsY = top,
+		detailsW = detailsW,
+		detailsH = height
 	}
-
-end
-
-function Layout.ApplySidePanelFrame( panel, backButton, metrics )
-
-	local ng = GModMenuTheme.NewGame
-	local buttonHeight = ng.ButtonHeight
-	local gap = ng.ControlGap
-	local buttonWidth = math.max( 120, backButton:GetContentWidth( ng.Pad ) )
-
-	backButton:SetPos( metrics.settingsX, metrics.settingsY )
-	backButton:SetSize( buttonWidth, buttonHeight )
-	panel:ApplyFrame( metrics.settingsX, metrics.settingsY + buttonHeight + gap, metrics.settingsW, math.max( 0, metrics.settingsH - buttonHeight - gap ) )
 
 end
 
@@ -253,15 +200,20 @@ function Layout.WrapText( text, font, maxWidth )
 
 end
 
-function Layout.GetTileGrid( scroll, columns, rows )
+function Layout.GetTileGrid( scroll )
 
 	local t = GModMenuTheme
+	local cfg = t.Addons
 	local pad = t.NewGame.Pad
-	local gap = t.Addons.TileGap
+	local gap = cfg.TileGap
 	local bar = scroll:GetVBar()
-	local available = math.max( gap * ( columns - 1 ) + 1, scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
-	local availableH = math.max( gap * ( rows - 1 ) + 1, scroll:GetTall() - pad * 2 )
+	local available = math.max( 1, scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
+	local availableH = math.max( 1, scroll:GetTall() - pad * 2 )
+	local columns = math.max( 1, math.floor( ( available + gap ) / ( cfg.TileMinWidth + gap ) ) )
+	columns = math.min( columns, 16 )
 	local tileW = math.max( 1, math.floor( ( available - gap * ( columns - 1 ) ) / columns ) )
+	local rows = math.max( 1, math.floor( ( availableH + gap ) / ( tileW + gap ) + 0.5 ) )
+	rows = math.min( rows, 8 )
 	local tileH = math.max( 1, math.floor( ( availableH - gap * ( rows - 1 ) ) / rows ) )
 	local rowW = columns * tileW + gap * ( columns - 1 )
 
@@ -273,7 +225,9 @@ function Layout.GetTileGrid( scroll, columns, rows )
 		stepX = tileW + gap,
 		stepY = tileH + gap,
 		available = available,
-		availableH = availableH
+		availableH = availableH,
+		columns = columns,
+		rows = rows
 	}
 
 end

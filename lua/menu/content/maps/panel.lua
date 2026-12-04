@@ -1,7 +1,4 @@
 
-local COLUMNS = 6
-local ROWS = 4
-
 local ROW = {}
 
 local function DrawThumbnail( row, x, y, size )
@@ -220,14 +217,14 @@ function PANEL:Refresh()
 
 	local cfg = t.Addons
 	local pad = ng.Pad
-	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
 	local cardW = grid.w
 	local tilePad = cfg.TilePad
 	local captionH = math.max( cfg.ChipHeight, ng.CaptionHeight - tilePad * 2 )
 	local cardH = math.min( grid.h, cardW + captionH + tilePad )
-	local columns = COLUMNS
+	local columns = grid.columns
 	local stepY = cardH + gap
 
 	if ( #filtered == 0 ) then

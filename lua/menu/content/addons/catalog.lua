@@ -1,7 +1,4 @@
 
-local COLUMNS = 6
-local ROWS = 4
-
 local TILE = {}
 
 function TILE:Init()
@@ -153,12 +150,12 @@ function PANEL:Refresh()
 	self.Scroll:PerformLayoutInternal()
 
 	local pad = ng.Pad
-	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
 	local tileW = grid.w
 	local tileH = grid.h
-	local columns = COLUMNS
+	local columns = grid.columns
 	local emptyKey = GModMenuAddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
 
 	if ( #list == 0 ) then

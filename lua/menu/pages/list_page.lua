@@ -6,8 +6,6 @@ local function CreateListPage( config )
 	function PANEL:Init()
 
 		self:SetMouseInputEnabled( true )
-		self.ShowRightPanel = false
-		self.ViewCategory = ""
 
 		self.Rail = vgui.Create( "GModMenuNavRail", self )
 		for id, item in ipairs( config.navItems ) do
@@ -25,26 +23,9 @@ local function CreateListPage( config )
 		GModMenuContext.BindPanel( config.catalogRole, self.Catalog )
 		GModMenuContext.BindPanel( config.detailsRole, self.Details )
 
-		self.BackButton = vgui.Create( "GModMenuButton", self )
-		self.BackButton:UsePopupStyle( true )
-		self.BackButton:SetFont( GModMenuTheme.NewGame.ControlFont )
-		self.BackButton:SetTruncate( false )
-		self.BackButton:SetButtonText( "Back" )
-		self.BackButton:UseBackIcon()
-		self.BackButton.Action = function()
-
-			self.ShowRightPanel = false
-			self:InvalidateLayout( true )
-
-		end
-
 		self.Catalog.OnSelect = function( id )
 
 			config.setSelected( id )
-			if ( GModMenuLayout.IsNarrowLayout() ) then
-				self.ShowRightPanel = true
-				self:InvalidateLayout( true )
-			end
 
 		end
 
@@ -72,9 +53,6 @@ local function CreateListPage( config )
 
 		local category = config.getCategory()
 		self.Rail:SetActive( category )
-
-		if ( category != self.ViewCategory ) then self.ShowRightPanel = false end
-		self.ViewCategory = category
 
 		local visible = config.getVisible()
 		local selected = config.browser.Find( config.getSelected() )
@@ -122,33 +100,11 @@ local function CreateListPage( config )
 
 	function PANEL:LayoutPage()
 
-		local narrow = GModMenuLayout.IsNarrowLayout()
-		local showRightPanel = narrow && self.ShowRightPanel
-		local showLeftPanel = !showRightPanel
-		local gm = GModMenuLayout.GetContentMetrics( !narrow || showRightPanel )
+		local gm = GModMenuLayout.GetContentMetrics()
 
-		self.Rail:SetVisible( showLeftPanel )
-		self.Catalog:SetVisible( showLeftPanel )
-		self.Details:SetVisible( !narrow || showRightPanel )
-		self.BackButton:SetVisible( showRightPanel )
-
-		if ( !self.Catalog:IsVisible() ) then self.Catalog:CloseMenus() end
-
-		if ( self.Rail:IsVisible() ) then
-			self.Rail:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
-		end
-
-		if ( self.Catalog:IsVisible() ) then
-			self.Catalog:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH )
-		end
-
-		if ( self.Details:IsVisible() ) then
-			if ( showRightPanel ) then
-				GModMenuLayout.ApplySidePanelFrame( self.Details, self.BackButton, gm )
-			else
-				self.Details:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
-			end
-		end
+		self.Rail:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
+		self.Catalog:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
+		self.Details:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
 
 	end
 

@@ -264,26 +264,10 @@ function PANEL:Init()
 	end
 
 	self.SearchText = ""
-	self.ShowSettings = false
 
-	self.MapFrame = vgui.Create( "GModMenuCard", self )
-	self.MapFrame:SetFrameless( true )
 	self.Categories = vgui.Create( "GModMenuMapCategoryList", self )
 	self.Grid = vgui.Create( "GModMenuMapGrid", self )
 	self.Controls = vgui.Create( "GModMenuNewGameControls", self )
-
-	self.BackButton = vgui.Create( "GModMenuButton", self )
-	self.BackButton:UsePopupStyle( true )
-	self.BackButton:SetFont( GModMenuTheme.NewGame.ControlFont )
-	self.BackButton:SetTruncate( false )
-	self.BackButton:SetButtonText( "Back" )
-	self.BackButton:UseBackIcon()
-	self.BackButton.Action = function()
-
-		self.ShowSettings = false
-		self:InvalidateLayout( true )
-
-	end
 
 	GModMenuContext.BindPanel( "MapCategories", self.Categories )
 	GModMenuContext.BindPanel( "MapGrid", self.Grid )
@@ -304,13 +288,6 @@ function PANEL:Init()
 	self.Grid.OnStart = function()
 
 		self.Controls:StartGame()
-
-	end
-	self.Grid.OnSelect = function()
-
-		if ( !GModMenuLayout.IsNarrowLayout() ) then return end
-		self.ShowSettings = true
-		self:InvalidateLayout( true )
 
 	end
 
@@ -363,31 +340,11 @@ end
 
 function PANEL:LayoutPage()
 
-	local narrow = GModMenuLayout.IsNarrowLayout()
-	local showSettingsPanel = narrow && self.ShowSettings
-	local showListPanel = !showSettingsPanel
-	local gm = GModMenuLayout.GetContentMetrics( !narrow || showSettingsPanel )
+	local gm = GModMenuLayout.GetContentMetrics()
 
-	self.MapFrame:SetVisible( showListPanel )
-	self.Categories:SetVisible( showListPanel )
-	self.Grid:SetVisible( showListPanel )
-	self.Controls:SetVisible( !narrow || showSettingsPanel )
-	self.BackButton:SetVisible( showSettingsPanel )
-
-	if ( self.Controls:IsVisible() ) then
-		if ( showSettingsPanel ) then
-			GModMenuLayout.ApplySidePanelFrame( self.Controls, self.BackButton, gm )
-		else
-			self.Controls:ApplyFrame( gm.settingsX, gm.settingsY, gm.settingsW, gm.settingsH )
-		end
-	end
-
-	if ( self.MapFrame:IsVisible() ) then
-		self.MapFrame:SetPos( gm.mapX, gm.mapY )
-		self.MapFrame:SetSize( gm.mapW, gm.mapH )
-		self.Categories:ApplyFrame( gm.categoryX, gm.categoryY, gm.categoryW, gm.categoryH )
-		self.Grid:ApplyFrame( gm.gridX, gm.gridY, gm.gridW, gm.gridH )
-	end
+	self.Categories:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
+	self.Grid:ApplyFrame( gm.catalogX, gm.catalogY, gm.catalogW, gm.catalogH )
+	self.Controls:ApplyFrame( gm.detailsX, gm.detailsY, gm.detailsW, gm.detailsH )
 
 end
 

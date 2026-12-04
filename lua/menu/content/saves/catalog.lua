@@ -1,7 +1,4 @@
 
-local COLUMNS = 6
-local ROWS = 4
-
 local TILE = {}
 
 function TILE:Init()
@@ -156,14 +153,14 @@ function PANEL:Refresh()
 	self.Scroll:PerformLayoutInternal()
 
 	local pad = ng.Pad
-	local grid = GModMenuLayout.GetTileGrid( self.Scroll, COLUMNS, ROWS )
+	local grid = GModMenuLayout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
 	local availableH = grid.availableH
 	local tileW = grid.w
 	local tileH = grid.h
-	local columns = COLUMNS
-	local rows = ROWS
+	local columns = grid.columns
+	local rows = grid.rows
 	local capacity = columns * rows
 
 	GModMenuSavesBrowser.SetPageSize( capacity )
