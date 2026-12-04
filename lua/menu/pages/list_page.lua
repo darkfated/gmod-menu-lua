@@ -9,7 +9,15 @@ local function CreateListPage( config )
 		self.ShowRightPanel = false
 		self.ViewCategory = ""
 
-		self.Rail = vgui.Create( config.railClass, self )
+		self.Rail = vgui.Create( "GModMenuNavRail", self )
+		for id, item in ipairs( config.navItems ) do
+			self.Rail:AddItem( item.key, item.value, function()
+
+				config.setCategory( item.value )
+
+			end )
+		end
+
 		self.Catalog = vgui.Create( config.catalogClass, self )
 		self.Details = vgui.Create( config.detailsClass, self )
 
@@ -62,9 +70,9 @@ local function CreateListPage( config )
 
 	function PANEL:RefreshFromStore()
 
-		self.Rail:Refresh()
-
 		local category = config.getCategory()
+		self.Rail:SetActive( category )
+
 		if ( category != self.ViewCategory ) then self.ShowRightPanel = false end
 		self.ViewCategory = category
 
@@ -106,7 +114,7 @@ local function CreateListPage( config )
 
 	function PANEL:RefreshLocalization()
 
-		self.Rail:Refresh()
+		self.Rail:SetActive( config.getCategory() )
 		self.Catalog:RefreshLocalization()
 		self.Details:RefreshLocalization()
 

@@ -5,7 +5,7 @@ function PANEL:Init()
 
 	self:SetMouseInputEnabled( true )
 
-	self.Rail = vgui.Create( "GModMenuServerRail", self )
+	self.Rail = vgui.Create( "GModMenuNavRail", self )
 	GModMenuContext.BindPanel( "ServerRail", self.Rail )
 
 	local sources = {
@@ -16,13 +16,22 @@ function PANEL:Init()
 	}
 
 	for id, data in ipairs( sources ) do
-		local item = self.Rail:AddItem( data.key, function()
+		self.Rail:AddItem( data.key, data.source, function()
 
 			GModMenuServerBrowser.SetSource( data.source )
 
 		end )
-		item.Source = data.source
 	end
+
+	self.Rail:SetBackAction( function()
+
+		if ( GModMenuStore.ServerGamemode != "" ) then
+			GModMenuStore.SetServerGamemode( "" )
+		else
+			GModMenuPages.Show( "main" )
+		end
+
+	end )
 
 	self.Catalog = vgui.Create( "GModMenuServerCatalog", self )
 	GModMenuContext.BindPanel( "ServerCatalog", self.Catalog )
@@ -95,7 +104,8 @@ end
 
 function PANEL:RefreshFromStore()
 
-	self.Rail:Refresh()
+	self.Rail:SetBackText( GModMenuStore.ServerGamemode != "" && "Return to gamemodes" || "Back to Main Menu" )
+	self.Rail:SetActive( GModMenuStore.ServerSource )
 
 	local gamemode = GModMenuStore.ServerGamemode
 	if ( gamemode != self.ViewGamemode ) then self.ShowRightPanel = false end
