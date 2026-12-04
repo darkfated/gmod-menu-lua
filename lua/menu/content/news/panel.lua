@@ -114,10 +114,6 @@ local function PaintOverlay( overlay, w, h )
 		end
 	end
 
-	if ( item && GModMenuNewsFeed.IsNew( item ) ) then
-		draw.SimpleText( "NEW", t.Fonts.Body, pad, pad, t.Colors.NewsDotNew, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
-	end
-
 	local ds = t.News.DotSize
 	local dg = t.News.DotGap
 	local dotsH = DotsHeight( #self.Items )
@@ -133,12 +129,7 @@ local function PaintOverlay( overlay, w, h )
 	self.DotLayout = { x = w - pad - ds, y = pad, ds = ds, dg = dg }
 
 	for i = 1, #self.Items do
-		local color = t.Colors.NewsDot
-
-		if ( GModMenuNewsFeed.IsNew( self.Items[ i ] ) ) then color = t.Colors.NewsDotNew end
-		if ( i - 1 == self.Current ) then
-			color = GModMenuNewsFeed.IsNew( self.Items[ i ] ) and t.Colors.NewsDotSelectedNew or t.Colors.NewsDotSelected
-		end
+		local color = ( i - 1 == self.Current ) and t.Colors.NewsDotSelected or t.Colors.NewsDot
 
 		draw.RoundedBox( 3, self.DotLayout.x, self.DotLayout.y + ( i - 1 ) * ( ds + dg ), ds, ds, color )
 	end
