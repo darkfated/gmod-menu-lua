@@ -24,7 +24,7 @@ function ITEM:Init()
 	self.Icon = nil
 	self.Value = nil
 	self.Selected = false
-	self.List = nil
+	self.Dropdown = nil
 
 end
 
@@ -75,7 +75,7 @@ end
 function ITEM:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
-	if ( IsValid( self.List ) ) then self.List.Dropdown:Choose( self.Value ) end
+	if ( IsValid( self.Dropdown ) ) then self.Dropdown:Choose( self.Value ) end
 	return true
 
 end
@@ -243,7 +243,7 @@ function PANEL:BuildList()
 		item:SetIcon( option.icon )
 		item.Value = option.value
 		item.Selected = option.value == self.Selected
-		item.List = list
+		item.Dropdown = self
 		item:Dock( TOP )
 		item:DockMargin( 0, 0, 0, id < #self.Options && t.Spacing.S || 0 )
 		host:AddItem( item )

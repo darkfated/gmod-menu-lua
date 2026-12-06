@@ -39,12 +39,6 @@ function PANEL:UsePrimaryStyle( value )
 
 end
 
-function PANEL:SetPrimary( value )
-
-	self:UsePrimaryStyle( value )
-
-end
-
 function PANEL:SetFont( font )
 
 	self.Font = font
