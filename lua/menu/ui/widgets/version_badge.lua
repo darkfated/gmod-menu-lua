@@ -42,7 +42,6 @@ end
 function PANEL:OnCursorEntered()
 
 	self:SetCursor( "hand" )
-	surface.PlaySound( "garrysmod/ui_hover.wav" )
 
 end
 

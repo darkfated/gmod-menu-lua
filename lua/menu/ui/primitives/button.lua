@@ -22,6 +22,7 @@ function PANEL:Init()
 	self.Truncate = true
 	self.Active = false
 	self.Disabled = false
+	self.ClickSound = "garrysmod/ui_click.wav"
 
 end
 
@@ -56,6 +57,12 @@ function PANEL:SetTruncate( value )
 
 	self.Truncate = value == true
 	self:InvalidateLayout()
+
+end
+
+function PANEL:SetClickSound( sound )
+
+	self.ClickSound = sound
 
 end
 
@@ -265,7 +272,6 @@ function PANEL:OnCursorEntered()
 
 	if ( !self:IsEnabled() ) then return end
 	self:SetCursor( "hand" )
-	surface.PlaySound( "garrysmod/ui_hover.wav" )
 
 end
 
@@ -279,7 +285,7 @@ function PANEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || !self:IsEnabled() ) then return false end
 
-	surface.PlaySound( "garrysmod/ui_click.wav" )
+	if ( self.ClickSound ) then surface.PlaySound( self.ClickSound ) end
 	if ( self.Action ) then self:Action() end
 
 	return true

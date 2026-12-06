@@ -79,7 +79,6 @@ local function RegisterWorkshopCatalog( config )
 	function TILE:OnCursorEntered()
 
 		self:SetCursor( "hand" )
-		surface.PlaySound( "garrysmod/ui_hover.wav" )
 
 	end
 

@@ -296,6 +296,23 @@ function PANEL:RefreshPlayers( force )
 
 end
 
+function PANEL:OnCursorMoved( x, y )
+
+	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide() )
+	if ( self.Server && x >= favX && x <= favX + favW && y >= favY && y <= favY + favH ) then
+		self:SetCursor( "hand" )
+	else
+		self:SetCursor( "arrow" )
+	end
+
+end
+
+function PANEL:OnCursorExited()
+
+	self:SetCursor( "arrow" )
+
+end
+
 function PANEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || !self.Server ) then return end
@@ -303,6 +320,7 @@ function PANEL:OnMousePressed( mouse )
 	local mx, my = self:LocalCursorPos()
 	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide() )
 	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH ) then
+		surface.PlaySound( "garrysmod/ui_click.wav" )
 		if ( self.OnFavorite ) then self.OnFavorite( self.Server.address ) end
 		return true
 	end

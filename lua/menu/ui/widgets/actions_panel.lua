@@ -70,7 +70,6 @@ end
 function ICON:OnCursorEntered()
 
 	self:SetCursor( "hand" )
-	surface.PlaySound( "garrysmod/ui_hover.wav" )
 
 end
 
@@ -84,7 +83,6 @@ function ICON:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 
-	surface.PlaySound( "garrysmod/ui_click.wav" )
 	if ( self.Action ) then self:Action() end
 	return true
 

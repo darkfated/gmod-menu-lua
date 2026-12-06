@@ -40,6 +40,7 @@ function PANEL:Init()
 	self.RefreshButton:UsePopupStyle( true )
 	self.RefreshButton:SetFont( t.Fonts.Control )
 	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
+	self.RefreshButton:SetClickSound( "garrysmod/ui_click.wav" )
 	self.RefreshButton.Action = function()
 
 		if ( GModMenuServerBrowser.IsRefreshing() ) then
@@ -62,6 +63,7 @@ function PANEL:Init()
 	self.Filters:UsePopupStyle( true )
 	self.Filters:SetFont( t.Fonts.Control )
 	self.Filters:SetButtonText( "Filters" )
+	self.Filters:SetClickSound( nil )
 	self.Filters.Action = function()
 
 		local popup = GModMenuContext.GetPopup( "filters" )
@@ -69,14 +71,6 @@ function PANEL:Init()
 			popup:SetAnchorDirection( "below", "end" )
 			popup:Toggle()
 		end
-
-	end
-	self.Filters.OnMousePressed = function( button, mouse )
-
-		if ( mouse != MOUSE_LEFT ) then return end
-		surface.PlaySound( "garrysmod/ui_click.wav" )
-		if ( button.Action ) then button.Action() end
-		return true
 
 	end
 

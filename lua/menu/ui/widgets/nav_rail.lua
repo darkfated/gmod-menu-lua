@@ -110,6 +110,7 @@ function PANEL:Init()
 	self.Back:UseBackIcon()
 	self.Back:BindLocalizationKey( "back_to_main_menu" )
 	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
+	self.Back:SetClickSound( "garrysmod/ui_return.wav" )
 	self.Back.Action = function()
 
 		GModMenuPages.Show( "main" )

@@ -100,7 +100,6 @@ end
 function ROW:OnCursorEntered()
 
 	self:SetCursor( "hand" )
-	surface.PlaySound( "garrysmod/ui_hover.wav" )
 
 end
 
@@ -114,10 +113,9 @@ function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 
-	surface.PlaySound( "garrysmod/ui_click.wav" )
-
 	local x, y = self:ScreenToLocal( gui.MouseX(), gui.MouseY() )
 	if ( self:IsFavoriteHotspot( x, y ) ) then
+		surface.PlaySound( "garrysmod/ui_click.wav" )
 		GModMenuMapCatalog.ToggleFavorite( self.MapName )
 		return true
 	end
