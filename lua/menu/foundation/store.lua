@@ -49,6 +49,7 @@ local Store = {
 	AddonSelected = nil,
 	Dupes = {},
 	DupeCategory = "local",
+	DupeTag = "",
 	DupePage = 1,
 	DupePageSize = 24,
 	DupeTotal = 0,
@@ -56,6 +57,7 @@ local Store = {
 	DupeSelected = nil,
 	Saves = {},
 	SaveCategory = "local",
+	SaveTag = "",
 	SavePage = 1,
 	SavePageSize = 24,
 	SaveTotal = 0,
@@ -320,6 +322,16 @@ end
 function Store.SetDupeCategory( value )
 
 	Store.DupeCategory = value or "local"
+	Store.DupeTag = ""
+	Store.DupePage = 1
+	Store.DupeTotal = 0
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
+end
+
+function Store.SetDupeTag( value )
+
+	Store.DupeTag = value or ""
 	Store.DupePage = 1
 	Store.DupeTotal = 0
 	GModMenuEvents.Broadcast( "DupeViewChanged" )
@@ -365,6 +377,16 @@ end
 function Store.SetSaveCategory( value )
 
 	Store.SaveCategory = value or "local"
+	Store.SaveTag = ""
+	Store.SavePage = 1
+	Store.SaveTotal = 0
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
+end
+
+function Store.SetSaveTag( value )
+
+	Store.SaveTag = value or ""
 	Store.SavePage = 1
 	Store.SaveTotal = 0
 	GModMenuEvents.Broadcast( "SaveViewChanged" )

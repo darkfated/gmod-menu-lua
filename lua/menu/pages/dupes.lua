@@ -1,15 +1,24 @@
 
+local subCategories = {
+	{ key = "dupes.posed", value = "posed" },
+	{ key = "dupes.scenes", value = "scenes" },
+	{ key = "dupes.machines", value = "machines" },
+	{ key = "dupes.vehicles", value = "vehicles" },
+	{ key = "dupes.buildings", value = "buildings" },
+	{ key = "dupes.others", value = "others" }
+}
+
 local PANEL = GModMenuCreateListPage( {
 	navItems = {
 		{ key = "dupes.local", value = "local" },
-		{ key = "dupes.subscribed_ugc", value = "subscribed_ugc" },
-		{ key = "dupes.trending", value = "trending" },
-		{ key = "dupes.popular", value = "popular" },
-		{ key = "dupes.latest", value = "latest" },
-		{ key = "dupes.favorite", value = "favorite" },
-		{ key = "dupes.mine", value = "mine" },
-		{ key = "dupes.followed", value = "followed" },
-		{ key = "dupes.friends", value = "friends" }
+		{ key = "dupes.subscribed_ugc", value = "subscribed_ugc", subItems = subCategories },
+		{ key = "dupes.trending", value = "trending", subItems = subCategories },
+		{ key = "dupes.popular", value = "popular", subItems = subCategories },
+		{ key = "dupes.latest", value = "latest", subItems = subCategories },
+		{ key = "dupes.favorite", value = "favorite", subItems = subCategories },
+		{ key = "dupes.mine", value = "mine", subItems = subCategories },
+		{ key = "dupes.followed", value = "followed", subItems = subCategories },
+		{ key = "dupes.friends", value = "friends", subItems = subCategories }
 	},
 	catalogClass = "GModMenuDupesCatalog",
 	detailsClass = "GModMenuDupesDetails",
@@ -20,8 +29,18 @@ local PANEL = GModMenuCreateListPage( {
 	getVisible = GModMenuDupesBrowser.GetVisible,
 	getCategory = function() return GModMenuStore.DupeCategory end,
 	setCategory = GModMenuDupesBrowser.SetCategory,
+	getTag = function() return GModMenuStore.DupeTag end,
+	setTag = GModMenuDupesBrowser.SetTag,
 	getSelected = function() return GModMenuStore.DupeSelected end,
 	setSelected = GModMenuStore.SetSelectedDupe,
+	onSelectSubNav = function( item, sub )
+
+		if ( GModMenuStore.DupeCategory != item.value ) then
+			GModMenuDupesBrowser.SetCategory( item.value )
+		end
+		GModMenuDupesBrowser.SetTag( sub.value )
+
+	end,
 	setDetails = function( panel, dupe ) panel:SetDupe( dupe ) end,
 	onStart = function( id ) GModMenuDupesBrowser.Deploy( id ) end,
 	onChanged = true,

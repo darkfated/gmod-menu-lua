@@ -9,15 +9,9 @@ local function CreateListPage( config )
 		self.DetailOpen = false
 		self.LastCategory = ""
 		self.LastSelected = ""
+		self.LastTag = ""
 
 		self.Rail = vgui.Create( "GModMenuNavRail", self )
-		for id, item in ipairs( config.navItems ) do
-			self.Rail:AddItem( item.key, item.value, function()
-
-				config.setCategory( item.value )
-
-			end )
-		end
 
 		self.Catalog = vgui.Create( config.catalogClass, self )
 		self.Details = vgui.Create( config.detailsClass, self )
@@ -45,11 +39,62 @@ local function CreateListPage( config )
 			end
 		end
 
+		self:BuildNav()
+
 		if ( config.refreshOnInit ) then
 			config.browser.Refresh()
 		end
 
 		self:RefreshFromStore()
+
+	end
+
+	function PANEL:GetNavActiveValue()
+
+		if ( config.getActiveNavValue ) then return config.getActiveNavValue() end
+		return config.getCategory()
+
+	end
+
+	function PANEL:BuildNav()
+
+		self.Rail:ClearItems()
+
+		local active = self:GetNavActiveValue()
+		local activeCategory = config.getCategory()
+
+		for id, item in ipairs( config.navItems ) do
+			local value = item.value
+			local navItem = self.Rail:AddItem( item.key, value, function()
+
+				if ( config.onSelectNav ) then
+					config.onSelectNav( item )
+				else
+					config.setCategory( item.value )
+				end
+
+			end )
+			navItem.Active = value == active || value == activeCategory
+
+			if ( item.subItems && activeCategory == item.value ) then
+				for _, sub in ipairs( item.subItems ) do
+					local subValue = item.value .. "::" .. sub.value
+					local subItem = self.Rail:AddItem( sub.key, subValue, function()
+
+						if ( config.onSelectSubNav ) then
+							config.onSelectSubNav( item, sub )
+						elseif ( config.setTag ) then
+							if ( config.getCategory() != item.value ) then config.setCategory( item.value ) end
+							config.setTag( sub.value )
+						end
+
+					end, GModMenuTheme.Spacing.M * 2 )
+					subItem.Active = subValue == active
+				end
+			end
+		end
+
+		self.Rail:LayoutItems()
 
 	end
 
@@ -87,10 +132,21 @@ local function CreateListPage( config )
 
 		local category = config.getCategory()
 		local selected = config.getSelected()
+		local tag = config.getTag and config.getTag() or ""
 		if ( category != self.LastCategory ) then self.DetailOpen = false end
-		self.LastCategory = category
+		if ( category != self.LastCategory || tag != self.LastTag ) then
+			self.LastCategory = category
+			self.LastTag = tag
+			self:BuildNav()
+		else
+			self.LastCategory = category
+			self.LastTag = tag
+		end
 		self.LastSelected = selected
-		self.Rail:SetActive( category )
+		self.Rail:SetActive( ( tag != "" ) && ( category .. "::" .. tag ) || category )
+		for _, item in ipairs( self.Rail.Items ) do
+			if ( item.Value == category ) then item.Active = true end
+		end
 		self:RefreshBackButton()
 
 		local visible = config.getVisible()
@@ -131,7 +187,13 @@ local function CreateListPage( config )
 
 	function PANEL:RefreshLocalization()
 
-		self.Rail:SetActive( config.getCategory() )
+		self:BuildNav()
+		local category = config.getCategory()
+		local tag = config.getTag and config.getTag() or ""
+		self.Rail:SetActive( ( tag != "" ) && ( category .. "::" .. tag ) || category )
+		for _, item in ipairs( self.Rail.Items ) do
+			if ( item.Value == category ) then item.Active = true end
+		end
 		self.Catalog:RefreshLocalization()
 		self.Details:RefreshLocalization()
 

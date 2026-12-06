@@ -58,9 +58,9 @@ local function CreateBrowser( config )
 
 	end
 
-	local function ListKey( category, page, size )
+	local function ListKey( category, tag, page, size )
 
-		return category .. ":" .. page .. ":" .. size
+		return category .. ":" .. ( tag or "" ) .. ":" .. page .. ":" .. size
 
 	end
 
@@ -288,6 +288,7 @@ local function CreateBrowser( config )
 	BuildList = function()
 
 		local category = Get( "Category" )
+		local tag = Get( "Tag" ) or ""
 		local page = Get( "Page" )
 		local size = Get( "PageSize" )
 		local source
@@ -296,6 +297,17 @@ local function CreateBrowser( config )
 
 		if ( category == "local" || category == "subscribed_ugc" ) then
 			source = category == "local" && localItems || subscribedItems
+			if ( tag != "" ) then
+				local filtered = {}
+				local needle = string.lower( tag )
+				for _, item in ipairs( source ) do
+					local tags = string.lower( tostring( item.tags or "" ) )
+					if ( tags != "" && string.find( tags, needle, 1, true ) ) then
+						table.insert( filtered, item )
+					end
+				end
+				source = filtered
+			end
 			total = #source
 
 			local first = ( page - 1 ) * size + 1
@@ -306,8 +318,8 @@ local function CreateBrowser( config )
 				table.insert( items, item )
 			end
 		else
-			source = workshopLists[ ListKey( category, page, size ) ] or {}
-			total = workshopTotals[ category ] or #source
+			source = workshopLists[ ListKey( category, tag, page, size ) ] or {}
+			total = workshopTotals[ ListKey( category, tag, "", "" ) ] or #source
 			for _, item in ipairs( source ) do
 				if ( item.wsid != "" ) then ApplyRecord( item, item.wsid ) end
 				table.insert( items, item )
@@ -339,9 +351,11 @@ local function CreateBrowser( config )
 			return
 		end
 
+		local tag = Get( "Tag" ) or ""
 		local page = Get( "Page" )
 		local size = Get( "PageSize" )
-		local key = ListKey( category, page, size )
+		local key = ListKey( category, tag, page, size )
+		local totalKey = ListKey( category, tag, "", "" )
 		if ( workshopLists[ key ] ) then
 			StopLoading()
 			BuildList()
@@ -351,16 +365,19 @@ local function CreateBrowser( config )
 		if ( !steamworks.GetList || Browser.WorkshopDisabled() ) then
 			StopLoading()
 			workshopLists[ key ] = {}
-			workshopTotals[ category ] = 0
+			workshopTotals[ totalKey ] = 0
 			BuildList()
 			return
 		end
 
 		Set( "Loading", true )
 
-		steamworks.GetList( info.type, { config.tag }, ( page - 1 ) * size, size, 0, info.userid, function( data )
+		local tags = { config.tag }
+		if ( tag != "" ) then table.insert( tags, tag ) end
 
-			local current = Get( "Category" ) == category && Get( "Page" ) == page && Get( "PageSize" ) == size
+		steamworks.GetList( info.type, tags, ( page - 1 ) * size, size, 0, info.userid, function( data )
+
+			local current = Get( "Category" ) == category && Get( "Tag" ) == tag && Get( "Page" ) == page && Get( "PageSize" ) == size
 			local results = data && data.results || data || {}
 			local keys = ResultKeys( results )
 			local items = {}
@@ -374,7 +391,7 @@ local function CreateBrowser( config )
 			end
 
 			workshopLists[ key ] = items
-			workshopTotals[ category ] = tonumber( data && data.totalresults ) or #keys
+			workshopTotals[ totalKey ] = tonumber( data && data.totalresults ) or #keys
 
 			if ( current ) then
 				StopLoading()
@@ -460,8 +477,20 @@ local function CreateBrowser( config )
 
 	function Browser.SetCategory( value )
 
-		if ( value == Get( "Category" ) ) then return end
+		local category = Get( "Category" )
+		local tag = Get( "Tag" ) or ""
+		if ( value == category && tag == "" ) then return end
 		Set( "Category", value )
+		SetSelected( nil )
+		Browser.Refresh()
+
+	end
+
+	function Browser.SetTag( value )
+
+		local tag = value or ""
+		if ( tag == ( Get( "Tag" ) or "" ) ) then return end
+		Set( "Tag", tag )
 		SetSelected( nil )
 		Browser.Refresh()
 

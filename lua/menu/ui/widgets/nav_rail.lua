@@ -11,6 +11,7 @@ function ITEM:Init()
 	self.Count = nil
 	self.Active = false
 	self.Action = nil
+	self.Indent = 0
 
 end
 
@@ -48,11 +49,17 @@ function ITEM:SetActive( value )
 
 end
 
+function ITEM:SetIndent( value )
+
+	self.Indent = value or 0
+
+end
+
 function ITEM:Paint( w, h )
 
 	local t = GModMenuTheme
 	local highlight = self.Active || self.Hovered
-	local inset = t.Spacing.M * 2
+	local inset = t.Spacing.M * 2 + ( self.Indent or 0 )
 	local countW = 0
 
 	t.DrawMenuRowHighlight( w, h, highlight )
@@ -61,10 +68,10 @@ function ITEM:Paint( w, h )
 		local font = t.Fonts.Control
 		local count = tostring( self.Count )
 		countW = GModMenuLayout.MeasureTextWidth( count, font ) + t.Spacing.M
-		draw.SimpleText( count, font, w - inset, h / 2, highlight && t.Colors.Accent || t.Colors.Muted, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( count, font, w - t.Spacing.M * 2, h / 2, highlight && t.Colors.Accent || t.Colors.Muted, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
-	local labelW = math.max( 0, w - inset * 2 - countW )
+	local labelW = math.max( 0, w - inset - t.Spacing.M * 2 - countW )
 	local label = GModMenuLayout.TruncateText( self.Text, t.Fonts.Menu, labelW )
 	draw.SimpleText( label, t.Fonts.Menu, inset, h / 2, highlight && t.Colors.Accent || t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
@@ -119,12 +126,13 @@ function PANEL:Init()
 
 end
 
-function PANEL:AddItem( key, value, action )
+function PANEL:AddItem( key, value, action, indent )
 
 	local item = vgui.Create( "GModMenuNavItem", self.Scroll )
 	if ( key && key != "" ) then item:BindLocalizationKey( key ) end
 	item.Value = value
 	item.Action = action
+	item:SetIndent( indent or 0 )
 	self.Scroll:AddItem( item )
 	table.insert( self.Items, item )
 	return item
