@@ -338,6 +338,16 @@ function Store.SetDupeTag( value )
 
 end
 
+function Store.SetDupeCategoryAndTag( category, tag )
+
+	Store.DupeCategory = category or "local"
+	Store.DupeTag = tag or ""
+	Store.DupePage = 1
+	Store.DupeTotal = 0
+	GModMenuEvents.Broadcast( "DupeViewChanged" )
+
+end
+
 function Store.SetDupePage( value )
 
 	Store.DupePage = math.max( 1, math.floor( tonumber( value ) or 1 ) )
@@ -387,6 +397,16 @@ end
 function Store.SetSaveTag( value )
 
 	Store.SaveTag = value or ""
+	Store.SavePage = 1
+	Store.SaveTotal = 0
+	GModMenuEvents.Broadcast( "SaveViewChanged" )
+
+end
+
+function Store.SetSaveCategoryAndTag( category, tag )
+
+	Store.SaveCategory = category or "local"
+	Store.SaveTag = tag or ""
 	Store.SavePage = 1
 	Store.SaveTotal = 0
 	GModMenuEvents.Broadcast( "SaveViewChanged" )

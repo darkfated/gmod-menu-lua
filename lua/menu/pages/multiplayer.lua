@@ -86,6 +86,8 @@ end
 function PANEL:OpenDetails()
 
 	if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+	self.Catalog:CloseMenus()
+	self.List:CloseMenus()
 	self.DetailOpen = true
 	self:RefreshBackButton()
 	self:InvalidateLayout( true )
@@ -94,6 +96,8 @@ end
 
 function PANEL:CloseDetails()
 
+	self.Catalog:CloseMenus()
+	self.List:CloseMenus()
 	self.DetailOpen = false
 	self:RefreshBackButton()
 	self:InvalidateLayout( true )
@@ -117,7 +121,11 @@ function PANEL:RefreshFromStore()
 	local gamemode = GModMenuStore.ServerGamemode
 	local inCatalog = gamemode == ""
 	local mode = inCatalog && ( "catalog:" .. tostring( GModMenuStore.ServerSource ) ) || ( "list:" .. tostring( GModMenuStore.ServerSource ) .. ":" .. tostring( gamemode ) )
-	if ( mode != self.LastMode ) then self.DetailOpen = false end
+	if ( mode != self.LastMode ) then
+		self.DetailOpen = false
+		self.Catalog:CloseMenus()
+		self.List:CloseMenus()
+	end
 	self.LastMode = mode
 
 	self.Rail:SetActive( GModMenuStore.ServerSource )
@@ -175,9 +183,6 @@ function PANEL:LayoutPage()
 	local narrow = GModMenuLayout.IsNarrowDetails()
 	local detailOpen = narrow && self.DetailOpen
 	local inCatalog = GModMenuStore.ServerGamemode == ""
-
-	self.Catalog:CloseMenus()
-	self.List:CloseMenus()
 
 	self.Rail:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
 

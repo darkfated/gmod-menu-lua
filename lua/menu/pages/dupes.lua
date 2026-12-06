@@ -35,10 +35,9 @@ local PANEL = GModMenuCreateListPage( {
 	setSelected = GModMenuStore.SetSelectedDupe,
 	onSelectSubNav = function( item, sub )
 
-		if ( GModMenuStore.DupeCategory != item.value ) then
-			GModMenuDupesBrowser.SetCategory( item.value )
-		end
-		GModMenuDupesBrowser.SetTag( sub.value )
+		GModMenuStore.SetDupeCategoryAndTag( item.value, sub.value )
+		GModMenuStore.SetSelectedDupe( nil )
+		GModMenuDupesBrowser.Refresh()
 
 	end,
 	setDetails = function( panel, dupe ) panel:SetDupe( dupe ) end,

@@ -297,7 +297,7 @@ local function CreateBrowser( config )
 
 		if ( category == "local" || category == "subscribed_ugc" ) then
 			source = category == "local" && localItems || subscribedItems
-			if ( tag != "" ) then
+			if ( tag != "" && category == "subscribed_ugc" ) then
 				local filtered = {}
 				local needle = string.lower( tag )
 				for _, item in ipairs( source ) do

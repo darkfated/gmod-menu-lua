@@ -34,10 +34,9 @@ local PANEL = GModMenuCreateListPage( {
 	setSelected = GModMenuStore.SetSelectedSave,
 	onSelectSubNav = function( item, sub )
 
-		if ( GModMenuStore.SaveCategory != item.value ) then
-			GModMenuSavesBrowser.SetCategory( item.value )
-		end
-		GModMenuSavesBrowser.SetTag( sub.value )
+		GModMenuStore.SetSaveCategoryAndTag( item.value, sub.value )
+		GModMenuStore.SetSelectedSave( nil )
+		GModMenuSavesBrowser.Refresh()
 
 	end,
 	setDetails = function( panel, save ) panel:SetSave( save ) end,

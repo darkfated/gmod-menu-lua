@@ -216,7 +216,7 @@ local function CreateListPage( config )
 		end
 
 		if ( detailOpen ) then
-			if ( self.Catalog:IsVisible() ) then self.Catalog:CloseMenus() end
+			if ( self.Catalog:IsVisible() && self.Catalog.CloseMenus ) then self.Catalog:CloseMenus() end
 			self.Catalog:SetVisible( false )
 			self.Details:SetVisible( true )
 			self.Details:ApplyFrame( gm.catalogX, gm.catalogY, gm.screenWidth - gm.catalogX - gm.edge, gm.catalogH )
