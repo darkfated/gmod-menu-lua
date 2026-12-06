@@ -40,16 +40,17 @@ end
 local function AddActionButton( parent, text, primary, action )
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	local btn = vgui.Create( "GModMenuButton", parent )
 	btn:Dock( RIGHT )
-	btn:DockMargin( t.Spacing.S, 0, 0, 0 )
-	btn:SetTall( t.NewGame.Row - t.Spacing.S )
+	btn:DockMargin( ng.ControlGap, 0, 0, 0 )
+	btn:SetTall( ng.ButtonHeight )
 	btn:UsePopupStyle( !primary )
 	btn:UsePrimaryStyle( primary == true )
-	btn:SetFont( t.Fonts.Body )
+	btn:SetFont( t.Fonts.Control )
 	btn:SetTruncate( false )
 	btn:SetButtonText( text )
-	btn:SizeToContentsX( t.Spacing.M * 2 )
+	btn:SizeToContentsX( ng.Pad )
 	btn.Action = action
 	return btn
 
@@ -58,6 +59,7 @@ end
 function PANEL:Init()
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	self:SetMouseInputEnabled( true )
 	self:SetVisible( false )
 	self.Mode = "lua"
@@ -68,7 +70,8 @@ function PANEL:Init()
 
 	self.Title = vgui.Create( "DLabel", self.Header )
 	self.Title:SetFont( t.Fonts.Title )
-	self.Title:SetTextColor( t.Colors.PopupText )
+	self.Title:SetTextColor( ng.Text )
+	self.Title:SetContentAlignment( 4 )
 	self.Title:SetText( Localize( "problems.problems" ) )
 
 	self.Tabs = vgui.Create( "EditablePanel", self )
@@ -104,7 +107,7 @@ function PANEL:Init()
 	end
 
 	self.Strict = vgui.Create( "GModMenuCheckBox", self )
-	self.Strict:SetFont( t.Fonts.Body )
+	self.Strict:SetFont( t.Fonts.Control )
 	self.Strict:SetLabelText( Localize( "lua_strict" ) )
 	self.Strict.OnChange = function( _, checked )
 
@@ -116,7 +119,7 @@ function PANEL:Init()
 
 	self.Empty = vgui.Create( "DLabel", self )
 	self.Empty:SetFont( t.Fonts.Control )
-	self.Empty:SetTextColor( t.Colors.PopupMuted )
+	self.Empty:SetTextColor( ng.Label )
 	self.Empty:SetContentAlignment( 5 )
 	self.Empty:SetVisible( false )
 
@@ -134,10 +137,12 @@ end
 function PANEL:PerformLayout( w, h )
 
 	local t = GModMenuTheme
-	local pad = t.Spacing.M * 2
-	local headerH = 28
-	local tabsH = t.NewGame.Row
-	local strictH = self.Mode == "lua" && t.NewGame.Row || 0
+	local ng = t.NewGame
+	local pad = ng.Pad
+	local headerH = ng.ButtonHeight
+	local tabsH = ng.ButtonHeight
+	local strictH = self.Mode == "lua" && ng.ButtonHeight || 0
+	local gap = ng.ControlGap
 
 	self.Header:SetPos( pad, pad )
 	self.Header:SetSize( w - pad * 2, headerH )
@@ -145,10 +150,9 @@ function PANEL:PerformLayout( w, h )
 	self.Title:SetPos( 0, 0 )
 	self.Title:SetSize( self.Header:GetWide(), headerH )
 
-	self.Tabs:SetPos( pad, pad + headerH + t.Spacing.M )
+	self.Tabs:SetPos( pad, pad + headerH + gap )
 	self.Tabs:SetSize( w - pad * 2, tabsH )
 
-	local gap = t.Spacing.S
 	local tabW = math.floor( ( self.Tabs:GetWide() - gap * 2 ) / 3 )
 	self.ErrorsTab:SetPos( 0, 0 )
 	self.ErrorsTab:SetSize( tabW, tabsH )
@@ -157,14 +161,14 @@ function PANEL:PerformLayout( w, h )
 	self.PermissionsTab:SetPos( ( tabW + gap ) * 2, 0 )
 	self.PermissionsTab:SetSize( self.Tabs:GetWide() - ( tabW + gap ) * 2, tabsH )
 
-	local contentY = pad + headerH + t.Spacing.M + tabsH + t.Spacing.M
+	local contentY = pad + headerH + gap + tabsH + gap
 	self.Strict:SetVisible( self.Mode == "lua" )
 	if ( self.Mode == "lua" ) then
 		self.Strict:SetPos( pad, h - pad - strictH )
 		self.Strict:SetSize( w - pad * 2, strictH )
 	end
 
-	local contentH = math.max( 0, h - contentY - pad - ( strictH > 0 && strictH + t.Spacing.S || 0 ) )
+	local contentH = math.max( 0, h - contentY - pad - ( strictH > 0 && strictH + gap || 0 ) )
 	self.Scroll:SetPos( pad, contentY )
 	self.Scroll:SetSize( w - pad * 2, contentH )
 	self.Empty:SetPos( pad, contentY )
@@ -182,14 +186,14 @@ end
 function PANEL:BuildCard()
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	local card = vgui.Create( "EditablePanel" )
 	card:Dock( TOP )
-	card:DockMargin( 0, 0, 0, t.Spacing.M )
+	card:DockMargin( 0, 0, 0, ng.ControlGap )
 	card.Paint = function( _, w, h )
 
-		local r = t.Radius
-		draw.RoundedBox( r, 0, 0, w, h, t.Colors.PopupBorder )
-		draw.RoundedBox( math.max( 0, r - 1 ), 1, 1, w - 2, h - 2, Color( 246, 248, 250, 255 ) )
+		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, t.Colors.PopupBorder )
+		draw.RoundedBox( math.max( 0, ng.PanelRadius - 1 ), 1, 1, w - 2, h - 2, t.Colors.White )
 
 	end
 	self.Scroll:AddItem( card )
@@ -200,29 +204,32 @@ end
 function PANEL:PaintRow( pnl, w, h, hover )
 
 	local t = GModMenuTheme
-	local r = math.max( 0, t.Radius - 2 )
-	local fill = hover and Color( 250, 251, 252, 255 ) or Color( 255, 255, 255, 255 )
-	draw.RoundedBox( r, 0, 0, w, h, t.Colors.PopupBorder )
-	draw.RoundedBox( math.max( 0, r - 1 ), 1, 1, w - 2, h - 2, fill )
+	local ng = t.NewGame
+	local fill = hover and ng.DropdownHoverFill or t.Colors.White
+	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, t.Colors.PopupBorder )
+	draw.RoundedBox( math.max( 0, ng.InputRadius - 1 ), 1, 1, w - 2, h - 2, fill )
 
 end
 
 function PANEL:BuildErrorGroup( groupID, source )
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	local group = self:BuildCard()
-	local contentW = math.max( 220, self.Scroll:GetWide() - t.Spacing.M * 2 )
+	local pad = ng.Pad
+	local gap = ng.ControlGap
+	local contentW = math.max( 220, self.Scroll:GetWide() - t.ScrollGap - t.Border * 2 )
 
 	local header = vgui.Create( "EditablePanel", group )
 	header:Dock( TOP )
-	header:SetTall( 44 )
-	header:DockMargin( t.Spacing.M, t.Spacing.M, t.Spacing.M, t.Spacing.S )
+	header:SetTall( ng.ButtonHeight )
+	header:DockMargin( pad, pad, pad, gap )
 
 	local title = vgui.Create( "DLabel", header )
 	title:Dock( FILL )
-	title:DockMargin( t.Spacing.S, 0, t.Spacing.S, 0 )
-	title:SetFont( t.Fonts.Control )
-	title:SetTextColor( t.Colors.PopupText )
+	title:DockMargin( 0, 0, gap, 0 )
+	title:SetFont( t.Fonts.Title )
+	title:SetTextColor( ng.Text )
 	title:SetContentAlignment( 4 )
 	title:SetText( source.title or "Other" )
 
@@ -232,8 +239,8 @@ function PANEL:BuildErrorGroup( groupID, source )
 		self:Refresh()
 
 	end )
-	clear:SizeToContentsX( t.Spacing.M * 2 )
-	clear:SetWide( math.max( 44, clear:GetWide() ) )
+	clear:SizeToContentsX( pad )
+	clear:SetWide( math.max( ng.ButtonHeight, clear:GetWide() ) )
 
 	if ( source.addonid && tostring( source.addonid ) != "" ) then
 		local wsID = tostring( source.addonid )
@@ -250,25 +257,25 @@ function PANEL:BuildErrorGroup( groupID, source )
 
 	local body = vgui.Create( "EditablePanel", group )
 	body:Dock( TOP )
-	body:DockPadding( t.Spacing.M, 0, t.Spacing.M, t.Spacing.M )
+	body:DockPadding( pad, 0, pad, pad )
 	body.Paint = function() end
 
-	local bodyH = t.Spacing.S
-	local rowW = math.max( 120, contentW - t.Spacing.M * 2 )
+	local bodyH = 0
+	local rowW = math.max( 120, contentW - pad * 2 )
 	for uid, err in SortedPairs( ErrorLog or {} ) do
 		if ( ( err.type or "Other" ) == groupID ) then
 			local msg = tostring( err.text or "" )
-			local actionsW = 112
-			local textW = math.max( 80, rowW - actionsW - t.Spacing.M * 4 )
-			local th, lineH = TextHeight( msg, t.Fonts.Body, textW )
-			local collapsedH = math.max( 112, lineH * 2 + t.Spacing.M * 2 )
-			local expandedH = math.max( collapsedH, th + t.Spacing.M * 2 )
+			local actionsW = 120
+			local textW = math.max( 80, rowW - actionsW - pad * 3 )
+			local th, lineH = TextHeight( msg, t.Fonts.Control, textW )
+			local collapsedH = math.max( ng.ButtonHeight * 2 + pad, lineH * 2 + pad * 2 )
+			local expandedH = math.max( collapsedH, th + pad * 2 )
 			local expanded = self.ExpandedErrors[ uid ] == true
 			local rowH = expanded and expandedH or collapsedH
 
 			local row = vgui.Create( "EditablePanel", body )
 			row:Dock( TOP )
-			row:DockMargin( 0, 0, 0, t.Spacing.S )
+			row:DockMargin( 0, 0, 0, gap )
 			row:SetTall( rowH )
 			row:SetCursor( "hand" )
 			row.Paint = function( pnl, w, h )
@@ -287,12 +294,12 @@ function PANEL:BuildErrorGroup( groupID, source )
 			local actions = vgui.Create( "EditablePanel", row )
 			actions:Dock( RIGHT )
 			actions:SetWide( actionsW )
-			actions:DockMargin( 0, t.Spacing.M, t.Spacing.M, t.Spacing.M )
+			actions:DockMargin( 0, pad, pad, pad )
 
 			local count = vgui.Create( "DLabel", actions )
 			count:Dock( TOP )
-			count:SetTall( 28 )
-			count:SetFont( t.Fonts.Control )
+			count:SetTall( ng.CaptionHeight )
+			count:SetFont( t.Fonts.Title )
 			count:SetContentAlignment( 9 )
 			local severityColor = err.realm == "menu" and t.Colors.Severity1 or t.Colors.Severity2
 			count:SetTextColor( severityColor )
@@ -306,54 +313,58 @@ function PANEL:BuildErrorGroup( groupID, source )
 
 			end )
 			copy:Dock( BOTTOM )
-			copy:DockMargin( 0, t.Spacing.S, 0, 0 )
-			copy:SetTall( t.NewGame.Row )
+			copy:DockMargin( 0, gap, 0, 0 )
+			copy:SetTall( ng.ButtonHeight )
 			copy:SetWide( actionsW )
 
 			local text = vgui.Create( "DLabel", row )
 			text:Dock( FILL )
-			text:DockMargin( t.Spacing.M * 2, t.Spacing.M, t.Spacing.M, t.Spacing.M )
-			text:SetFont( t.Fonts.Body )
+			text:DockMargin( pad, pad, gap, pad )
+			text:SetFont( t.Fonts.Control )
 			text:SetWrap( true )
 			text:SetAutoStretchVertical( false )
-			text:SetTextColor( t.Colors.PopupText )
+			text:SetTextColor( ng.Text )
 			text:SetContentAlignment( 7 )
 			text:SetText( msg )
 
-			bodyH = bodyH + rowH + t.Spacing.S
+			bodyH = bodyH + rowH + gap
 		end
 	end
 
-	body:SetTall( math.max( t.Spacing.M, bodyH ) )
-	group:SetTall( t.Spacing.M + 44 + t.Spacing.S + body:GetTall() + t.Spacing.M )
+	if ( bodyH > 0 ) then bodyH = bodyH - gap end
+	body:SetTall( math.max( pad, bodyH + pad ) )
+	group:SetTall( pad + ng.ButtonHeight + gap + body:GetTall() )
 
 end
 
 function PANEL:BuildProblemGroup( groupID )
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
 	local group = self:BuildCard()
-	local contentW = math.max( 220, self.Scroll:GetWide() - t.Spacing.M * 2 )
+	local pad = ng.Pad
+	local gap = ng.ControlGap
+	local contentW = math.max( 220, self.Scroll:GetWide() - t.ScrollGap - t.Border * 2 )
 
 	local header = vgui.Create( "DLabel", group )
 	header:Dock( TOP )
-	header:DockMargin( t.Spacing.M * 2, t.Spacing.M, t.Spacing.M * 2, t.Spacing.S )
-	header:SetTall( 24 )
-	header:SetFont( t.Fonts.Control )
-	header:SetTextColor( t.Colors.PopupText )
+	header:DockMargin( pad, pad, pad, gap )
+	header:SetTall( ng.CaptionHeight )
+	header:SetFont( t.Fonts.Title )
+	header:SetTextColor( ng.Text )
 	header:SetText( Localize( "problem_grp." .. groupID ) )
 
 	local body = vgui.Create( "EditablePanel", group )
 	body:Dock( TOP )
-	body:DockPadding( t.Spacing.M, 0, t.Spacing.M, t.Spacing.M )
+	body:DockPadding( pad, 0, pad, pad )
 	body.Paint = function() end
 
-	local bodyH = t.Spacing.S
+	local bodyH = 0
 	for uid, prob in SortedPairs( Problems or {} ) do
 		if ( ( prob.type or "other" ) == groupID ) then
 			local row = vgui.Create( "EditablePanel", body )
 			row:Dock( TOP )
-			row:DockMargin( 0, 0, 0, t.Spacing.S )
+			row:DockMargin( 0, 0, 0, gap )
 			row.Paint = function( pnl, w, h )
 
 				self:PaintRow( pnl, w, h )
@@ -364,51 +375,55 @@ function PANEL:BuildProblemGroup( groupID )
 			if ( prob.fix ) then
 				local fix = vgui.Create( "GModMenuButton", row )
 				fix:Dock( RIGHT )
-				fix:DockMargin( 0, t.Spacing.M, t.Spacing.M, t.Spacing.M )
+				fix:DockMargin( 0, pad, pad, pad )
 				fix:UsePrimaryStyle( true )
-				fix:SetFont( t.Fonts.Body )
+				fix:SetFont( t.Fonts.Control )
 				fix:SetTruncate( false )
 				fix:SetButtonText( Localize( "problems.quick_fix" ) )
-				fix:SizeToContentsX( t.Spacing.M * 2 )
-				fix:SetWide( math.max( 96, fix:GetWide() ) )
-				fix:SetTall( t.NewGame.Row - t.Spacing.S )
+				fix:SizeToContentsX( pad )
+				fix:SetWide( math.max( 112, fix:GetWide() ) )
+				fix:SetTall( ng.ButtonHeight )
 				fix.Action = function()
 
 					prob.fix()
 					self:Refresh()
 
 				end
-				actionW = fix:GetWide() + t.Spacing.M
+				actionW = fix:GetWide() + pad
 			end
 
 			local msg = Localize( prob.text or "" )
-			local textW = math.max( 80, contentW - t.Spacing.M * 4 - actionW )
-			local th = TextHeight( msg, t.Fonts.Body, textW )
-			local rowH = math.max( 52, th + t.Spacing.M * 2 )
+			local textW = math.max( 80, contentW - pad * 4 - actionW )
+			local th = TextHeight( msg, t.Fonts.Control, textW )
+			local rowH = math.max( ng.ButtonHeight + pad * 2, th + pad * 2 )
 			row:SetTall( rowH )
 
 			local text = vgui.Create( "DLabel", row )
 			text:Dock( FILL )
-			text:DockMargin( t.Spacing.M * 2, t.Spacing.M, actionW > 0 && t.Spacing.S || t.Spacing.M * 2, t.Spacing.M )
-			text:SetFont( t.Fonts.Body )
+			text:DockMargin( pad, pad, actionW > 0 && gap || pad, pad )
+			text:SetFont( t.Fonts.Control )
 			text:SetWrap( true )
 			text:SetAutoStretchVertical( false )
-			text:SetTextColor( t.Colors.PopupText )
+			text:SetTextColor( ng.Text )
 			text:SetContentAlignment( 7 )
 			text:SetText( msg )
 
-			bodyH = bodyH + rowH + t.Spacing.S
+			bodyH = bodyH + rowH + gap
 		end
 	end
 
-	body:SetTall( math.max( t.Spacing.M, bodyH ) )
-	group:SetTall( t.Spacing.M + 24 + t.Spacing.S + body:GetTall() + t.Spacing.M )
+	if ( bodyH > 0 ) then bodyH = bodyH - gap end
+	body:SetTall( math.max( pad, bodyH + pad ) )
+	group:SetTall( pad + ng.CaptionHeight + gap + body:GetTall() )
 
 end
 
 function PANEL:BuildPermissions()
 
 	local t = GModMenuTheme
+	local ng = t.NewGame
+	local pad = ng.Pad
+	local gap = ng.ControlGap
 	local perms = permissions && permissions.GetAll && permissions.GetAll() or { temporary = {}, permanent = {} }
 	local groups = {}
 
@@ -422,28 +437,28 @@ function PANEL:BuildPermissions()
 	end
 
 	local hasItems = false
-	local contentW = math.max( 220, self.Scroll:GetWide() - t.Spacing.M * 2 )
+	local contentW = math.max( 220, self.Scroll:GetWide() - t.ScrollGap - t.Border * 2 )
 	for address, plist in SortedPairs( groups ) do
 		hasItems = true
 		local group = self:BuildCard()
 		local header = vgui.Create( "DLabel", group )
 		header:Dock( TOP )
-		header:DockMargin( t.Spacing.M * 2, t.Spacing.M, t.Spacing.M * 2, t.Spacing.S )
-		header:SetTall( 24 )
-		header:SetFont( t.Fonts.Control )
-		header:SetTextColor( t.Colors.PopupText )
+		header:DockMargin( pad, pad, pad, gap )
+		header:SetTall( ng.CaptionHeight )
+		header:SetFont( t.Fonts.Title )
+		header:SetTextColor( ng.Text )
 		header:SetText( address )
 
 		local body = vgui.Create( "EditablePanel", group )
 		body:Dock( TOP )
-		body:DockPadding( t.Spacing.M, 0, t.Spacing.M, t.Spacing.M )
+		body:DockPadding( pad, 0, pad, pad )
 		body.Paint = function() end
 
-		local bodyH = t.Spacing.S
+		local bodyH = 0
 		for perm, temp in SortedPairs( plist ) do
 			local row = vgui.Create( "EditablePanel", body )
 			row:Dock( TOP )
-			row:DockMargin( 0, 0, 0, t.Spacing.S )
+			row:DockMargin( 0, 0, 0, gap )
 			row.Paint = function( pnl, w, h )
 
 				self:PaintRow( pnl, w, h )
@@ -457,41 +472,42 @@ function PANEL:BuildPermissions()
 
 			end )
 			revoke:Dock( RIGHT )
-			revoke:DockMargin( 0, t.Spacing.M, t.Spacing.M, t.Spacing.M )
-			revoke:SizeToContentsX( t.Spacing.M * 2 )
-			revoke:SetWide( math.max( 88, revoke:GetWide() ) )
-			revoke:SetTall( t.NewGame.Row - t.Spacing.S )
+			revoke:DockMargin( 0, pad, pad, pad )
+			revoke:SizeToContentsX( pad )
+			revoke:SetWide( math.max( 96, revoke:GetWide() ) )
+			revoke:SetTall( ng.ButtonHeight )
 
-			local actionW = revoke:GetWide() + t.Spacing.M
+			local actionW = revoke:GetWide() + pad
 			local descMsg = Localize( "permission." .. perm .. ".help" )
-			local textW = math.max( 80, contentW - t.Spacing.M * 4 - actionW )
-			local dh = TextHeight( descMsg, t.Fonts.Body, textW )
-			local rowH = math.max( 60, 28 + dh + t.Spacing.M * 2 )
+			local textW = math.max( 80, contentW - pad * 4 - actionW )
+			local dh = TextHeight( descMsg, t.Fonts.Control, textW )
+			local rowH = math.max( ng.ButtonHeight + pad * 2, ng.CaptionHeight + dh + pad * 2 )
 			row:SetTall( rowH )
 
 			local name = vgui.Create( "DLabel", row )
 			name:Dock( TOP )
-			name:DockMargin( t.Spacing.M * 2, t.Spacing.M, actionW + t.Spacing.S, 0 )
-			name:SetTall( 20 )
+			name:DockMargin( pad, pad, actionW + gap, 0 )
+			name:SetTall( ng.CaptionHeight )
 			name:SetFont( t.Fonts.Control )
-			name:SetTextColor( t.Colors.PopupText )
+			name:SetTextColor( ng.Text )
 			name:SetText( Localize( "permission." .. perm ) .. ( temp && " (TEMP)" || "" ) )
 
 			local desc = vgui.Create( "DLabel", row )
 			desc:Dock( TOP )
-			desc:DockMargin( t.Spacing.M * 2, 0, actionW + t.Spacing.S, t.Spacing.M )
+			desc:DockMargin( pad, ng.ControlSubGap, actionW + gap, pad )
 			desc:SetTall( dh )
 			desc:SetFont( t.Fonts.Body )
 			desc:SetWrap( true )
 			desc:SetAutoStretchVertical( false )
-			desc:SetTextColor( t.Colors.PopupMuted )
+			desc:SetTextColor( ng.Label )
 			desc:SetText( descMsg )
 
-			bodyH = bodyH + rowH + t.Spacing.S
+			bodyH = bodyH + rowH + gap
 		end
 
-		body:SetTall( math.max( t.Spacing.M, bodyH ) )
-		group:SetTall( t.Spacing.M + 24 + t.Spacing.S + body:GetTall() + t.Spacing.M )
+		if ( bodyH > 0 ) then bodyH = bodyH - gap end
+		body:SetTall( math.max( pad, bodyH + pad ) )
+		group:SetTall( pad + ng.CaptionHeight + gap + body:GetTall() )
 	end
 
 	return hasItems
@@ -518,6 +534,7 @@ function PANEL:Refresh()
 		self.Strict:SetChecked( GetConVarNumber( "lua_strict" ) == 1 )
 	end
 
+	local scroll = self.Scroll:GetVBar():GetScroll()
 	self.Scroll:Clear()
 
 	local hasItems = false
@@ -550,6 +567,9 @@ function PANEL:Refresh()
 	self.Empty:SetVisible( !hasItems )
 	self.Scroll:SetVisible( hasItems )
 	self.Scroll:InvalidateLayout( true )
+	self.Scroll:PerformLayoutInternal()
+	local bar = self.Scroll:GetVBar()
+	bar:SetScroll( math.Clamp( scroll, 0, math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() ) ) )
 	self:InvalidateLayout( true )
 
 end
