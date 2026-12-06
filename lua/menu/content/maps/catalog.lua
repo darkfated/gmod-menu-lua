@@ -1,73 +1,77 @@
-
+﻿
 local Catalog = {}
 
 local MapPatterns = {}
 local MapNames = {}
+local StaticMapPatterns
+local StaticMapNames
 
 local AddonMaps = {}
 
-function Catalog.UpdateMaps()
+local function BuildStaticMapData()
 
-	MapPatterns = {}
-	MapNames = {}
+	if ( StaticMapNames ) then return end
 
-	MapNames[ "aoc_" ] = "Age of Chivalry"
-	MapNames[ "infra_" ] = "INFRA"
+	local names = {}
+	local patterns = {}
 
-	MapPatterns[ "^asi-" ] = "Alien Swarm"
-	MapNames[ "lobby" ] = "Alien Swarm"
+	names[ "aoc_" ] = "Age of Chivalry"
+	names[ "infra_" ] = "INFRA"
 
-	MapNames[ "cp_docks" ] = "Blade Symphony"
-	MapNames[ "cp_parkour" ] = "Blade Symphony"
-	MapNames[ "cp_sequence" ] = "Blade Symphony"
-	MapNames[ "cp_terrace" ] = "Blade Symphony"
-	MapNames[ "cp_test" ] = "Blade Symphony"
-	MapNames[ "duel_" ] = "Blade Symphony"
-	MapNames[ "ffa_community" ] = "Blade Symphony"
-	MapNames[ "free_" ] = "Blade Symphony"
-	MapNames[ "practice_box" ] = "Blade Symphony"
-	MapNames[ "tut_training" ] = "Blade Symphony"
-	MapNames[ "lightstyle_test" ] = "Blade Symphony"
+	patterns[ "^asi-" ] = "Alien Swarm"
+	names[ "lobby" ] = "Alien Swarm"
 
-	MapNames[ "ar_" ] = "Counter-Strike"
-	MapNames[ "cs_" ] = "Counter-Strike"
-	MapNames[ "de_" ] = "Counter-Strike"
-	MapNames[ "es_" ] = "Counter-Strike"
-	MapNames[ "fy_" ] = "Counter-Strike"
-	MapNames[ "gd_" ] = "Counter-Strike"
-	MapNames[ "dz_" ] = "Counter-Strike"
-	MapNames[ "training1" ] = "Counter-Strike"
-	MapNames[ "lobby_mapveto" ] = "Counter-Strike"
+	names[ "cp_docks" ] = "Blade Symphony"
+	names[ "cp_parkour" ] = "Blade Symphony"
+	names[ "cp_sequence" ] = "Blade Symphony"
+	names[ "cp_terrace" ] = "Blade Symphony"
+	names[ "cp_test" ] = "Blade Symphony"
+	names[ "duel_" ] = "Blade Symphony"
+	names[ "ffa_community" ] = "Blade Symphony"
+	names[ "free_" ] = "Blade Symphony"
+	names[ "practice_box" ] = "Blade Symphony"
+	names[ "tut_training" ] = "Blade Symphony"
+	names[ "lightstyle_test" ] = "Blade Symphony"
+
+	names[ "ar_" ] = "Counter-Strike"
+	names[ "cs_" ] = "Counter-Strike"
+	names[ "de_" ] = "Counter-Strike"
+	names[ "es_" ] = "Counter-Strike"
+	names[ "fy_" ] = "Counter-Strike"
+	names[ "gd_" ] = "Counter-Strike"
+	names[ "dz_" ] = "Counter-Strike"
+	names[ "training1" ] = "Counter-Strike"
+	names[ "lobby_mapveto" ] = "Counter-Strike"
 
 
-	MapNames[ "35hp_" ] = "Counter-Strike (Custom)"
-	MapNames[ "aim_" ] = "Counter-Strike (Custom)"
-	MapNames[ "awp_" ] = "Counter-Strike (Custom)"
-	MapNames[ "am_" ] = "Counter-Strike (Custom)"
-	MapNames[ "fy_" ] = "Counter-Strike (Custom)"
-	MapNames[ "1v1_" ] = "Counter-Strike (Custom)"
+	names[ "35hp_" ] = "Counter-Strike (Custom)"
+	names[ "aim_" ] = "Counter-Strike (Custom)"
+	names[ "awp_" ] = "Counter-Strike (Custom)"
+	names[ "am_" ] = "Counter-Strike (Custom)"
+	names[ "fy_" ] = "Counter-Strike (Custom)"
+	names[ "1v1_" ] = "Counter-Strike (Custom)"
 
-	MapNames[ "dod_" ] = "Day Of Defeat"
+	names[ "dod_" ] = "Day Of Defeat"
 
-	MapNames[ "ddd_" ] = "Dino D-Day"
+	names[ "ddd_" ] = "Dino D-Day"
 
-	MapNames[ "de_dam" ] = "DIPRIP"
-	MapNames[ "dm_city" ] = "DIPRIP"
-	MapNames[ "dm_refinery" ] = "DIPRIP"
-	MapNames[ "dm_supermarket" ] = "DIPRIP"
-	MapNames[ "dm_village" ] = "DIPRIP"
-	MapNames[ "ur_city" ] = "DIPRIP"
-	MapNames[ "ur_refinery" ] = "DIPRIP"
-	MapNames[ "ur_supermarket" ] = "DIPRIP"
-	MapNames[ "ur_village" ] = "DIPRIP"
+	names[ "de_dam" ] = "DIPRIP"
+	names[ "dm_city" ] = "DIPRIP"
+	names[ "dm_refinery" ] = "DIPRIP"
+	names[ "dm_supermarket" ] = "DIPRIP"
+	names[ "dm_village" ] = "DIPRIP"
+	names[ "ur_city" ] = "DIPRIP"
+	names[ "ur_refinery" ] = "DIPRIP"
+	names[ "ur_supermarket" ] = "DIPRIP"
+	names[ "ur_village" ] = "DIPRIP"
 
-	MapNames[ "dys_" ] = "Dystopia"
-	MapNames[ "pb_dojo" ] = "Dystopia"
-	MapNames[ "pb_rooftop" ] = "Dystopia"
-	MapNames[ "pb_round" ] = "Dystopia"
-	MapNames[ "pb_urbandome" ] = "Dystopia"
-	MapNames[ "sav_dojo6" ] = "Dystopia"
-	MapNames[ "varena" ] = "Dystopia"
+	names[ "dys_" ] = "Dystopia"
+	names[ "pb_dojo" ] = "Dystopia"
+	names[ "pb_rooftop" ] = "Dystopia"
+	names[ "pb_round" ] = "Dystopia"
+	names[ "pb_urbandome" ] = "Dystopia"
+	names[ "sav_dojo6" ] = "Dystopia"
+	names[ "varena" ] = "Dystopia"
 
 
 	local HL2Maps = {
@@ -81,19 +85,19 @@ function Catalog.UpdateMaps()
 		"d3_c17_09", "d3_c17_10a", "d3_c17_10b", "d3_c17_11", "d3_c17_12", "d3_c17_12b", "d3_c17_13",
 		"d3_citadel_01", "d3_citadel_02", "d3_citadel_03", "d3_citadel_04", "d3_citadel_05", "d3_breen_01"
 	}
-	for _, map in ipairs( HL2Maps ) do MapNames[ map ] = "Half-Life 2" end
+	for _, map in ipairs( HL2Maps ) do names[ map ] = "Half-Life 2" end
 
 	local EP1Maps = {
 		"ep1_citadel_00", "ep1_citadel_01", "ep1_citadel_02", "ep1_citadel_02b", "ep1_citadel_03", "ep1_citadel_04", "ep1_c17_00",
 		"ep1_c17_00a", "ep1_c17_01", "ep1_c17_01a", "ep1_c17_02", "ep1_c17_02b", "ep1_c17_02a", "ep1_c17_05", "ep1_c17_06"
 	}
-	for _, map in ipairs( EP1Maps ) do MapNames[ map ] = "Half-Life 2: Episode 1" end
+	for _, map in ipairs( EP1Maps ) do names[ map ] = "Half-Life 2: Episode 1" end
 
 	local EP2Maps = {
 		"ep2_outland_01", "ep2_outland_01a", "ep2_outland_02", "ep2_outland_03", "ep2_outland_04", "ep2_outland_05", "ep2_outland_06", "ep2_outland_06a", "ep2_outland_07",
 		"ep2_outland_08", "ep2_outland_09", "ep2_outland_10", "ep2_outland_10a", "ep2_outland_11", "ep2_outland_11a", "ep2_outland_11b", "ep2_outland_12", "ep2_outland_12a"
 	}
-	for _, map in ipairs( EP2Maps ) do MapNames[ map ] = "Half-Life 2: Episode 2" end
+	for _, map in ipairs( EP2Maps ) do names[ map ] = "Half-Life 2: Episode 2" end
 
 	local GStringMaps = {
 		"dragon_girl", "dragon_girl1", "dragon_girl2", "dragon_girl3", "free_mars1", "free_mars2",
@@ -108,7 +112,7 @@ function Catalog.UpdateMaps()
 		"space_race2", "space_race3", "space_race4", "space_race5", "terror_management_x1", "terror_management_x2",
 		"terror_management_x3", "the_call1"
 	}
-	for _, map in ipairs( GStringMaps ) do MapNames[ map ] = "G String" end
+	for _, map in ipairs( GStringMaps ) do names[ map ] = "G String" end
 
 	local InsurgencyMaps = {
 		"buhriz", "buhriz_coop", "buhriz_night", "contact", "contact_coop", "contact_night", "district", "district_coop", "district_night",
@@ -117,139 +121,153 @@ function Catalog.UpdateMaps()
 		"peak", "peak_night", "revolt", "revolt_coop", "revolt_night", "siege", "siege_coop", "sinjar", "sinjar_coop", "sinjar_night", "station",
 		"station_night", "tell", "tell_coop", "tell_night", "training", "uprising", "uprising_night", "verticality", "verticality_coop", "verticality_night"
 	}
-	for _, map in ipairs( InsurgencyMaps ) do MapNames[ map ] = "Insurgency" end
+	for _, map in ipairs( InsurgencyMaps ) do names[ map ] = "Insurgency" end
 
-	MapNames[ "dm_" ] = "Half-Life 2: Deathmatch"
-	MapNames[ "halls3" ] = "Half-Life 2: Deathmatch"
+	names[ "dm_" ] = "Half-Life 2: Deathmatch"
+	names[ "halls3" ] = "Half-Life 2: Deathmatch"
 
-	MapNames[ "d2_lostcoast" ] = "Half-Life 2: Lost Coast"
+	names[ "d2_lostcoast" ] = "Half-Life 2: Lost Coast"
 
-	MapPatterns[ "^c[%d]a" ] = "Half-Life"
-	MapPatterns[ "^t0a" ] = "Half-Life"
+	patterns[ "^c[%d]a" ] = "Half-Life"
+	patterns[ "^t0a" ] = "Half-Life"
 
-	MapNames[ "boot_camp" ] = "Half-Life Deathmatch"
-	MapNames[ "bounce" ] = "Half-Life Deathmatch"
-	MapNames[ "crossfire" ] = "Half-Life Deathmatch"
-	MapNames[ "datacore" ] = "Half-Life Deathmatch"
-	MapNames[ "frenzy" ] = "Half-Life Deathmatch"
-	MapNames[ "lambda_bunker" ] = "Half-Life Deathmatch"
-	MapNames[ "rapidcore" ] = "Half-Life Deathmatch"
-	MapNames[ "snarkpit" ] = "Half-Life Deathmatch"
-	MapNames[ "stalkyard" ] = "Half-Life Deathmatch"
-	MapNames[ "subtransit" ] = "Half-Life Deathmatch"
-	MapNames[ "undertow" ] = "Half-Life Deathmatch"
+	names[ "boot_camp" ] = "Half-Life Deathmatch"
+	names[ "bounce" ] = "Half-Life Deathmatch"
+	names[ "crossfire" ] = "Half-Life Deathmatch"
+	names[ "datacore" ] = "Half-Life Deathmatch"
+	names[ "frenzy" ] = "Half-Life Deathmatch"
+	names[ "lambda_bunker" ] = "Half-Life Deathmatch"
+	names[ "rapidcore" ] = "Half-Life Deathmatch"
+	names[ "snarkpit" ] = "Half-Life Deathmatch"
+	names[ "stalkyard" ] = "Half-Life Deathmatch"
+	names[ "subtransit" ] = "Half-Life Deathmatch"
+	names[ "undertow" ] = "Half-Life Deathmatch"
 
-	MapNames[ "ins_" ] = "Insurgency"
+	names[ "ins_" ] = "Insurgency"
 
-	MapNames[ "t_" ] = "Klaus Veen's Treason"
+	names[ "t_" ] = "Klaus Veen's Treason"
 
-	MapNames[ "l4d_" ] = "Left 4 Dead"
+	names[ "l4d_" ] = "Left 4 Dead"
 
-	MapPatterns[ "^c[%d]m" ] = "Left 4 Dead 2"
-	MapPatterns[ "^c1[%d]m" ] = "Left 4 Dead 2"
-	MapNames[ "curling_stadium" ] = "Left 4 Dead 2"
-	MapNames[ "tutorial_standards" ] = "Left 4 Dead 2"
-	MapNames[ "tutorial_standards_vs" ] = "Left 4 Dead 2"
+	patterns[ "^c[%d]m" ] = "Left 4 Dead 2"
+	patterns[ "^c1[%d]m" ] = "Left 4 Dead 2"
+	names[ "curling_stadium" ] = "Left 4 Dead 2"
+	names[ "tutorial_standards" ] = "Left 4 Dead 2"
+	names[ "tutorial_standards_vs" ] = "Left 4 Dead 2"
 
-	MapNames[ "clocktower" ] = "Nuclear Dawn"
-	MapNames[ "coast" ] = "Nuclear Dawn"
-	MapNames[ "downtown" ] = "Nuclear Dawn"
-	MapNames[ "gate" ] = "Nuclear Dawn"
-	MapNames[ "hydro" ] = "Nuclear Dawn"
-	MapNames[ "metro" ] = "Nuclear Dawn"
-	MapNames[ "metro_training" ] = "Nuclear Dawn"
-	MapNames[ "oasis" ] = "Nuclear Dawn"
-	MapNames[ "oilfield" ] = "Nuclear Dawn"
-	MapNames[ "silo" ] = "Nuclear Dawn"
-	MapNames[ "sk_metro" ] = "Nuclear Dawn"
-	MapNames[ "training" ] = "Nuclear Dawn"
+	names[ "clocktower" ] = "Nuclear Dawn"
+	names[ "coast" ] = "Nuclear Dawn"
+	names[ "downtown" ] = "Nuclear Dawn"
+	names[ "gate" ] = "Nuclear Dawn"
+	names[ "hydro" ] = "Nuclear Dawn"
+	names[ "metro" ] = "Nuclear Dawn"
+	names[ "metro_training" ] = "Nuclear Dawn"
+	names[ "oasis" ] = "Nuclear Dawn"
+	names[ "oilfield" ] = "Nuclear Dawn"
+	names[ "silo" ] = "Nuclear Dawn"
+	names[ "sk_metro" ] = "Nuclear Dawn"
+	names[ "training" ] = "Nuclear Dawn"
 
-	MapNames[ "bt_" ] = "Pirates, Vikings, & Knights II"
-	MapNames[ "lts_" ] = "Pirates, Vikings, & Knights II"
-	MapNames[ "te_" ] = "Pirates, Vikings, & Knights II"
-	MapNames[ "tw_" ] = "Pirates, Vikings, & Knights II"
+	names[ "bt_" ] = "Pirates, Vikings, & Knights II"
+	names[ "lts_" ] = "Pirates, Vikings, & Knights II"
+	names[ "te_" ] = "Pirates, Vikings, & Knights II"
+	names[ "tw_" ] = "Pirates, Vikings, & Knights II"
 
-	MapNames[ "escape_" ] = "Portal"
-	MapNames[ "testchmb_" ] = "Portal"
+	names[ "escape_" ] = "Portal"
+	names[ "testchmb_" ] = "Portal"
 
-	MapNames[ "e1912" ] = "Portal 2"
-	MapPatterns[ "^mp_coop_" ] = "Portal 2"
-	MapPatterns[ "^sp_a" ] = "Portal 2"
+	names[ "e1912" ] = "Portal 2"
+	patterns[ "^mp_coop_" ] = "Portal 2"
+	patterns[ "^sp_a" ] = "Portal 2"
 
-	MapNames[ "achievement_" ] = "Team Fortress 2"
-	MapNames[ "arena_" ] = "Team Fortress 2"
-	MapNames[ "cp_" ] = "Team Fortress 2"
-	MapNames[ "ctf_" ] = "Team Fortress 2"
-	MapNames[ "itemtest" ] = "Team Fortress 2"
-	MapNames[ "koth_" ] = "Team Fortress 2"
-	MapNames[ "mvm_" ] = "Team Fortress 2"
-	MapNames[ "pl_" ] = "Team Fortress 2"
-	MapNames[ "plr_" ] = "Team Fortress 2"
-	MapNames[ "rd_" ] = "Team Fortress 2"
-	MapNames[ "pd_" ] = "Team Fortress 2"
-	MapNames[ "sd_" ] = "Team Fortress 2"
-	MapNames[ "tc_" ] = "Team Fortress 2"
-	MapNames[ "tr_" ] = "Team Fortress 2"
-	MapNames[ "trade_" ] = "Team Fortress 2"
-	MapNames[ "pass_" ] = "Team Fortress 2"
-	MapNames[ "vsh_" ] = "Team Fortress 2"
-	MapNames[ "zi_" ] = "Team Fortress 2"
-	MapNames[ "tow_" ] = "Team Fortress 2"
-	MapNames[ "2koth_" ] = "Team Fortress 2"
-	MapNames[ "cppl_" ] = "Team Fortress 2"
-	MapNames[ "htf_" ] = "Team Fortress 2"
+	names[ "achievement_" ] = "Team Fortress 2"
+	names[ "arena_" ] = "Team Fortress 2"
+	names[ "cp_" ] = "Team Fortress 2"
+	names[ "ctf_" ] = "Team Fortress 2"
+	names[ "itemtest" ] = "Team Fortress 2"
+	names[ "koth_" ] = "Team Fortress 2"
+	names[ "mvm_" ] = "Team Fortress 2"
+	names[ "pl_" ] = "Team Fortress 2"
+	names[ "plr_" ] = "Team Fortress 2"
+	names[ "rd_" ] = "Team Fortress 2"
+	names[ "pd_" ] = "Team Fortress 2"
+	names[ "sd_" ] = "Team Fortress 2"
+	names[ "tc_" ] = "Team Fortress 2"
+	names[ "tr_" ] = "Team Fortress 2"
+	names[ "trade_" ] = "Team Fortress 2"
+	names[ "pass_" ] = "Team Fortress 2"
+	names[ "vsh_" ] = "Team Fortress 2"
+	names[ "zi_" ] = "Team Fortress 2"
+	names[ "tow_" ] = "Team Fortress 2"
+	names[ "2koth_" ] = "Team Fortress 2"
+	names[ "cppl_" ] = "Team Fortress 2"
+	names[ "htf_" ] = "Team Fortress 2"
 
-	MapNames[ "zpa_" ] = "Zombie Panic! Source"
-	MapNames[ "zpl_" ] = "Zombie Panic! Source"
-	MapNames[ "zpo_" ] = "Zombie Panic! Source"
-	MapNames[ "zps_" ] = "Zombie Panic! Source"
-	MapNames[ "zph_" ] = "Zombie Panic! Source"
+	names[ "zpa_" ] = "Zombie Panic! Source"
+	names[ "zpl_" ] = "Zombie Panic! Source"
+	names[ "zpo_" ] = "Zombie Panic! Source"
+	names[ "zps_" ] = "Zombie Panic! Source"
+	names[ "zph_" ] = "Zombie Panic! Source"
 
-	MapNames[ "fof_" ] = "Fistful of Frags"
-	MapNames[ "fofhr_" ] = "Fistful of Frags"
-	MapNames[ "cm_" ] = "Fistful of Frags"
-	MapNames[ "gt_" ] = "Fistful of Frags"
-	MapNames[ "tp_" ] = "Fistful of Frags"
-	MapNames[ "vs_" ] = "Fistful of Frags"
+	names[ "fof_" ] = "Fistful of Frags"
+	names[ "fofhr_" ] = "Fistful of Frags"
+	names[ "cm_" ] = "Fistful of Frags"
+	names[ "gt_" ] = "Fistful of Frags"
+	names[ "tp_" ] = "Fistful of Frags"
+	names[ "vs_" ] = "Fistful of Frags"
 
-	MapNames[ "ff_" ] = "Fortress Forever"
-	MapNames[ "mcv_" ] = "Military Conflict: Vietnam"
+	names[ "ff_" ] = "Fortress Forever"
+	names[ "mcv_" ] = "Military Conflict: Vietnam"
 
 	local BlackMesaDMMaps = {
 		"dm_boom", "dm_bounce", "dm_chopper", "dm_crossfire", "dm_gasworks", "dm_lambdabunker", "dm_power", "dm_rail", "dm_stack",
 		"dm_stalkyard", "dm_subtransit", "dm_undertow"
 	}
-	for _, map in ipairs( BlackMesaDMMaps ) do MapNames[ map ] = "Black Mesa" end
-	MapNames[ "bm_" ] = "Black Mesa"
+	for _, map in ipairs( BlackMesaDMMaps ) do names[ map ] = "Black Mesa" end
+	names[ "bm_" ] = "Black Mesa"
 
-	MapNames[ "bhop_" ] = "Bunny Hop"
-	MapNames[ "cinema_" ] = "Cinema"
-	MapNames[ "theater_" ] = "Cinema"
-	MapNames[ "xc_" ] = "Climb"
-	MapNames[ "deathrun_" ] = "Deathrun"
-	MapNames[ "dr_" ] = "Deathrun"
-	MapNames[ "fm_" ] = "Flood"
-	MapNames[ "gmt_" ] = "GMod Tower"
-	MapNames[ "gg_" ] = "Gun Game"
-	MapNames[ "scoutzknivez" ] = "Gun Game"
-	MapNames[ "ba_" ] = "Jailbreak"
-	MapNames[ "jail_" ] = "Jailbreak"
-	MapNames[ "jb_" ] = "Jailbreak"
-	MapNames[ "mg_" ] = "Minigames"
-	MapNames[ "pw_" ] = "Pirate Ship Wars"
-	MapNames[ "ph_" ] = "Prop Hunt"
-	MapNames[ "rp_" ] = "Roleplay"
-	MapNames[ "slb_" ] = "Sled Build"
-	MapNames[ "sb_" ] = "Spacebuild"
-	MapNames[ "slender_" ] = "Stop it Slender"
-	MapNames[ "gms_" ] = "Stranded"
-	MapNames[ "surf_" ] = "Surf"
-	MapNames[ "ts_" ] = "The Stalker"
-	MapNames[ "zm_" ] = "Zombie Survival"
-	MapNames[ "zombiesurvival_" ] = "Zombie Survival"
-	MapNames[ "zs_" ] = "Zombie Survival"
-	MapNames[ "ze_" ] = "Zombie Escape"
-	MapNames[ "coop_" ] = "Cooperative"
+	names[ "bhop_" ] = "Bunny Hop"
+	names[ "cinema_" ] = "Cinema"
+	names[ "theater_" ] = "Cinema"
+	names[ "xc_" ] = "Climb"
+	names[ "deathrun_" ] = "Deathrun"
+	names[ "dr_" ] = "Deathrun"
+	names[ "fm_" ] = "Flood"
+	names[ "gmt_" ] = "GMod Tower"
+	names[ "gg_" ] = "Gun Game"
+	names[ "scoutzknivez" ] = "Gun Game"
+	names[ "ba_" ] = "Jailbreak"
+	names[ "jail_" ] = "Jailbreak"
+	names[ "jb_" ] = "Jailbreak"
+	names[ "mg_" ] = "Minigames"
+	names[ "pw_" ] = "Pirate Ship Wars"
+	names[ "ph_" ] = "Prop Hunt"
+	names[ "rp_" ] = "Roleplay"
+	names[ "slb_" ] = "Sled Build"
+	names[ "sb_" ] = "Spacebuild"
+	names[ "slender_" ] = "Stop it Slender"
+	names[ "gms_" ] = "Stranded"
+	names[ "surf_" ] = "Surf"
+	names[ "ts_" ] = "The Stalker"
+	names[ "zm_" ] = "Zombie Survival"
+	names[ "zombiesurvival_" ] = "Zombie Survival"
+	names[ "zs_" ] = "Zombie Survival"
+	names[ "ze_" ] = "Zombie Escape"
+	names[ "coop_" ] = "Cooperative"
+
+	StaticMapNames = names
+	StaticMapPatterns = patterns
+
+end
+
+function Catalog.UpdateMaps()
+
+	BuildStaticMapData()
+	MapNames = StaticMapNames
+	MapPatterns = {}
+	for pattern, category in pairs( StaticMapPatterns ) do
+		MapPatterns[ pattern ] = category
+	end
 
 	local GamemodeList = engine.GetGamemodes()
 
