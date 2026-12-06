@@ -14,6 +14,7 @@ end
 function TILE:SetAddon( addon, selected )
 
 	self.Addon = addon
+	if ( addon ) then GModMenuAddonsBrowser.EnsureIcon( addon.id ) end
 	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id )
 	self.Selected = selected == true
 

@@ -87,6 +87,7 @@ end
 
 function PANEL:DetailIcon()
 
+	GModMenuAddonsBrowser.EnsureIcon( self.Record.id )
 	return GModMenuAddonsBrowser.GetIcon( self.Record.id )
 
 end

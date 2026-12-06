@@ -24,9 +24,14 @@ local function CreateBrowser( config )
 	local icons = {}
 	local requestedInfo = {}
 	local requestedUser = {}
-	local requestedPreview = {}
+	local iconState = {}
+	local iconWanted = {}
+	local previewQueue = {}
+	local activePreviewLoads = 0
+	local buildQueued = false
 
 	local BuildList
+	local QueueBuildList
 
 	local function Get( name )
 
@@ -88,29 +93,95 @@ local function CreateBrowser( config )
 
 	end
 
-	local function RequestPreview( wsid, previewid )
+	local function QueueBuild()
 
-		if ( icons[ wsid ] || requestedPreview[ wsid ] ) then return end
-		requestedPreview[ wsid ] = true
+		if ( buildQueued ) then return end
+		buildQueued = true
 
-		steamworks.Download( previewid, false, function( name )
+		timer.Create( "GModMenuWorkshopBuild_" .. prefix, 0.1, 1, function()
 
-			if ( !name ) then
-				requestedPreview[ wsid ] = nil
-				return
-			end
-
-			local mat = GModMenuAssets.CreateImageMaterial( name )
-			if ( !GModMenuAssets.IsMaterialReady( mat ) ) then
-				requestedPreview[ wsid ] = nil
-				return
-			end
-
-			GModMenuAssets.GetAspectRatio( mat )
-			icons[ wsid ] = mat
-			GModMenuEvents.Broadcast( config.iconEvent, wsid )
+			buildQueued = false
+			BuildList()
 
 		end )
+
+	end
+
+	QueueBuildList = QueueBuild
+
+	local PumpPreviewQueue
+
+	local function FinishPreviewLoad( wsid, state )
+
+		iconState[ wsid ] = state
+		activePreviewLoads = math.max( 0, activePreviewLoads - 1 )
+		PumpPreviewQueue()
+
+	end
+
+	PumpPreviewQueue = function()
+
+		while ( activePreviewLoads < 2 && #previewQueue > 0 ) do
+			local request = table.remove( previewQueue, 1 )
+			local wsid = request.wsid
+
+			if ( icons[ wsid ] ) then
+				iconState[ wsid ] = "ready"
+				continue
+			end
+
+			activePreviewLoads = activePreviewLoads + 1
+			iconState[ wsid ] = "loading"
+
+			steamworks.Download( request.previewid, false, function( name )
+
+				if ( !name ) then
+					FinishPreviewLoad( wsid, "failed" )
+					return
+				end
+
+				local mat = GModMenuAssets.CreateImageMaterial( name )
+				if ( !GModMenuAssets.IsMaterialReady( mat ) ) then
+					FinishPreviewLoad( wsid, "failed" )
+					return
+				end
+
+				icons[ wsid ] = mat
+				GModMenuEvents.Broadcast( config.iconEvent, wsid )
+				FinishPreviewLoad( wsid, "ready" )
+
+			end )
+		end
+
+	end
+
+	local function RequestPreview( wsid, previewid )
+
+		if ( icons[ wsid ] ) then return end
+
+		local state = iconState[ wsid ]
+		if ( state == "loading" || state == "queued" || state == "ready" || state == "failed" ) then return end
+
+		iconState[ wsid ] = "queued"
+		table.insert( previewQueue, { wsid = wsid, previewid = previewid } )
+		PumpPreviewQueue()
+
+	end
+
+	function Browser.EnsureIcon( id )
+
+		local item = Browser.Find( id )
+		local wsid = item && item.wsid || NormalizeId( id )
+		if ( !wsid || wsid == "" || wsid == "0" ) then return end
+		if ( icons[ wsid ] ) then return end
+
+		iconWanted[ wsid ] = true
+
+		local record = workshopInfo[ wsid ]
+		local previewid = record && record.previewid
+		if ( !previewid || previewid == "" || previewid == "0" ) then return end
+
+		RequestPreview( wsid, previewid )
 
 	end
 
@@ -128,7 +199,7 @@ local function CreateBrowser( config )
 			if ( info.voted_up == true ) then record.vote = true
 			elseif ( info.voted_down == true ) then record.vote = false end
 			workshopInfo[ wsid ] = record
-			BuildList()
+			QueueBuildList()
 
 		end )
 
@@ -153,7 +224,10 @@ local function CreateBrowser( config )
 			if ( config.ReadWorkshopInfo ) then config.ReadWorkshopInfo( record, info ) end
 
 			local previewid = NormalizeId( info.previewid )
-			if ( previewid != "" && previewid != "0" ) then RequestPreview( wsid, previewid ) end
+			if ( previewid != "" && previewid != "0" ) then
+				record.previewid = previewid
+				if ( iconWanted[ wsid ] ) then RequestPreview( wsid, previewid ) end
+			end
 		end
 
 		workshopInfo[ wsid ] = record
@@ -169,7 +243,7 @@ local function CreateBrowser( config )
 
 			ApplyWorkshopInfo( wsid, info )
 			RequestUserInfo( wsid )
-			BuildList()
+			QueueBuildList()
 
 		end )
 

@@ -18,6 +18,7 @@ local function RegisterWorkshopCatalog( config )
 
 		self.Item = item
 		self[ config.itemField ] = item
+		if ( item && config.browser.EnsureIcon ) then config.browser.EnsureIcon( item.id ) end
 		self.Icon = item && config.browser.GetIcon( item.id )
 		self.Selected = selected == true
 

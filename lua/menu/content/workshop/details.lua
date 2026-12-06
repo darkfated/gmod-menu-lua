@@ -65,6 +65,7 @@ function GModMenuCreateWorkshopDetails( config )
 
 	function PANEL:DetailIcon()
 
+		if ( config.browser.EnsureIcon && self.Record ) then config.browser.EnsureIcon( self.Record.id ) end
 		return config.browser.GetIcon( self.Record.id )
 
 	end
