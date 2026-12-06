@@ -79,9 +79,9 @@ function PANEL:SetServer( server )
 	if ( changed ) then
 		self.Password:SetText( "" )
 		if ( address != "" ) then GModMenuServerBrowser.RequestPlayers( address ) end
-		self:RefreshPlayers()
 	end
 
+	self:RefreshPlayers( changed )
 	self:InvalidateLayout( true )
 
 end
@@ -89,9 +89,9 @@ end
 function PANEL:GetFavoriteBounds( w )
 
 	local t = GModMenuTheme
-	local s = t.Icons.Small
+	local size = t.Icons.Small
 	local inset = t.Addons.DetailsPad
-	return w - inset - s, inset, s, s
+	return w - inset - size, inset, size, size
 
 end
 
@@ -99,25 +99,27 @@ function PANEL:GetLayout( w, h )
 
 	local t = GModMenuTheme
 	local ng = t.NewGame
-	local cfg = t.Addons
-	local pad = cfg.DetailsPad
-	local innerW = math.max( 0, w - pad * 2 )
+	local pad = t.Addons.DetailsPad
 	local gap = ng.ControlGap
+	local innerW = math.max( 0, w - pad * 2 )
 	local joinY = h - pad - ng.ButtonHeight
 	local passwordY = joinY - gap - ng.TextHeight
 	local listBottom = passwordY - gap
-	local chipH = cfg.ChipHeight
-	local infoRowH = ng.CaptionHeight
-	local infoH = infoRowH * 3
 	local server = self.Server
-	local oldVersion = server && ( server.version_c or 0 ) < 0
-
 	local iconSize = t.Icons.Small
-	local favX = w - pad - t.Icons.Small
+	local favX = w - pad - iconSize
 	local titleX = pad + iconSize + gap
 	local titleW = math.max( 0, favX - gap - titleX )
+	local infoRowH = ng.CaptionHeight
+	local infoH = infoRowH * 3
+	local warningH = server && ( server.version_c or 0 ) < 0 && infoRowH || 0
+	local warningGap = warningH > 0 && gap || 0
+	local chipY = pad + iconSize + gap
+	local infoY = chipY + t.Addons.ChipHeight + gap
+	local warningY = infoY + infoH + warningGap
+	local listY = infoY + infoH + warningGap + warningH + ( server && gap || 0 )
 
-	local layout = {
+	return {
 		pad = pad,
 		innerW = innerW,
 		joinY = joinY,
@@ -125,34 +127,19 @@ function PANEL:GetLayout( w, h )
 		titleH = iconSize,
 		titleX = titleX,
 		titleW = titleW,
-		chipH = chipH,
+		chipH = t.Addons.ChipHeight,
 		infoRowH = infoRowH,
-		chipY = pad,
-		infoY = pad,
-		warningY = 0,
-		listY = pad,
-		listH = math.max( 0, listBottom - pad )
+		chipY = chipY,
+		infoY = infoY,
+		warningY = warningY,
+		listY = listY,
+		listH = math.max( 0, listBottom - listY )
 	}
-
-	if ( !server ) then return layout end
-
-	local warningH = oldVersion && infoRowH || 0
-	local warningGap = warningH > 0 && gap || 0
-	local warningExtra = warningGap + warningH
-
-	layout.chipY = pad + layout.titleH + gap
-	layout.infoY = layout.chipY + chipH + gap
-	layout.warningY = layout.infoY + infoH + warningGap
-	layout.listY = layout.infoY + infoH + warningExtra + gap
-	layout.listH = math.max( 0, listBottom - layout.listY )
-
-	return layout
 
 end
 
-function PANEL:PerformLayout()
+function PANEL:PerformLayout( w, h )
 
-	local w, h = self:GetWide(), self:GetTall()
 	local ng = GModMenuTheme.NewGame
 	local layout = self:GetLayout( w, h )
 
@@ -171,8 +158,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
-	self:PerformLayout()
-	self:RefreshPlayers()
+	self:InvalidateLayout( true )
 
 end
 
@@ -250,36 +236,39 @@ function PANEL:Paint( w, h )
 
 end
 
-function PANEL:RefreshPlayers()
+function PANEL:RefreshPlayers( force )
+
+	local server = self.Server
+	local address = server && server.address or ""
+	local rows = GModMenuStore.ServerPlayersAddress == address && GModMenuStore.ServerPlayers || {}
+	local signature = address .. "|" .. tostring( #rows )
+	for id = 1, #rows do
+		local row = rows[ id ]
+		signature = signature .. "|" .. tostring( row.name ) .. "|" .. tostring( row.score ) .. "|" .. tostring( row.time )
+	end
+	if ( !force && self.PlayerSignature == signature ) then return end
 
 	local scroll = self.Players:GetVBar():GetScroll()
 	self.Players:Clear()
 
-	local server = self.Server
-	if ( !server || GModMenuStore.ServerPlayersAddress != server.address ) then
+	self.PlayerSignature = signature
+	self.PlayerListAddress = address
+
+	if ( address == "" || GModMenuStore.ServerPlayersAddress != address ) then
 		self.Players:GetCanvas():SetTall( 0 )
 		self.Players:InvalidateLayout( true )
-		self.Players:PerformLayoutInternal()
 		self.Players:GetVBar():SetScroll( 0 )
 		return
 	end
 
-	local rows = GModMenuStore.ServerPlayers
 	local t = GModMenuTheme
 	local ng = t.NewGame
 	local rowH = t.Popups.CompactRowHeight
-	local step = rowH + ng.ControlSubGap
-	local headerH = rowH + ng.ControlSubGap
-	local canvasTall = headerH + #rows * rowH + math.max( 0, #rows - 1 ) * ng.ControlSubGap
 
-	self.Players:GetCanvas():SetTall( canvasTall )
-	self.Players:InvalidateLayout( true )
-	self.Players:PerformLayoutInternal()
-
-	local rowW = math.max( 0, self.Players:GetCanvas():GetWide() )
 	local header = vgui.Create( "EditablePanel", self.Players:GetCanvas() )
-	header:SetSize( rowW, rowH )
-	header:SetPos( 0, 0 )
+	header:Dock( TOP )
+	header:DockMargin( 0, 0, 0, ng.ControlSubGap )
+	header:SetTall( rowH )
 	header.Paint = function( _, w, h )
 
 		local scoreX = math.floor( w * 0.62 )
@@ -292,8 +281,9 @@ function PANEL:RefreshPlayers()
 
 	for id, data in ipairs( rows ) do
 		local row = vgui.Create( "GModMenuServerPlayerRow", self.Players:GetCanvas() )
-		row:SetSize( rowW, rowH )
-		row:SetPos( 0, headerH + ( id - 1 ) * step )
+		row:Dock( TOP )
+		row:DockMargin( 0, 0, 0, id < #rows && ng.ControlSubGap || 0 )
+		row:SetTall( rowH )
 		row:SetPlayerData( data )
 	end
 
@@ -310,8 +300,7 @@ function PANEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || !self.Server ) then return end
 
-	local px, py = self:LocalToScreen( 0, 0 )
-	local mx, my = gui.MouseX() - px, gui.MouseY() - py
+	local mx, my = self:LocalCursorPos()
 	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide() )
 	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH ) then
 		if ( self.OnFavorite ) then self.OnFavorite( self.Server.address ) end
@@ -323,7 +312,7 @@ end
 function PANEL:RefreshLocalization()
 
 	self.Password:SetPlaceholderText( language.GetPhrase( "password" ) )
-	self:RefreshPlayers()
+	self:RefreshPlayers( true )
 
 end
 
