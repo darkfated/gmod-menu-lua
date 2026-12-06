@@ -37,9 +37,9 @@ function PANEL:Init()
 		kinect = vgui.Create( "GModMenuKinectPopup", self ),
 		filters = vgui.Create( "GModMenuServerFiltersPopup", self ),
 		regions = vgui.Create( "GModMenuServerRegionsPopup", self ),
-		addonsconfirm = vgui.Create( "GModMenuAddonsConfirmPopup", self ),
-		dupeConfirm = vgui.Create( "GModMenuDupesConfirmPopup", self ),
-		saveConfirm = vgui.Create( "GModMenuSavesConfirmPopup", self )
+		addonsconfirm = vgui.Create( "GModMenuConfirmPopup", self ),
+		dupeConfirm = vgui.Create( "GModMenuConfirmPopup", self ),
+		saveConfirm = vgui.Create( "GModMenuConfirmPopup", self )
 	}
 
 	for name, popup in pairs( self.Popups ) do

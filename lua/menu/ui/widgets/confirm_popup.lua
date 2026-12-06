@@ -1,4 +1,3 @@
-
 local POPUP = {}
 
 function POPUP:Init()
@@ -9,7 +8,6 @@ function POPUP:Init()
 
 	self.ContentPadding = t.Spacing.M * 2
 	self:SetWide( t.Addons.ConfirmWidth )
-	self:SetTall( 172 )
 	self:SetZPos( 1000 )
 	self.OnConfirm = nil
 
@@ -109,4 +107,4 @@ function POPUP:OnKeyCodePressed( key )
 
 end
 
-vgui.Register( "GModMenuAddonsConfirmPopup", POPUP, "GModMenuPopupPanel" )
+vgui.Register( "GModMenuConfirmPopup", POPUP, "GModMenuPopupPanel" )
