@@ -194,12 +194,20 @@ function Layout.DrawHoverScrolledText( panel, text, font, x, y, w, color, alignY
 	surface.SetFont( font or GModMenuTheme.Fonts.Body )
 	local textW, textH = surface.GetTextSize( text )
 
-	if ( textW <= w || !panel.Hovered ) then
+	if ( textW <= w ) then
+		draw.SimpleText( text, font, x, y, color, draw.TEXT_ALIGN_LEFT, alignY )
+		return
+	end
+
+	local mx, my = panel:ScreenToLocal( gui.MouseX(), gui.MouseY() )
+	local top = y - math.ceil( textH * 0.5 ) - 2
+	local bottom = y + math.ceil( textH * 0.5 ) + 2
+	local hovered = mx >= x && mx <= x + w && my >= top && my <= bottom
+	if ( !hovered ) then
 		draw.SimpleText( Layout.TruncateText( text, font, w ), font, x, y, color, draw.TEXT_ALIGN_LEFT, alignY )
 		return
 	end
 
-	local mx = panel:ScreenToLocal( gui.MouseX(), 0 )
 	local left = x + margin
 	local right = x + w - margin
 	local frac = 0
@@ -212,10 +220,10 @@ function Layout.DrawHoverScrolledText( panel, text, font, x, y, w, color, alignY
 	local offset = ( textW - w ) * frac
 	local sx = panel:LocalToScreen( x, 0 )
 	local _, sy = panel:LocalToScreen( 0, y )
-	local top = sy - math.ceil( textH * 0.5 ) - 2
-	local bottom = sy + math.ceil( textH * 0.5 ) + 2
+	local clipTop = sy - math.ceil( textH * 0.5 ) - 2
+	local clipBottom = sy + math.ceil( textH * 0.5 ) + 2
 
-	render.SetScissorRect( sx, top, sx + w, bottom, true )
+	render.SetScissorRect( sx, clipTop, sx + w, clipBottom, true )
 	draw.SimpleText( text, font, x - offset, y, color, draw.TEXT_ALIGN_LEFT, alignY )
 	render.SetScissorRect( 0, 0, 0, 0, false )
 

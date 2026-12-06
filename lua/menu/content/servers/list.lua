@@ -177,7 +177,7 @@ function ROW:Paint( w, h )
 	local bottomY = math.floor( h / 2 + 8 )
 
 	local nameColor = self.Selected && t.Colors.Ink || ink
-	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.List.TitleFont, layout.nameW ), t.List.TitleFont, textX, h / 2, nameColor, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	GModMenuLayout.DrawHoverScrolledText( self, server.name, t.List.TitleFont, textX, h / 2, layout.nameW, nameColor, draw.TEXT_ALIGN_CENTER, 12 )
 
 	if ( layout.mapW > 0 ) then
 		local detail = server.map or ""
