@@ -279,18 +279,36 @@ function PANEL:ToggleList()
 	list.Scroll.Paint = function() end
 
 	self.List = list
+	GModMenuContext.BindPopup( "dropdown", list )
+
+	list.Close = function()
+
+		if ( IsValid( self ) ) then
+			self:CloseList()
+			return
+		end
+
+		GModMenuContext.BindPopup( "dropdown", nil )
+		if ( IsValid( list ) ) then list:Remove() end
+
+	end
+
 	self:BuildList()
 	self:PositionList()
 
 	list.Think = function()
 
-		if ( !IsValid( self ) ) then list:Remove() return end
+		if ( !IsValid( self ) ) then
+			GModMenuContext.BindPopup( "dropdown", nil )
+			if ( IsValid( list ) ) then list:Remove() end
+			return
+		end
 		if ( !list:IsVisible() ) then self:CloseList() return end
 
 		local otherPopup = false
 		GModMenuContext.ForEachPopup( function( popup )
 
-			if ( popup:IsVisible() ) then otherPopup = true end
+			if ( popup != list && popup:IsVisible() ) then otherPopup = true end
 
 		end )
 		if ( otherPopup ) then self:CloseList() return end
@@ -346,8 +364,11 @@ end
 
 function PANEL:CloseList()
 
-	if ( IsValid( self.List ) ) then self.List:Remove() end
+	local list = self.List
 	self.List = nil
+	GModMenuContext.BindPopup( "dropdown", nil )
+
+	if ( IsValid( list ) ) then list:Remove() end
 
 end
 

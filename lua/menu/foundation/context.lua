@@ -26,6 +26,11 @@ end
 
 function Context.BindPopup( name, popup )
 
+	if ( popup == nil ) then
+		panelsByRole.Popups[ name ] = nil
+		return
+	end
+
 	panelsByRole.Popups[ name ] = popup
 
 end
