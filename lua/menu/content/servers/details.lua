@@ -68,6 +68,28 @@ function PANEL:Init()
 
 	end
 
+	self.Favorite = vgui.Create( "GModMenuButton", self )
+	self.Favorite:SetText( "" )
+	self.Favorite.Paint = function( _, w, h )
+
+		local server = self.Server
+		if ( !server ) then return end
+
+		local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
+		if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
+			surface.SetDrawColor( 255, 255, 255, 235 )
+			surface.SetMaterial( favIcon )
+			surface.DrawTexturedRect( 0, 0, w, h )
+		end
+
+	end
+	self.Favorite.Action = function()
+
+		if ( !self.Server || !self.OnFavorite ) then return end
+		self.OnFavorite( self.Server.address )
+
+	end
+
 end
 
 function PANEL:SetServer( server )
@@ -80,6 +102,8 @@ function PANEL:SetServer( server )
 		self.Password:SetText( "" )
 		if ( address != "" ) then GModMenuServerBrowser.RequestPlayers( address ) end
 	end
+
+	if ( IsValid( self.Favorite ) ) then self.Favorite:SetVisible( server != nil ) end
 
 	self:RefreshPlayers( changed )
 	self:InvalidateLayout( true )
@@ -142,6 +166,10 @@ function PANEL:PerformLayout( w, h )
 
 	local ng = GModMenuTheme.NewGame
 	local layout = self:GetLayout( w, h )
+	local favX, favY, favSize = self:GetFavoriteBounds( w )
+
+	self.Favorite:SetPos( favX, favY )
+	self.Favorite:SetSize( favSize, favSize )
 
 	self.Players:SetPos( layout.pad, layout.listY )
 	self.Players:SetSize( layout.innerW, layout.listH )
@@ -176,14 +204,6 @@ function PANEL:Paint( w, h )
 	if ( !server ) then
 		draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Title, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		return
-	end
-
-	local favX, favY, favSize = self:GetFavoriteBounds( w )
-	local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-	if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
-		surface.SetDrawColor( 255, 255, 255, 235 )
-		surface.SetMaterial( favIcon )
-		surface.DrawTexturedRect( favX, favY, favSize, favSize )
 	end
 
 	local iconSize = t.Icons.Small
@@ -296,36 +316,7 @@ function PANEL:RefreshPlayers( force )
 
 end
 
-function PANEL:OnCursorMoved( x, y )
 
-	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide() )
-	if ( self.Server && x >= favX && x <= favX + favW && y >= favY && y <= favY + favH ) then
-		self:SetCursor( "hand" )
-	else
-		self:SetCursor( "arrow" )
-	end
-
-end
-
-function PANEL:OnCursorExited()
-
-	self:SetCursor( "arrow" )
-
-end
-
-function PANEL:OnMousePressed( mouse )
-
-	if ( mouse != MOUSE_LEFT || !self.Server ) then return end
-
-	local mx, my = self:LocalCursorPos()
-	local favX, favY, favW, favH = self:GetFavoriteBounds( self:GetWide() )
-	if ( mx >= favX && mx <= favX + favW && my >= favY && my <= favY + favH ) then
-		surface.PlaySound( "garrysmod/ui_click.wav" )
-		if ( self.OnFavorite ) then self.OnFavorite( self.Server.address ) end
-		return true
-	end
-
-end
 
 function PANEL:RefreshLocalization()
 
