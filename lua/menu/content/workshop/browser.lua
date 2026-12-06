@@ -534,8 +534,12 @@ local function CreateBrowser( config )
 
 		Set( "PageSize", size )
 		local totalPages = Browser.GetTotalPages()
-		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then Browser.SetPage( totalPages ) end
-		Browser.Refresh()
+		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then
+			Set( "Page", totalPages )
+		end
+
+		FetchWorkshopCategory( Get( "Category" ) )
+		BuildList()
 
 	end
 

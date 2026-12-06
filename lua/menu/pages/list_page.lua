@@ -162,7 +162,10 @@ local function CreateListPage( config )
 
 		if ( !inView ) then
 			selectedItem = visible[ 1 ]
-			config.setSelected( selectedItem && selectedItem.id )
+			if ( ( selectedItem && selectedItem.id ) != selected ) then
+				config.setSelected( selectedItem && selectedItem.id )
+				return
+			end
 		end
 
 		self.Catalog:Refresh()
