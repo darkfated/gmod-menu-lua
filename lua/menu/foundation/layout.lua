@@ -186,6 +186,41 @@ function Layout.TruncateText( text, font, maxWidth )
 
 end
 
+function Layout.DrawHoverScrolledText( panel, text, font, x, y, w, color, alignY, margin )
+
+	text = text or ""
+	margin = margin or 12
+
+	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	local textW, textH = surface.GetTextSize( text )
+
+	if ( textW <= w || !panel.Hovered ) then
+		draw.SimpleText( Layout.TruncateText( text, font, w ), font, x, y, color, draw.TEXT_ALIGN_LEFT, alignY )
+		return
+	end
+
+	local mx = panel:ScreenToLocal( gui.MouseX(), 0 )
+	local left = x + margin
+	local right = x + w - margin
+	local frac = 0
+	if ( right > left ) then
+		frac = math.Clamp( ( mx - left ) / ( right - left ), 0, 1 )
+	elseif ( mx >= x + w * 0.5 ) then
+		frac = 1
+	end
+
+	local offset = ( textW - w ) * frac
+	local sx = panel:LocalToScreen( x, 0 )
+	local _, sy = panel:LocalToScreen( 0, y )
+	local top = sy - math.ceil( textH * 0.5 ) - 2
+	local bottom = sy + math.ceil( textH * 0.5 ) + 2
+
+	render.SetScissorRect( sx, top, sx + w, bottom, true )
+	draw.SimpleText( text, font, x - offset, y, color, draw.TEXT_ALIGN_LEFT, alignY )
+	render.SetScissorRect( 0, 0, 0, 0, false )
+
+end
+
 function Layout.WrapText( text, font, maxWidth )
 
 	surface.SetFont( font or GModMenuTheme.Fonts.Body )

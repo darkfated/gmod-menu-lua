@@ -58,8 +58,7 @@ function TILE:Paint( w, h )
 	local textPad = geo.textPad
 	local textY = geo.textY
 	local font = t.Fonts.Control
-	local title = GModMenuLayout.TruncateText( addon.title, font, math.max( 0, w - textPad * 2 ) )
-	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	GModMenuLayout.DrawHoverScrolledText( self, addon.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 end
 

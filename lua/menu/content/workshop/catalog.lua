@@ -72,8 +72,7 @@ local function RegisterWorkshopCatalog( config )
 		local textPad = geo.textPad
 		local textY = geo.textY
 		local font = t.Fonts.Control
-		local title = GModMenuLayout.TruncateText( item.title, font, math.max( 0, w - textPad * 2 ) )
-		draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		GModMenuLayout.DrawHoverScrolledText( self, item.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 	end
 

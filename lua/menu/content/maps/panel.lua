@@ -82,8 +82,7 @@ function ROW:Paint( w, h )
 	local textPad = geo.textPad
 	local textY = geo.textY
 	local font = ng.MapLabelFont
-	local title = GModMenuLayout.TruncateText( self.MapName, font, math.max( 0, w - textPad * 2 ) )
-	draw.SimpleText( title, font, textPad, textY, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	GModMenuLayout.DrawHoverScrolledText( self, self.MapName, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 end
 
