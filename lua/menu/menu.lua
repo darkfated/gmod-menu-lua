@@ -71,6 +71,7 @@ include( "content/addons/toolbar.lua" )
 include( "content/addons/catalog.lua" )
 include( "content/addons/details.lua" )
 include( "content/workshop/catalog.lua" )
+include( "content/workshop/details.lua" )
 include( "content/dupes/details.lua" )
 include( "content/saves/details.lua" )
 
