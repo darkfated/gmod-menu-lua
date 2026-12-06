@@ -21,6 +21,7 @@ local stopped = false
 local indexByAddress = {}
 local pendingServers = nil
 local flushPending = false
+local mapHasBackground = {}
 
 local function FlushServers()
 
@@ -49,6 +50,19 @@ end
 local function Number( value )
 
 	return tonumber( value ) or 0
+
+end
+
+local function HasMapBackground( map )
+
+	if ( map == "" ) then return false end
+
+	local cached = mapHasBackground[ map ]
+	if ( cached != nil ) then return cached end
+
+	cached = file.Exists( "maps/" .. map .. ".bkg", "GAME" )
+	mapHasBackground[ map ] = cached
+	return cached
 
 end
 
@@ -117,7 +131,7 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 		version = version,
 		version_c = versionState,
 		favorite = serverlist.IsServerFavorite( address ),
-		hasmap = file.Exists( "maps/" .. map .. ".bkg", "GAME" )
+		hasmap = HasMapBackground( map )
 	}
 	server.rank = Rank( server )
 	return server
