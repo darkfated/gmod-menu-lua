@@ -96,7 +96,7 @@ include( "pages/addons.lua" )
 include( "pages/dupes.lua" )
 include( "pages/saves.lua" )
 
-include( "shell/root.lua" )
+include( "mainmenu.lua" )
 
 include( "foundation/connectivity.lua" )
 include( "foundation/bootstrap.lua" )

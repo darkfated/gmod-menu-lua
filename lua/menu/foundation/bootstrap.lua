@@ -10,8 +10,13 @@ end
 
 hook.Add( "GameContentChanged", "GModMenuRefreshContent", function()
 
-	local root = GModMenuContext.Panel( "Root" )
-	if ( IsValid( root ) ) then root:RefreshAllData() end
+	if ( !IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
+
+	GModMenuGamemodeCatalog.Load()
+	GModMenuGameCatalog.Load()
+	GModMenuMapCatalog.Load()
+	GModMenuNewGameSettings.Load()
+	GModMenuAddonsBrowser.Refresh()
 
 end )
 
@@ -32,11 +37,19 @@ timer.Simple( 0, function()
 
 	if ( IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
 
-	vgui.Create( "GModMenuRoot" )
+	GModMenuStore.SetVersion( VERSIONSTR )
+	GModMenuStore.SetBranch( BRANCH )
+
+	local root = vgui.Create( "GModMenuRoot" )
+	if ( !IsValid( root ) ) then return end
 
 	local lang = GetConVarString( "gmod_language" )
 	if ( lang == "" ) then lang = "en" end
 
-	GModMenuLanguageCatalog.ApplyActive( lang )
+	LanguageChanged( lang )
+	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
+	GModMenuNewsFeed.LoadOnce()
+
+	hook.Run( "GameContentChanged" )
 
 end )

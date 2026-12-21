@@ -28,7 +28,6 @@ function PANEL:Init()
 
 	self.VersionBadge = vgui.Create( "GModMenuVersionBadge", self )
 	GModMenuContext.BindPanel( "VersionBadge", self.VersionBadge )
-	self.VersionBadge:SetVersionText( GModMenuStore.Version )
 
 	self.Popups = {
 		gamemodes = vgui.Create( "GModMenuGamemodeCatalogPopup", self ),
@@ -55,8 +54,6 @@ function PANEL:Init()
 
 	if ( gui.IsConsoleVisible() ) then gui.ShowConsole() end
 
-	self:RefreshAllData()
-	self:LayoutRoot()
 	self:PollEngineState()
 
 end
@@ -66,26 +63,6 @@ function PANEL:RestoreInput()
 	self:SetMouseInputEnabled( true )
 	self:SetKeyboardInputEnabled( true )
 	self:RequestFocus()
-
-end
-
-function PANEL:RefreshAllData()
-
-	GModMenuBackdrop.ReloadSet()
-	self.Background:SetBackdrop()
-	GModMenuGamemodeCatalog.Load()
-	GModMenuLanguageCatalog.Load()
-	GModMenuGameCatalog.Load()
-	GModMenuMapCatalog.Load()
-	GModMenuNewGameSettings.Load()
-	GModMenuNewsFeed.LoadOnce()
-	GModMenuAddonsBrowser.Refresh()
-
-	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
-	GModMenuStore.SetVersion( VERSIONSTR )
-	GModMenuStore.SetBranch( BRANCH )
-
-	self:RefreshVersionBadge()
 
 end
 
