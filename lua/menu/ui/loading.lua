@@ -174,10 +174,14 @@ end
 
 function PANEL:ClearURL()
 
+	if ( IsValid( self.Web ) ) then self.Web:Remove() end
+	self.Web = nil
 	self.WebURL = nil
+	self.WebReady = false
+	self.OldStatus = nil
+	self.NumDownloadables = 0
 	self.Card:SetVisible( true )
-
-	if ( IsValid( self.Web ) ) then self.Web:SetVisible( false ) end
+	self.Background:SetVisible( true )
 
 end
 
@@ -188,17 +192,25 @@ function PANEL:ShowURL( url, force )
 
 	if ( IsValid( self.Web ) && !force && self.WebURL == url && self.Web:IsVisible() ) then return end
 
+	self:ClearURL()
 	self.ServerURL = url
 	self.WebURL = url
 
-	if ( !IsValid( self.Web ) ) then
-		self.Web = vgui.Create( "HTML", self )
-		self.Web:SetZPos( 20 )
-		self.Web:SetMouseInputEnabled( false )
-		self.Web:SetKeyboardInputEnabled( false )
-		self:PerformLayout()
+	self.Web = vgui.Create( "HTML", self )
+	self.Web:SetZPos( 20 )
+	self.Web:SetMouseInputEnabled( false )
+	self.Web:SetKeyboardInputEnabled( false )
+	self.Web.OnDocumentReady = function( web )
+
+		if ( self.Web != web ) then return end
+		self.WebReady = true
+		self.DetailsSent = false
+		self.OldStatus = nil
+		self.NumDownloadables = 0
+
 	end
 
+	self:PerformLayout()
 	self.Web:OpenURL( CacheBust( url ) )
 	self.Web:SetVisible( true )
 
@@ -214,6 +226,9 @@ function PANEL:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visible
 
 	self.ServerName = Normalize( serverName )
 	self.ServerURL = Normalize( serverURL )
+	self.VisiblePlayers = tonumber( visiblePlayers ) or maxPlayers
+	self.SteamID = Normalize( steamID )
+	self.DetailsSent = false
 	self.ServerMap = Normalize( mapName )
 	if ( self.ServerMap == "" ) then self.ServerMap = self.MapName end
 
@@ -228,6 +243,75 @@ function PANEL:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visible
 			break
 		end
 	end
+
+end
+
+local function CallLoadingPage( web, method, ... )
+
+	local args = util.TableToJSON( { ... } )
+	web:RunJavascript( string.format( [[if ( typeof window.%s === "function" ) window.%s.apply( window, %s );]], method, method, args ) )
+
+end
+
+local function NormalizeDownload( value )
+
+	return ( value:gsub( "\\", "/" ):gsub( "%.bz2", "" ):gsub( "%.ztmp", "" ) )
+
+end
+
+function PANEL:CheckForStatusChanges()
+
+	local status = GetLoadStatus()
+	if ( !status || self.OldStatus == status ) then return end
+	self.OldStatus = status
+
+	status = NormalizeDownload( string.Trim( status ) )
+	local filename = status:match( "%w+/%w+ %- (.+) is downloading" )
+		or status:match( "Downloading '(.+)' via Workshop$" )
+		or status:match( "Downloading (.+)" )
+
+	if ( filename ) then
+		CallLoadingPage( self.Web, "DownloadingFile", filename )
+	else
+		CallLoadingPage( self.Web, "SetStatusChanged", status )
+	end
+
+end
+
+function PANEL:CheckDownloadTables()
+
+	local count = NumDownloadables()
+	if ( !count || count == self.NumDownloadables ) then return end
+
+	local files = GetDownloadables()
+	if ( !files ) then return end
+	self.NumDownloadables = count
+
+	local needed, total = 0, 0
+	for _, filename in pairs( files ) do
+		if ( !file.Exists( NormalizeDownload( filename ), "GAME" ) ) then needed = needed + 1 end
+		total = total + 1
+	end
+
+	if ( needed == 0 ) then return end
+	CallLoadingPage( self.Web, "SetFilesNeeded", needed )
+	CallLoadingPage( self.Web, "SetFilesTotal", total )
+
+end
+
+function PANEL:UpdateLoadingPage()
+
+	if ( !self.WebReady || self.Web:IsLoading() ) then return end
+
+	if ( !self.DetailsSent ) then
+		CallLoadingPage( self.Web, "GameDetails", self.ServerName, self.ServerURL, self.ServerMap,
+			self.VisiblePlayers, self.SteamID, self.Gamemode, GetConVarNumber( "snd_musicvolume" ),
+			GetConVarString( "gmod_language" ), self.NiceGamemode )
+		self.DetailsSent = true
+	end
+
+	self:CheckForStatusChanges()
+	self:CheckDownloadTables()
 
 end
 
@@ -254,10 +338,7 @@ function PANEL:OnDeactivate()
 	self.Active = false
 	GModMenuBackdrop.SetAnimationOwner( "root" )
 
-	if ( IsValid( self.Web ) ) then self.Web:SetVisible( false ) end
-
-	self.Card:SetVisible( true )
-	self.Background:SetVisible( true )
+	self:ClearURL()
 
 	if ( GModMenuPages.GetActiveName() == "newgame" ) then
 		GModMenuPages.Show( "main" )
@@ -288,7 +369,9 @@ function PANEL:Think()
 		self:OnScreenSizeChanged()
 	end
 
-	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
+	if ( IsValid( self.Web ) && self.Web:IsVisible() ) then
+		self:UpdateLoadingPage()
+	else
 		GModMenuBackdrop.Advance()
 		self.Background:SetBackdrop()
 	end
@@ -335,11 +418,11 @@ function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers
 
 	local panel = GetPanel()
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
-	panel:ClearURL()
-
-	if ( maxPlayers > 1 && IsCustomURL( serverURL ) ) then
-		local cvar = GetConVar( "cl_enable_loadingurl" )
-		if ( !cvar || cvar:GetBool() ) then panel:ShowURL( serverURL, true ) end
+	local cvar = GetConVar( "cl_enable_loadingurl" )
+	if ( maxPlayers > 1 && IsCustomURL( serverURL ) && ( !cvar || cvar:GetBool() ) ) then
+		panel:ShowURL( serverURL, true )
+	else
+		panel:ClearURL()
 	end
 
 	panel:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers, steamID, gamemode )
