@@ -294,29 +294,18 @@ local function CreateBrowser( config )
 
 	local function LoadLocal()
 
-		local files = file.Find( config.localPattern, "MOD", "datedesc" )
-		local items = {}
+		local items = config.workshop:FetchLocal().results
 
-		for index, name in ipairs( files ) do
-			local path = config.localFolder .. "/" .. name
-			local base = name:StripExtension()
-			local preview = config.localFolder .. "/" .. base .. ".jpg"
+		for index, entry in ipairs( items ) do
+			entry.id = MakeKey( "local", entry.file )
+			entry.wsid = ""
+			entry.localFile = true
+			entry.title = entry.name
+			entry.author = ""
+			entry.favorite = false
+			entry.icon = GModMenuAssets.GetLocalImage( entry.preview )
 
-			local entry = {
-				id = MakeKey( "local", path ),
-				wsid = "",
-				localFile = true,
-				title = base,
-				file = path,
-				preview = preview,
-				description = language.GetPhrase( config.localDescription ),
-				author = "",
-				favorite = false,
-				icon = GModMenuAssets.GetLocalImage( preview )
-			}
-
-			if ( config.DecorateLocalEntry ) then config.DecorateLocalEntry( entry, path, index ) end
-			table.insert( items, entry )
+			if ( config.DecorateLocalEntry ) then config.DecorateLocalEntry( entry, entry.file, index ) end
 		end
 
 		localItems = items

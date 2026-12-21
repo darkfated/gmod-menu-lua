@@ -26,7 +26,7 @@ local function RequestLoad( path, map )
 					language.GetPhrase( "saves.confirm_load_title" ),
 					string.format( language.GetPhrase( "saves.mapchange_message" ), map ),
 					language.GetPhrase( "saves.dialog_load" ),
-					function() RunConsoleCommand( "gm_load", path ) end
+					function() ws_save:Load( path ) end
 				)
 				popup:Open()
 				return
@@ -34,7 +34,7 @@ local function RequestLoad( path, map )
 		end
 	end
 
-	RunConsoleCommand( "gm_load", path )
+	ws_save:Load( path )
 
 end
 
@@ -43,9 +43,7 @@ GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
 	listField = "Saves",
 	tag = "save",
 	iconEvent = "SaveIconChanged",
-	localPattern = "saves/*.gms",
-	localFolder = "saves",
-	localDescription = "saves.local_description",
+	workshop = ws_save,
 	publishCommand = "save_publish",
 	actionName = "Load",
 
@@ -68,9 +66,7 @@ GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
 		local wsid = save.wsid
 		if ( wsid == "" || wsid == "0" ) then return false end
 
-		steamworks.DownloadUGC( wsid, function( name )
-
-			if ( !name ) then return end
+		ws_save:DownloadAndLoad( wsid, function( name )
 
 			local map = ""
 			if ( !string.StartsWith( name, "content/4000" ) ) then map = SaveMeta( name ) end

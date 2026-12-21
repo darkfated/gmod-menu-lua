@@ -4,9 +4,7 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 	listField = "Dupes",
 	tag = "dupe",
 	iconEvent = "DupeIconChanged",
-	localPattern = "dupes/*.dupe",
-	localFolder = "dupes",
-	localDescription = "dupes.local_description",
+	workshop = ws_dupe,
 	publishCommand = "dupe_publish",
 	actionName = "Deploy",
 
@@ -68,23 +66,14 @@ GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
 		if ( !dupe.localFile && browser.WorkshopDisabled() ) then return false end
 
 		if ( dupe.localFile ) then
-			RunConsoleCommand( "dupe_arm", dupe.file )
+			ws_dupe:Arm( dupe.file )
 			return true
 		end
 
 		local wsid = dupe.wsid
 		if ( wsid == "" || wsid == "0" ) then return false end
 
-		local allowed = hook.Run( "CanArmDupe", LocalPlayer() )
-		if ( allowed == false ) then return false end
-
-		steamworks.DownloadUGC( wsid, function( name )
-
-			if ( name ) then RunConsoleCommand( "dupe_arm", name ) end
-
-		end )
-
-		return true
+		return ws_dupe:DownloadAndArm( wsid )
 
 	end
 } )
