@@ -54,6 +54,7 @@ BindPanelMethod( "ProblemsChanged", "ProblemsPanelRefresh", "Problems", "Refresh
 BindPanelMethod( "LuaErrorRepeated", "ProblemsUpdateErrorCount", "Problems", "UpdateErrorCount" )
 BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
+BindPanelMethod( "KinectChanged", "ActionsRefreshKinect", "Actions", "RefreshFromStore" )
 
 GModMenuEvents.Listen( "GamemodeChanged", "BackdropApplyGamemode", function( name )
 

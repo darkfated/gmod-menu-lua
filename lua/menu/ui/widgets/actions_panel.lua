@@ -108,6 +108,14 @@ function PANEL:Init()
 	self.Gamemode = self:AddIcon()
 	self.Gamemode.Action = function() self:TogglePopup( "gamemodes" ) end
 
+	self.Games = self:AddIcon()
+	self.Games:SetTooltip( "#games" )
+	self.Games.Action = function() self:TogglePopup( "games" ) end
+
+	self.Kinect = self:AddIcon()
+	self.Kinect:SetTooltip( "Kinect" )
+	self.Kinect.Action = function() self:TogglePopup( "kinect" ) end
+
 	self.Problems = self:AddIcon()
 	self.Problems.Action = function() self:ToggleProblems() end
 
@@ -123,6 +131,8 @@ function PANEL:Init()
 
 	self.PopupAnchors.gamemodes = self.Gamemode
 	self.PopupAnchors.languages = self.Settings
+	self.PopupAnchors.games = self.Games
+	self.PopupAnchors.kinect = self.Kinect
 
 	self:RefreshFromStore()
 
@@ -199,6 +209,9 @@ function PANEL:RefreshFromStore()
 
 	self.Gamemode:SetIcon( GModMenuAssets.GetGamemodeIcon( GModMenuStore.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
 	self.Settings:SetIcon( GModMenuAssets.GetLanguageIcon( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
+	self.Games:SetIcon( GModMenuAssets.GetIcon( "games" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Kinect:SetIcon( GModMenuAssets.GetIcon( "kinect" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Kinect:SetVisible( GModMenuStore.KinectAvailable )
 	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenuTheme.Colors.White )
 
 	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount ) )
