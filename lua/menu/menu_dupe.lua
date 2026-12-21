@@ -18,9 +18,9 @@ function ws_dupe:DownloadAndArm( id )
 
 	if ( !IsInGame() || hook.Run( "CanArmDupe", LocalPlayer() ) == false ) then return false end
 
-	steamworks.DownloadUGC( id, function( name )
+	GModMenuDownloadUGC( id, function( name )
 
-		if ( name ) then self:Arm( name ) end
+		self:Arm( name )
 
 	end )
 

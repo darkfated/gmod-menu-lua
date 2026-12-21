@@ -28,13 +28,6 @@ hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
 end )
 
-hook.Add( "LoadGModSaveFailed", "GModMenuLoadFailure", function( str )
-
-	Derma_Message( str, "#ugc.load_failed", "#dialog.ok" )
-	if ( gui.IsConsoleVisible() ) then gui.ShowConsole() end
-
-end )
-
 timer.Simple( 0, function()
 
 	if ( IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end

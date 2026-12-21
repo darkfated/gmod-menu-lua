@@ -16,9 +16,8 @@ end
 
 function demo:DownloadAndPlay( id )
 
-	steamworks.DownloadUGC( id, function( name )
+	GModMenuDownloadUGC( id, function( name )
 
-		if ( !name ) then hook.Call( "LoadGModSaveFailed", nil, language.GetPhrase( "ugc.download_failed" ) ) return end
 		self:Play( name )
 
 	end )
@@ -33,9 +32,8 @@ end
 
 function demo:DownloadAndToVideo( id )
 
-	steamworks.DownloadUGC( id, function( name )
+	GModMenuDownloadUGC( id, function( name )
 
-		if ( !name ) then hook.Call( "LoadGModSaveFailed", nil, language.GetPhrase( "ugc.download_failed" ) ) return end
 		self:ToVideo( name )
 
 	end )

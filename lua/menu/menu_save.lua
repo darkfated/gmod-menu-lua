@@ -9,10 +9,7 @@ end
 
 function ws_save:DownloadAndLoad( id, onDownloaded )
 
-	steamworks.DownloadUGC( id, function( name )
-
-		if ( !name ) then hook.Call( "LoadGModSaveFailed", nil, language.GetPhrase( "ugc.download_failed" ) ) return end
-		if ( onDownloaded ) then onDownloaded( name ) return end
+	GModMenuDownloadUGC( id, onDownloaded or function( name )
 
 		self:Load( name )
 

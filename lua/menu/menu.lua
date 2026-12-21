@@ -21,6 +21,7 @@ include( "content/maps/catalog.lua" )
 include( "getmaps.lua" )
 
 include( "content/workshop/local.lua" )
+include( "content/workshop/download.lua" )
 include( "menu_save.lua" )
 include( "menu_demo.lua" )
 include( "menu_addon.lua" )
