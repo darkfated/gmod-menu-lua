@@ -111,6 +111,16 @@ function PANEL:Init()
 	self.Problems = self:AddIcon()
 	self.Problems.Action = function() self:ToggleProblems() end
 
+	self.Favorite = self:AddIcon()
+	self.Favorite.Action = function()
+
+		if ( !IsInGame() || !CanAddServerToFavorites() ) then return end
+
+		serverlist.AddCurrentServerToFavorites( !serverlist.IsCurrentServerFavorite() )
+		self:RefreshFavorite()
+
+	end
+
 	self.PopupAnchors.gamemodes = self.Gamemode
 	self.PopupAnchors.languages = self.Settings
 
@@ -163,6 +173,27 @@ function PANEL:ToggleProblems()
 
 end
 
+function PANEL:RefreshFavorite()
+
+	local visible = IsInGame() && CanAddServerToFavorites()
+	if ( self.Favorite:IsVisible() != visible ) then
+		self.Favorite:SetVisible( visible )
+		self:LayoutIcons()
+	end
+
+	if ( !visible ) then return end
+
+	local favorite = serverlist.IsCurrentServerFavorite()
+	if ( self.CurrentServerFavorite == favorite ) then return end
+	self.CurrentServerFavorite = favorite
+
+	local t = GModMenuTheme
+	local icon = favorite && "favourite_server_del" || "favourite_server"
+	self.Favorite:SetIcon( GModMenuAssets.GetIcon( icon ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Favorite:SetTooltip( favorite && "#unfavorite_this_server" || "#favorite_this_server" )
+
+end
+
 function PANEL:RefreshFromStore()
 
 	local t = GModMenuTheme
@@ -176,6 +207,7 @@ function PANEL:RefreshFromStore()
 	self.Problems:SetValueText( count > limit and ( tostring( limit ) .. "+" ) or ( count > 0 and tostring( count ) or "" ) )
 	self.Problems:SetValueColor( GModMenuStore.ProblemSeverity == 2 and t.Colors.Severity2 or GModMenuStore.ProblemSeverity == 1 and t.Colors.Severity1 or t.NewGame.InputBorder )
 
+	self:RefreshFavorite()
 	self:LayoutIcons()
 
 end
@@ -192,11 +224,20 @@ function PANEL:LayoutIcons()
 
 	local w = self:GetWide()
 	local h = self:GetTall()
-	local cellH = math.max( 1, math.floor( h / #self.Icons ) )
+	local count = 0
 
-	for id, icon in ipairs( self.Icons ) do
+	for _, icon in ipairs( self.Icons ) do
+		if ( icon:IsVisible() ) then count = count + 1 end
+	end
+
+	local cellH = math.max( 1, math.floor( h / math.max( count, 1 ) ) )
+	local id = 0
+
+	for _, icon in ipairs( self.Icons ) do
+		if ( !icon:IsVisible() ) then continue end
+		id = id + 1
 		icon:SetPos( 0, ( id - 1 ) * cellH )
-		icon:SetSize( w, id == #self.Icons and h - ( id - 1 ) * cellH or cellH )
+		icon:SetSize( w, id == count and h - ( id - 1 ) * cellH or cellH )
 	end
 
 end

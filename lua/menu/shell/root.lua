@@ -179,6 +179,9 @@ function PANEL:PollEngineState()
 		GModMenuStore.SetInGame( ingame )
 	end
 
+	local actions = GModMenuContext.Panel( "Actions" )
+	if ( ingame && IsValid( actions ) ) then actions:RefreshFavorite() end
+
 end
 
 function PANEL:OnMousePressed( mouse )
