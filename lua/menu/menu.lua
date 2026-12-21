@@ -34,6 +34,7 @@ include( "content/newgame/settings.lua" )
 include( "content/servers/browser.lua" )
 
 include( "problems/problems.lua" )
+include( "motionsensor.lua" )
 include( "util.lua" )
 include( "cef_credits.lua" )
 include( "crosshair_setup.lua" )
