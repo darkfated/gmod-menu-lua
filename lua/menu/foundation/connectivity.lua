@@ -51,6 +51,7 @@ BindPanelMethod( "LanguageChanged", "PageRefreshLanguage", "Page", "RefreshLocal
 
 BindPanelMethod( "ProblemsChanged", "ActionsRefreshProblems", "Actions", "RefreshFromStore" )
 BindPanelMethod( "ProblemsChanged", "ProblemsPanelRefresh", "Problems", "Refresh" )
+BindPanelMethod( "LuaErrorRepeated", "ProblemsUpdateErrorCount", "Problems", "UpdateErrorCount" )
 BindPanelMethod( "GamemodeChanged", "ActionsRefreshGamemode", "Actions", "RefreshFromStore" )
 BindPanelMethod( "LanguageChanged", "ActionsRefreshLanguage", "Actions", "RefreshFromStore" )
 

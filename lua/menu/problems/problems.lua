@@ -1,7 +1,6 @@
 
 local ProblemsCount = 0
 local ProblemSeverity = 0
-local MenuUpdated = false
 
 Problems = Problems or {}
 ErrorLog = ErrorLog or {}
@@ -12,7 +11,6 @@ local function CountProblem( severity )
 	ProblemSeverity = math.max( ProblemSeverity, severity or 0 )
 
 	GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
-	MenuUpdated = true
 
 end
 
@@ -32,17 +30,10 @@ local function RecountProblems()
 	end
 
 	GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
-	MenuUpdated = true
 
 end
 
-timer.Create( "menu_problem_counter", 1, 0, function()
-
-	if ( MenuUpdated ) then timer.Remove( "menu_problem_counter" ) return end
-
-	RecountProblems()
-
-end )
+RecountProblems()
 
 function ClearLuaErrorGroup( group_id )
 
@@ -71,12 +62,16 @@ end
 function FireProblem( prob )
 
 	local probID = prob.id or prob.text
-
-	if ( !Problems[ probID ] ) then
-		CountProblem( prob.severity )
-	end
-
+	local previous = Problems[ probID ]
 	Problems[ probID ] = prob
+
+	if ( !previous ) then
+		CountProblem( prob.severity )
+	elseif ( previous.severity != prob.severity ) then
+		RecountProblems()
+	elseif ( previous.text != prob.text || previous.type != prob.type || isfunction( previous.fix ) != isfunction( prob.fix ) ) then
+		GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
+	end
 
 	hook.Call( "OnProblemReceived", nil, prob, probID )
 
@@ -112,11 +107,13 @@ local function FireError( str, realm, stack, addontitle, addonid )
 		}
 		newErr.type = newErr.title .. "-" .. newErr.addonid
 
-		CountProblem( newErr.severity )
 		ErrorLog[ errorUniqueID ] = newErr
+		CountProblem( newErr.severity )
 	else
-		ErrorLog[ errorUniqueID ].count = ErrorLog[ errorUniqueID ].count + 1
-		ErrorLog[ errorUniqueID ].lastOccurence = SysTime()
+		local err = ErrorLog[ errorUniqueID ]
+		err.count = err.count + 1
+		err.lastOccurence = SysTime()
+		GModMenuEvents.Broadcast( "LuaErrorRepeated", errorUniqueID, err.count )
 	end
 
 end
@@ -137,15 +134,17 @@ end )
 
 function OpenProblemsPanel()
 
-	local problems = GModMenuContext && GModMenuContext.Panel( "Problems" )
-	if ( IsValid( problems ) ) then
-		problems:SetVisible( true )
-		if ( problems.Refresh ) then problems:Refresh() end
-		local news = GModMenuContext.Panel( "News" )
-		if ( IsValid( news ) ) then news:SetVisible( false ) end
-		local actions = GModMenuContext.Panel( "Actions" )
-		if ( IsValid( actions ) && actions.RefreshFromStore ) then actions:RefreshFromStore() end
-	end
+	if ( !IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
+
+	gui.ActivateGameUI()
+	if ( GModMenuPages.GetActiveName() != "main" ) then GModMenuPages.Show( "main" ) end
+
+	local problems = GModMenuContext.Panel( "Problems" )
+	if ( !IsValid( problems ) ) then return end
+
+	problems:Open( true )
+	local news = GModMenuContext.Panel( "News" )
+	if ( IsValid( news ) ) then news:SetVisible( false ) end
 
 end
 

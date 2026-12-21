@@ -64,6 +64,7 @@ function PANEL:Init()
 	self:SetVisible( false )
 	self.Mode = "lua"
 	self.ExpandedErrors = {}
+	self.ErrorCounts = {}
 
 	self.Header = vgui.Create( "EditablePanel", self )
 	self.Header:SetMouseInputEnabled( false )
@@ -122,6 +123,28 @@ function PANEL:Init()
 	self.Empty:SetTextColor( ng.Label )
 	self.Empty:SetContentAlignment( 5 )
 	self.Empty:SetVisible( false )
+
+end
+
+function PANEL:Open( selectDefault )
+
+	if ( selectDefault ) then
+		self.Mode = next( ErrorLog ) && "lua" || "problems"
+	elseif ( self.Mode == "lua" && !next( ErrorLog ) ) then
+		self.Mode = "problems"
+	elseif ( self.Mode == "problems" && !next( Problems ) && next( ErrorLog ) ) then
+		self.Mode = "lua"
+	end
+
+	self:SetVisible( true )
+	self:Refresh()
+
+end
+
+function PANEL:UpdateErrorCount( uid, count )
+
+	local label = self.ErrorCounts[ uid ]
+	if ( self:IsVisible() && IsValid( label ) ) then label:SetText( "x" .. count ) end
 
 end
 
@@ -236,7 +259,6 @@ function PANEL:BuildErrorGroup( groupID, source )
 	local clear = AddActionButton( header, "X", false, function()
 
 		ClearLuaErrorGroup( groupID )
-		self:Refresh()
 
 	end )
 	clear:SizeToContentsX( pad )
@@ -297,6 +319,7 @@ function PANEL:BuildErrorGroup( groupID, source )
 			actions:DockMargin( 0, pad, pad, pad )
 
 			local count = vgui.Create( "DLabel", actions )
+			self.ErrorCounts[ uid ] = count
 			count:Dock( TOP )
 			count:SetTall( ng.CaptionHeight )
 			count:SetFont( t.Fonts.Title )
@@ -385,8 +408,8 @@ function PANEL:BuildProblemGroup( groupID )
 				fix:SetTall( ng.ButtonHeight )
 				fix.Action = function()
 
-					prob.fix()
-					self:Refresh()
+					local current = Problems[ uid ]
+					if ( current && current.fix ) then current.fix() end
 
 				end
 				actionW = fix:GetWide() + pad
@@ -516,6 +539,8 @@ end
 
 function PANEL:Refresh()
 
+	if ( !self:IsVisible() ) then return end
+
 	local errCount = 0
 	for _, _ in pairs( ErrorLog or {} ) do errCount = errCount + 1 end
 	local probCount = 0
@@ -535,6 +560,7 @@ function PANEL:Refresh()
 	end
 
 	local scroll = self.Scroll:GetVBar():GetScroll()
+	self.ErrorCounts = {}
 	self.Scroll:Clear()
 
 	local hasItems = false

@@ -167,8 +167,7 @@ function PANEL:ToggleProblems()
 	local problems = GModMenuContext.Panel( "Problems" )
 	if ( !IsValid( problems ) ) then return end
 
-	problems:SetVisible( !problems:IsVisible() )
-	if ( problems:IsVisible() ) then problems:Refresh() end
+	if ( problems:IsVisible() ) then problems:Hide() else problems:Open() end
 	self:RefreshFromStore()
 
 end

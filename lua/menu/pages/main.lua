@@ -86,7 +86,6 @@ function PANEL:RefreshFromStore()
 	end
 
 	self.Menu:LayoutMenu()
-	if ( self.Problems:IsVisible() ) then self.Problems:Refresh() end
 	self.Actions:RefreshFromStore()
 	self:LayoutPage()
 
