@@ -57,6 +57,7 @@ end
 function PANEL:Charging( id, iImageID )
 
 	self.Material = nil
+	if ( !iImageID || iImageID == 0 || iImageID == "0" || iImageID == "" ) then return end
 
 	steamworks.Download( iImageID, false, function( name )
 

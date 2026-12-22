@@ -395,7 +395,7 @@ function PANEL:BuildProblemGroup( groupID )
 			end
 
 			local actionW = 0
-			if ( prob.fix ) then
+			if ( prob.fix && ( !prob.menuOnly || !IsInGame() ) ) then
 				local fix = vgui.Create( "GModMenuButton", row )
 				fix:Dock( RIGHT )
 				fix:DockMargin( 0, pad, pad, pad )

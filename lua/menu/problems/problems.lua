@@ -148,6 +148,38 @@ function OpenProblemsPanel()
 
 end
 
+local pendingUnsubscribes = {}
+
+local function ConfirmUnsubscribe( problemID, title, wsid )
+
+	local popup = GModMenuContext.GetPopup( "addonsconfirm" )
+	if ( !IsValid( popup ) || IsInGame() ) then return end
+
+	popup:SetRequest( title, language.GetPhrase( "addons.cannotundo" ), "Unsubscribe", function()
+
+		if ( IsInGame() || !Problems[ problemID ] ) then return end
+
+		-- Hidden subscriptions can be missing from engine.GetAddons().
+		pendingUnsubscribes[ wsid ] = problemID
+		steamworks.Unsubscribe( wsid )
+		steamworks.ApplyAddons()
+
+	end )
+	popup:Open()
+
+end
+
+hook.Add( "WorkshopSubscriptionsChanged", "GModMenuCheckHiddenAddons", function()
+
+	for wsid, problemID in pairs( pendingUnsubscribes ) do
+		if ( steamworks.IsSubscribed( wsid ) ) then continue end
+
+		pendingUnsubscribes[ wsid ] = nil
+		ClearProblem( problemID )
+	end
+
+end )
+
 -- Called from the engine to notify the player about a problem in a more user friendly way compared to a console message
 function FireProblemFromEngine( id, severity, params )
 
@@ -157,9 +189,21 @@ function FireProblemFromEngine( id, severity, params )
 	elseif ( id == "readonly_file" ) then
 		local text = params
 		FireProblem( { id = id .. params, text = text, severity = severity, type = "config" } )
+	elseif ( id == "addon_download_failed" ) then
+		local title, reason = params:match( "^(.-);(.*)$" )
+		local text = language.GetPhrase( "problem.addon_download_failed" ):format( title or params, reason or "" )
+		local problemID = id .. params
+		local problem = { id = problemID, text = text, severity = severity, type = "addons" }
+		local wsid = title && title:match( "^Hidden addon #([1-9]%d*)$" )
+
+		if ( wsid ) then
+			problem.menuOnly = true
+			problem.fix = function() ConfirmUnsubscribe( problemID, title, wsid ) end
+		end
+
+		FireProblem( problem )
 	else
 		-- missing_addon_file
-		-- addon_download_failed = title;reason
 		local text = language.GetPhrase( "problem." .. id )
 		text = text:format( unpack( string.Split( params, ";" ) ) )
 

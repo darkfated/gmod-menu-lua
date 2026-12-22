@@ -184,6 +184,7 @@ function Browser.EnsureIcon( id )
 
 	local addon = Browser.Find( id )
 	if ( !addon || addon.localFile ) then return end
+	if ( addon.title == "Hidden addon #" .. addon.wsid ) then return end
 
 	local addonId = addon.id
 	if ( iconMaterials[ addonId ] ) then return end
