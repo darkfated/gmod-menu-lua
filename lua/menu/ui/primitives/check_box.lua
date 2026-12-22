@@ -3,7 +3,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self:SetTall( t.NewGame.Row )
@@ -23,16 +23,16 @@ end
 
 function PANEL:SetFont( font )
 
-	self.Font = font or GModMenuTheme.Fonts.Body
+	self.Font = font or GModMenu.Theme.Fonts.Body
 
 end
 
 function PANEL:SetLabelText( text )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	self.LabelText = text or ""
-	local width = t.NewGame.FavSize + t.NewGame.CheckGap + GModMenuLayout.MeasureTextWidth( language.GetPhrase( self.LabelText ), self.Font ) + self.Indent
-	self:SetWide( GModMenuLayout.SnapEven( width ) )
+	local width = t.NewGame.FavSize + t.NewGame.CheckGap + GModMenu.Layout.MeasureTextWidth( language.GetPhrase( self.LabelText ), self.Font ) + self.Indent
+	self:SetWide( GModMenu.Layout.SnapEven( width ) )
 
 end
 
@@ -50,8 +50,8 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
-	local size = GModMenuLayout.SnapEven( t.NewGame.FavSize )
+	local t = GModMenu.Theme
+	local size = GModMenu.Layout.SnapEven( t.NewGame.FavSize )
 	local x = self.Indent
 	local y = math.floor( ( h - size ) / 2 )
 	local inset = t.NewGame.SmallRadius / 2

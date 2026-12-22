@@ -29,7 +29,7 @@ end
 
 function ROW:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local fill = ng.MapRowFill
 	if ( self.Active ) then fill = ng.CategoryActive end
@@ -40,7 +40,7 @@ function ROW:Paint( w, h )
 	local iconSize = t.Icons.Gamemode
 	local iconX = pad
 	local iconY = math.floor( ( h - iconSize ) / 2 )
-	if ( GModMenuAssets.IsMaterialReady( self.Icon ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( self.Icon ) ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( self.Icon )
 		surface.DrawTexturedRect( iconX, iconY, iconSize, iconSize )
@@ -49,9 +49,9 @@ function ROW:Paint( w, h )
 	local rightPad = pad
 	local textX = iconX + iconSize + t.Spacing.M
 	local count = tostring( self.Count ) .. " " .. language.GetPhrase( "servers_servers" )
-	local countW = GModMenuLayout.MeasureTextWidth( count, t.Fonts.Title )
+	local countW = GModMenu.Layout.MeasureTextWidth( count, t.Fonts.Title )
 	local players = self.Players .. " " .. language.GetPhrase( "server_players" )
-	local playersW = GModMenuLayout.MeasureTextWidth( players, t.Fonts.Control )
+	local playersW = GModMenu.Layout.MeasureTextWidth( players, t.Fonts.Control )
 	local rightW = math.max( countW, playersW )
 	local textW = math.max( 0, w - textX - rightW - rightPad - t.Spacing.M )
 
@@ -65,7 +65,7 @@ function ROW:Paint( w, h )
 	local topY = math.floor( h / 2 - t.Spacing.M )
 	local bottomY = math.floor( h / 2 + t.Spacing.M )
 
-	draw.SimpleText( GModMenuLayout.TruncateText( self.Title, t.Fonts.Title, textW ), t.Fonts.Title, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( self.Title, t.Fonts.Title, textW ), t.Fonts.Title, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	draw.SimpleText( count, t.Fonts.Control, w - rightPad, topY, statInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	draw.SimpleText( players, t.Fonts.Body, w - rightPad, bottomY, statInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
@@ -98,11 +98,11 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetFrameless( true )
 	self.HeaderHeight = ng.Row
-	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
+	self:SetHeaderFont( GModMenu.Theme.Fonts.Title )
 	self:SetHeaderText( language.GetPhrase( "servers_gamemodes" ) )
 
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
@@ -125,7 +125,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	local gap = ng.CategoryGap
 	local toolbarY = ng.Row + gap
 	local toolbarH = self.Toolbar:PreferredHeight( w )
@@ -144,10 +144,10 @@ end
 
 function PANEL:Refresh()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local search = string.lower( self.SearchText )
-	local entries = GModMenuServerBrowser.GamemodeStats()
+	local entries = GModMenu.ServerBrowser.GamemodeStats()
 	local filtered = {}
 
 	for id, entry in ipairs( entries ) do

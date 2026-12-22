@@ -8,7 +8,7 @@ local subCategories = {
 	{ key = "dupes.others", value = "others" }
 }
 
-local PANEL = GModMenuCreateListPage( {
+local PANEL = GModMenu.CreateListPage( {
 	refreshInGame = true,
 	navItems = {
 		{ key = "dupes.local", value = "local" },
@@ -23,12 +23,12 @@ local PANEL = GModMenuCreateListPage( {
 	},
 	catalogClass = "GModMenuDupesCatalog",
 	detailsClass = "GModMenuDupesDetails",
-	browser = GModMenuDupesBrowser,
+	browser = GModMenu.DupesBrowser,
 	setDetails = function( panel, dupe ) panel:SetDupe( dupe ) end,
-	onStart = function( id ) GModMenuDupesBrowser.Deploy( id ) end,
+	onStart = function( id ) GModMenu.DupesBrowser.Deploy( id ) end,
 	onChanged = true,
 	refreshOnOpen = true
 } )
 
 vgui.Register( "GModMenuDupesPage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "dupes", "GModMenuDupesPage" )
+GModMenu.Pages.Register( "dupes", "GModMenuDupesPage" )

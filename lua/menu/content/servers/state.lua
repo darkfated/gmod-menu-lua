@@ -26,21 +26,21 @@ local State = {
 function State.SetSource( value )
 
 	State.Source = value or "internet"
-	GModMenuEvents.Broadcast( "ServerSourceChanged", State.Source )
+	GModMenu.Events.Broadcast( "ServerSourceChanged", State.Source )
 
 end
 
 function State.SetList( list )
 
 	State.List = list or {}
-	GModMenuEvents.Broadcast( "ServersChanged", State.List )
+	GModMenu.Events.Broadcast( "ServersChanged", State.List )
 
 end
 
 function State.SetSelected( address )
 
 	State.Selected = address
-	GModMenuEvents.Broadcast( "ServerSelectionChanged", State.Selected )
+	GModMenu.Events.Broadcast( "ServerSelectionChanged", State.Selected )
 
 end
 
@@ -48,35 +48,35 @@ function State.SetPlayers( address, list )
 
 	State.PlayersAddress = address or ""
 	State.Players = list or {}
-	GModMenuEvents.Broadcast( "ServerPlayersChanged", State.PlayersAddress, State.Players )
+	GModMenu.Events.Broadcast( "ServerPlayersChanged", State.PlayersAddress, State.Players )
 
 end
 
 function State.SetGamemode( value )
 
 	State.Gamemode = value or ""
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
 function State.SetSearch( value )
 
 	State.Search = value or ""
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
 function State.SetSort( value )
 
 	State.Sort = value or "rank"
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
 function State.SetGamemodeSort( value )
 
 	State.GamemodeSort = value or "players"
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
@@ -93,7 +93,7 @@ function State.SetFilters( filters )
 		end
 	end
 	State.Filters = value
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
@@ -102,7 +102,7 @@ function State.SetRefreshing( value )
 	value = value == true
 	if ( State.Refreshing == value ) then return end
 	State.Refreshing = value
-	GModMenuEvents.Broadcast( "ServerViewChanged" )
+	GModMenu.Events.Broadcast( "ServerViewChanged" )
 
 end
 
@@ -115,4 +115,4 @@ function State.Find( address )
 
 end
 
-GModMenuStore.Servers = State
+GModMenu.Store.Servers = State

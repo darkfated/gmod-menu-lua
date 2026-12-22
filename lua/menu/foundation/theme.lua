@@ -318,4 +318,4 @@ end
 
 DefineFonts()
 
-GModMenuTheme = Theme
+GModMenu.Theme = Theme

@@ -3,13 +3,13 @@ ws_save = WorkshopFileBase( "save", { "save" } )
 
 function ws_save:FetchLocal( offset, perpage )
 
-	return GModMenuFetchLocalFiles( "saves", "gms", offset, perpage )
+	return GModMenu.FetchLocalFiles( "saves", "gms", offset, perpage )
 
 end
 
 function ws_save:DownloadAndLoad( id, onDownloaded )
 
-	GModMenuDownloadUGC( id, onDownloaded or function( name )
+	GModMenu.DownloadUGC( id, onDownloaded or function( name )
 
 		self:Load( name )
 

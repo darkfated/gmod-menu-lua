@@ -3,7 +3,7 @@ local ROW = {}
 
 function ROW:Init()
 
-	self:SetSize( GModMenuTheme.Popups.FlagCellWidth, GModMenuTheme.Popups.FlagCellHeight )
+	self:SetSize( GModMenu.Theme.Popups.FlagCellWidth, GModMenu.Theme.Popups.FlagCellHeight )
 	self:SetMouseInputEnabled( true )
 	self.Lang = ""
 
@@ -11,8 +11,8 @@ end
 
 function ROW:Paint( w, h )
 
-	local t = GModMenuTheme
-	local selected = self.Lang == GModMenuStore.Language
+	local t = GModMenu.Theme
+	local selected = self.Lang == GModMenu.Store.Language
 
 	if ( selected ) then
 		draw.RoundedBox( t.PopupRowRadius, 0, 0, w, h, t.Colors.PopupActive )
@@ -25,8 +25,8 @@ function ROW:Paint( w, h )
 
 	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
 
-	local mat = GModMenuAssets.GetLanguageIcon( self.Lang )
-	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+	local mat = GModMenu.Assets.GetLanguageIcon( self.Lang )
+	if ( GModMenu.Assets.IsMaterialReady( mat ) ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( mat )
 		surface.DrawTexturedRect( fx, fy, t.Icons.FlagWidth, t.Icons.FlagHeight )
@@ -50,7 +50,7 @@ function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || self.Lang == "" ) then return end
 
-	GModMenuLanguageCatalog.Select( self.Lang )
+	GModMenu.LanguageCatalog.Select( self.Lang )
 	self.Popup:Close()
 
 	return true
@@ -63,10 +63,10 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Popups.Width )
+	self:SetWide( GModMenu.Theme.Popups.Width )
 	self.Rows = {}
-	GModMenuEvents.Listen( "LanguagesChanged", self, self.RefreshIfVisible )
-	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "LanguagesChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 
@@ -78,8 +78,8 @@ function PANEL:RefreshContent()
 
 	self.Rows = {}
 
-	local t = GModMenuTheme
-	local list = GModMenuStore.Languages
+	local t = GModMenu.Theme
+	local list = GModMenu.Store.Languages
 	local maxContentWidth = t.Popups.Width - self.ContentPadding * 2
 	local cols = math.max( 1, math.floor( ( maxContentWidth + t.Spacing.S ) / ( t.Popups.FlagCellWidth + t.Spacing.S ) ) )
 	local usedW = cols * t.Popups.FlagCellWidth + ( cols - 1 ) * t.Spacing.S

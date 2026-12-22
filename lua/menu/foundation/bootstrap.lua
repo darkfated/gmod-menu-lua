@@ -3,42 +3,42 @@ function LanguageChanged( lang )
 
 	if ( !lang || lang == "" ) then return end
 
-	GModMenuLanguageCatalog.Load()
-	GModMenuLanguageCatalog.ApplyActive( lang )
+	GModMenu.LanguageCatalog.Load()
+	GModMenu.LanguageCatalog.ApplyActive( lang )
 
 end
 
 hook.Add( "GameContentChanged", "GModMenuRefreshContent", function()
 
-	if ( !IsValid( GModMenuContext.Root ) ) then return end
+	if ( !IsValid( GModMenu.Context.Root ) ) then return end
 
-	GModMenuGamemodeCatalog.Load()
-	GModMenuGameCatalog.Load()
-	GModMenuMapCatalog.Load()
-	GModMenuNewGameSettings.Load()
-	GModMenuAddonsBrowser.Refresh()
+	GModMenu.GamemodeCatalog.Load()
+	GModMenu.GameCatalog.Load()
+	GModMenu.MapCatalog.Load()
+	GModMenu.NewGameSettings.Load()
+	GModMenu.AddonsBrowser.Refresh()
 
 end )
 
 hook.Add( "WorkshopSubscriptionsChanged", "GModMenuRefreshAddons", function()
 
-	GModMenuAddonsBrowser.Refresh()
+	GModMenu.AddonsBrowser.Refresh()
 
 end )
 
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
-	local root = GModMenuContext.Root
+	local root = GModMenu.Context.Root
 	if ( IsValid( root ) ) then root:HandleScreenSize() end
 
 end )
 
 timer.Simple( 0, function()
 
-	if ( IsValid( GModMenuContext.Root ) ) then return end
+	if ( IsValid( GModMenu.Context.Root ) ) then return end
 
-	GModMenuStore.SetVersion( VERSIONSTR )
-	GModMenuStore.SetBranch( BRANCH )
+	GModMenu.Store.SetVersion( VERSIONSTR )
+	GModMenu.Store.SetBranch( BRANCH )
 
 	local root = vgui.Create( "GModMenuRoot" )
 	if ( !IsValid( root ) ) then return end
@@ -47,8 +47,8 @@ timer.Simple( 0, function()
 	if ( lang == "" ) then lang = "en" end
 
 	LanguageChanged( lang )
-	GModMenuStore.SetKinectAvailable( motionsensor.IsAvailable() )
-	GModMenuNewsFeed.LoadOnce()
+	GModMenu.Store.SetKinectAvailable( motionsensor.IsAvailable() )
+	GModMenu.NewsFeed.LoadOnce()
 
 	hook.Run( "GameContentChanged" )
 

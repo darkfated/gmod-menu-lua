@@ -30,4 +30,4 @@ function Markup.BuildCoverDocument( url, radius )
 
 end
 
-GModMenuNewsMarkup = Markup
+GModMenu.NewsMarkup = Markup

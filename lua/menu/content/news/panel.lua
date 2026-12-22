@@ -25,7 +25,7 @@ local function WrapText( text, font, maxWidth )
 	for word in string.gmatch( text or "", "%S+" ) do
 		local candidate = line == "" and word or line .. " " .. word
 
-		if ( GModMenuLayout.MeasureTextWidth( candidate, font ) <= maxWidth || line == "" ) then
+		if ( GModMenu.Layout.MeasureTextWidth( candidate, font ) <= maxWidth || line == "" ) then
 			line = candidate
 		else
 			table.insert( lines, line )
@@ -40,7 +40,7 @@ end
 
 local function DotsHeight( count )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	if ( count <= 0 ) then return 0 end
 
 	local ds = t.News.DotSize
@@ -54,12 +54,12 @@ local BANNER = {}
 
 local function PaintBanner( panel, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	if ( panel.ImageBackground:GetURL() != nil ) then return end
 
-	local image = GModMenuAssets.IsMaterialReady( panel.Image ) and panel.Image or GModMenuAssets.GetIcon( "whatsnew" )
-	if ( !GModMenuAssets.IsMaterialReady( image ) ) then return end
+	local image = GModMenu.Assets.IsMaterialReady( panel.Image ) and panel.Image or GModMenu.Assets.GetIcon( "whatsnew" )
+	if ( !GModMenu.Assets.IsMaterialReady( image ) ) then return end
 
 	local size = t.News.DotSize * 4
 	surface.SetDrawColor( 255, 255, 255, 255 )
@@ -73,7 +73,7 @@ local function PaintOverlay( overlay, w, h )
 	local self = overlay:GetParent()
 	if ( !IsValid( self ) ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local item = self.Items[ self.Current + 1 ]
 	local pad = t.News.CaptionPad
 
@@ -82,7 +82,7 @@ local function PaintOverlay( overlay, w, h )
 	if ( item ) then
 		local textX = pad
 		local textW = math.max( 0, w - pad * 2 )
-		local title = GModMenuLayout.TruncateText( PlainText( item.Title ), t.News.CaptionFont, textW )
+		local title = GModMenu.Layout.TruncateText( PlainText( item.Title ), t.News.CaptionFont, textW )
 		local summary = WrapText( PlainText( item.SummaryHtml or item.Summary ), t.Fonts.Control, textW )
 
 		surface.SetFont( t.News.CaptionFont )
@@ -92,7 +92,7 @@ local function PaintOverlay( overlay, w, h )
 
 		local lineCount = math.min( #summary, 2 )
 		local lineStep = summaryH + t.Spacing.XS
-		local captionLimit = GModMenuLayout.SnapEven( h * 0.6 )
+		local captionLimit = GModMenu.Layout.SnapEven( h * 0.6 )
 
 		while ( lineCount > 0 && pad * 2 + titleH + t.Spacing.S + lineCount * lineStep > captionLimit ) do
 			lineCount = lineCount - 1
@@ -145,7 +145,7 @@ function BANNER:Init()
 
 	self.ImageBackground = vgui.Create( "GModMenuBackground", self )
 	self.ImageBackground:SetZPos( 1 )
-	self.ImageBackground:SetFill( GModMenuTheme.Colors.Card, GModMenuTheme.Radius )
+	self.ImageBackground:SetFill( GModMenu.Theme.Colors.Card, GModMenu.Theme.Radius )
 
 	self.Overlay = vgui.Create( "EditablePanel", self )
 	self.Overlay:SetMouseInputEnabled( false )
@@ -158,7 +158,7 @@ end
 
 function BANNER:RefreshFromStore()
 
-	self.Items = GModMenuNewsFeed.GetList()
+	self.Items = GModMenu.NewsFeed.GetList()
 	if ( self.Current >= #self.Items ) then self.Current = 0 end
 	self:UpdateBannerImage()
 	self:InvalidateLayout()
@@ -175,14 +175,14 @@ function BANNER:UpdateBannerImage()
 		return
 	end
 
-	local normalized = GModMenuNewsFeed.NormalizeURL( item.HeaderImage or item.headerimage or item.image )
+	local normalized = GModMenu.NewsFeed.NormalizeURL( item.HeaderImage or item.headerimage or item.image )
 	if ( !normalized ) then
 		self.ImageBackground:Clear()
-		self.Image = GModMenuAssets.GetIcon( "whatsnew" )
+		self.Image = GModMenu.Assets.GetIcon( "whatsnew" )
 		return
 	end
 
-	self.ImageBackground:SetSource( normalized, GModMenuTheme.Radius )
+	self.ImageBackground:SetSource( normalized, GModMenu.Theme.Radius )
 
 end
 
@@ -240,7 +240,7 @@ function BANNER:OnMousePressed( mouse )
 	local mx, my = gui.MousePos()
 	mx, my = self:ScreenToLocal( mx, my )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local layout = self.DotLayout
 	if ( layout && layout.ds ) then
 		local ds, dg = layout.ds, layout.dg
@@ -259,7 +259,7 @@ function BANNER:OnMousePressed( mouse )
 		end
 	end
 
-	GModMenuNewsFeed.OpenItem( self.Items[ self.Current + 1 ] )
+	GModMenu.NewsFeed.OpenItem( self.Items[ self.Current + 1 ] )
 
 end
 

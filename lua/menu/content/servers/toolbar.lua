@@ -1,5 +1,5 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local SORT_OPTIONS = {
 	{ value = "rank", text = "server_ranking" },
@@ -15,7 +15,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self.ShowSort = true
@@ -45,10 +45,10 @@ function PANEL:Init()
 	self.RefreshButton:SetClickSound( "garrysmod/ui_click.wav" )
 	self.RefreshButton.Action = function()
 
-		if ( GModMenuServerBrowser.IsRefreshing() ) then
-			GModMenuServerBrowser.Stop()
+		if ( GModMenu.ServerBrowser.IsRefreshing() ) then
+			GModMenu.ServerBrowser.Stop()
 		else
-			GModMenuServerBrowser.Refresh()
+			GModMenu.ServerBrowser.Refresh()
 		end
 
 	end
@@ -68,7 +68,7 @@ function PANEL:Init()
 	self.Filters:SetClickSound( nil )
 	self.Filters.Action = function()
 
-		local popup = GModMenuContext.GetPopup( "filters" )
+		local popup = GModMenu.Context.GetPopup( "filters" )
 		if ( IsValid( popup ) ) then
 			popup:SetAnchorDirection( "below", "end" )
 			popup:Toggle()
@@ -76,7 +76,7 @@ function PANEL:Init()
 
 	end
 
-	local popup = GModMenuContext.GetPopup( "filters" )
+	local popup = GModMenu.Context.GetPopup( "filters" )
 	if ( IsValid( popup ) ) then popup:BindAnchorButton( self.Filters, self ) end
 
 	self:Refresh()
@@ -96,11 +96,11 @@ end
 
 function PANEL:GetRefreshWidth()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local refreshLabel = language.GetPhrase( "servers_refresh" )
 	local stopLabel = language.GetPhrase( "servers_stoprefresh" )
-	local labelW = math.max( GModMenuLayout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( stopLabel, t.Fonts.Control ) )
+	local labelW = math.max( GModMenu.Layout.MeasureTextWidth( refreshLabel, t.Fonts.Control ), GModMenu.Layout.MeasureTextWidth( stopLabel, t.Fonts.Control ) )
 
 	return math.Clamp( labelW + ng.HeaderInset * 2, 132, 196 )
 
@@ -116,7 +116,7 @@ function PANEL:IsCompact( width )
 
 	if ( !self.ShowSort && !self.ShowFilters ) then return false end
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	local gap = ng.CategoryGap
 	local usable = math.max( 0, ( width or self:GetWide() ) - gap * 2 )
 	local sortW = self.ShowSort && self:GetControlWidth() || 0
@@ -129,7 +129,7 @@ end
 
 function PANEL:PreferredHeight( width )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	return self:IsCompact( width ) && ng.Row * 2 + ng.CategoryGap || ng.Row
 
@@ -137,7 +137,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local gap = ng.CategoryGap
 
@@ -209,7 +209,7 @@ end
 function PANEL:Refresh()
 
 	self.Sort:SetSelected( Servers.Sort )
-	local refreshing = GModMenuServerBrowser.IsRefreshing()
+	local refreshing = GModMenu.ServerBrowser.IsRefreshing()
 	self.RefreshButton:SetButtonText( language.GetPhrase( refreshing && "servers_stoprefresh" || "servers_refresh" ) )
 
 end

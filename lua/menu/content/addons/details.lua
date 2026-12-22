@@ -10,9 +10,9 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
-	GModMenuDetails.Init( self, GModMenuAddonsBrowser, "manage_addons", "addons.disabled" )
+	GModMenu.Details.Init( self, GModMenu.AddonsBrowser, "manage_addons", "addons.disabled" )
 
 	self.Toggle = vgui.Create( "GModMenuButton", self )
 	self.Toggle:UsePopupStyle( true )
@@ -20,7 +20,7 @@ function PANEL:Init()
 	self.Toggle.Action = function()
 
 		if ( !self.Record ) then return end
-		if ( GModMenuAddonsBrowser.SetMounted( self.Record.id, !self.Record.mounted ) && self.OnChanged ) then self.OnChanged() end
+		if ( GModMenu.AddonsBrowser.SetMounted( self.Record.id, !self.Record.mounted ) && self.OnChanged ) then self.OnChanged() end
 
 	end
 
@@ -30,7 +30,7 @@ function PANEL:Init()
 	self.Workshop:BindLocalizationKey( "problems.open_on_workshop" )
 	self.Workshop.Action = function()
 
-		if ( self.Record ) then GModMenuAddonsBrowser.OpenWorkshop( self.Record.id ) end
+		if ( self.Record ) then GModMenu.AddonsBrowser.OpenWorkshop( self.Record.id ) end
 
 	end
 
@@ -49,7 +49,7 @@ function PANEL:Init()
 	self.Apply:SetButtonText( "Apply changes" )
 	self.Apply.Action = function()
 
-		if ( GModMenuAddonsBrowser.Apply() && self.OnChanged ) then self.OnChanged() end
+		if ( GModMenu.AddonsBrowser.Apply() && self.OnChanged ) then self.OnChanged() end
 
 	end
 
@@ -57,7 +57,7 @@ end
 
 function PANEL:SetAddon( addon )
 
-	GModMenuDetails.SetRecord( self, addon )
+	GModMenu.Details.SetRecord( self, addon )
 
 end
 
@@ -87,14 +87,14 @@ end
 
 function PANEL:DetailIcon()
 
-	GModMenuAddonsBrowser.EnsureIcon( self.Record.id )
-	return GModMenuAddonsBrowser.GetIcon( self.Record.id )
+	GModMenu.AddonsBrowser.EnsureIcon( self.Record.id )
+	return GModMenu.AddonsBrowser.GetIcon( self.Record.id )
 
 end
 
 function PANEL:DetailStatus()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local cfg = t.Addons
 	local addon = self.Record
 	local status = addon.mounted && "ON" || "OFF"
@@ -109,16 +109,16 @@ end
 function PANEL:Refresh()
 
 	local addon = self.Record
-	local blocked = GModMenuAddonsBrowser.WorkshopDisabled()
+	local blocked = GModMenu.AddonsBrowser.WorkshopDisabled()
 	self.DetailsDisabled = blocked && ( !addon || !addon.localFile )
-	GModMenuDetails.UpdateVotes( self )
+	GModMenu.Details.UpdateVotes( self )
 
 	local toggleText = "Enable addon"
 	if ( addon && addon.mounted ) then toggleText = "Disable addon" end
 	self.Toggle:SetButtonText( toggleText )
 	self.Remove:SetButtonText( RemoveLabel( addon ) )
 
-	local pending = GModMenuAddonsBrowser.PendingCount()
+	local pending = GModMenu.AddonsBrowser.PendingCount()
 	local applyText = "Apply changes"
 	if ( pending > 0 ) then applyText = "Apply changes (" .. pending .. ")" end
 
@@ -128,7 +128,7 @@ function PANEL:Refresh()
 	self.Toggle:SetDisabled( !addon || addon.localFile || blocked )
 	self.Workshop:SetDisabled( !addon || addon.localFile )
 	self.Remove:SetDisabled( !addon || addon.localFile || ( blocked && addon.source == "addon" ) )
-	GModMenuDetails.LayoutInfo( self )
+	GModMenu.Details.LayoutInfo( self )
 
 end
 
@@ -144,13 +144,13 @@ function PANEL:ConfirmRemove()
 	local addon = self.Record
 	if ( !addon || addon.localFile ) then return end
 
-	GModMenuContext.Confirm(
+	GModMenu.Context.Confirm(
 		addon.title,
 		language.GetPhrase( "addons.cannotundo" ),
 		RemoveLabel( addon ),
 		function()
 
-			if ( GModMenuAddonsBrowser.Remove( addon.id ) && self.OnChanged ) then self.OnChanged() end
+			if ( GModMenu.AddonsBrowser.Remove( addon.id ) && self.OnChanged ) then self.OnChanged() end
 
 		end
 	)
@@ -159,9 +159,9 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	GModMenuDetails.ApplyFrame( self, x, y, w, h, 4 )
+	GModMenu.Details.ApplyFrame( self, x, y, w, h, 4 )
 
-	local pad, innerW, buttonH, gap, buttonY = GModMenuDetails.GetButtonFrame( self, 4 )
+	local pad, innerW, buttonH, gap, buttonY = GModMenu.Details.GetButtonFrame( self, 4 )
 	self.Toggle:SetPos( pad, buttonY + ( buttonH + gap ) )
 	self.Toggle:SetSize( innerW, buttonH )
 	self.Workshop:SetPos( pad, buttonY + ( buttonH + gap ) * 2 )
@@ -175,7 +175,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	GModMenuDetails.Paint( self, w, h )
+	GModMenu.Details.Paint( self, w, h )
 
 end
 

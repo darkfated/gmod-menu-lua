@@ -3,7 +3,7 @@ local POPUP = {}
 function POPUP:Init()
 
 	self.BaseClass.Init( self )
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	self.ContentPadding = t.Spacing.M * 2
@@ -67,7 +67,7 @@ end
 
 function POPUP:RefreshContent()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local pad = self.ContentPadding
 	local w = self:GetWide()

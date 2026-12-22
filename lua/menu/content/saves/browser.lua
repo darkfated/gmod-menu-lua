@@ -20,7 +20,7 @@ local function RequestLoad( path, map )
 	if ( map != "" && !string.StartsWith( path, "content/4000" ) ) then
 		local current = game.GetMap()
 		if ( current != "" && map != current ) then
-			GModMenuContext.Confirm(
+			GModMenu.Context.Confirm(
 				language.GetPhrase( "saves.confirm_load_title" ),
 				string.format( language.GetPhrase( "saves.mapchange_message" ), map ),
 				language.GetPhrase( "saves.dialog_load" ),
@@ -34,8 +34,8 @@ local function RequestLoad( path, map )
 
 end
 
-GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
-	state = GModMenuStore.Saves,
+GModMenu.SavesBrowser = GModMenu.CreateWorkshopBrowser( {
+	state = GModMenu.Store.Saves,
 	tag = "save",
 	workshop = ws_save,
 	publishCommand = "save_publish",
@@ -75,6 +75,6 @@ GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
 
 hook.Add( "PostGameSaved", "GModMenuSavesRefresh", function()
 
-	GModMenuSavesBrowser.Refresh()
+	GModMenu.SavesBrowser.Refresh()
 
 end )

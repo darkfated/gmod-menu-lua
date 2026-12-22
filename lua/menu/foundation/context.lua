@@ -31,4 +31,4 @@ function Context.ReleasePopup( popup )
 
 end
 
-GModMenuContext = Context
+GModMenu.Context = Context

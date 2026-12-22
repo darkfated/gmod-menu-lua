@@ -32,7 +32,7 @@ function Catalog.Load()
 
 	end )
 
-	GModMenuStore.SetGames( list )
+	GModMenu.Store.SetGames( list )
 
 end
 
@@ -40,9 +40,9 @@ function Catalog.SetMounted( game, mounted )
 
 	if ( !game || !game.depot ) then return end
 
-	GModMenuStore.SetGameMounted( game, mounted )
+	GModMenu.Store.SetGameMounted( game, mounted )
 	engine.SetMounted( game.depot, mounted )
 
 end
 
-GModMenuGameCatalog = Catalog
+GModMenu.GameCatalog = Catalog

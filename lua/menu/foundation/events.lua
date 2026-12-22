@@ -38,4 +38,4 @@ function Events.Broadcast( event, ... )
 
 end
 
-GModMenuEvents = Events
+GModMenu.Events = Events

@@ -1,5 +1,5 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local PANEL = {}
 
@@ -10,7 +10,7 @@ local SORT_OPTIONS = {
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	self:SetMouseInputEnabled( true )
@@ -41,7 +41,7 @@ function PANEL:Init()
 	self.Regions:SetTall( ng.ButtonHeight )
 	self.Regions.Action = function()
 
-		local popup = GModMenuContext.GetPopup( "regions" )
+		local popup = GModMenu.Context.GetPopup( "regions" )
 		if ( IsValid( popup ) ) then
 			popup:BindAnchorButton( self.Regions, self.Regions )
 			popup:SetAnchorDirection( "below", "start" )
@@ -91,7 +91,7 @@ function PANEL:ConnectFromEntry()
 
 	local ip = string.Trim( self.IPEntry:GetValue() )
 	if ( ip == "" ) then return end
-	GModMenuServerBrowser.Stop()
+	GModMenu.ServerBrowser.Stop()
 	JoinServer( ip )
 
 end
@@ -106,7 +106,7 @@ end
 
 function PANEL:HasRegions()
 
-	return #GModMenuServerBrowser.GetRegionCodes() > 0
+	return #GModMenu.ServerBrowser.GetRegionCodes() > 0
 
 end
 
@@ -118,7 +118,7 @@ end
 
 function PANEL:PerformLayout( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local pad = ng.Pad
 	local innerW = math.max( 0, w - pad * 2 )
@@ -145,7 +145,7 @@ function PANEL:PerformLayout( w, h )
 		self.Regions:SetPos( pad, y )
 		self.Regions:SetSize( innerW, btnH )
 	else
-		local popup = GModMenuContext.GetPopup( "regions" )
+		local popup = GModMenu.Context.GetPopup( "regions" )
 		if ( IsValid( popup ) ) then popup:Close() end
 	end
 
@@ -166,7 +166,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	draw.RoundedBox( ng.PanelRadius, 0, ng.SmallRadius, w, h - ng.SmallRadius, ng.Shadow )

@@ -8,17 +8,17 @@ local function FormatSaveSize( size )
 
 end
 
-GModMenuCreateWorkshopDetails( {
+GModMenu.CreateWorkshopDetails( {
 	className = "GModMenuSavesDetails",
 	setMethod = "SetSave",
 	kind = "saves",
-	browser = GModMenuSavesBrowser,
+	browser = GModMenu.SavesBrowser,
 	primaryText = "Load save",
 	primaryPrimary = true,
 	deleteText = "Delete save",
 	publishText = "Publish save",
 	PrimaryAction = function( self )
-		if ( GModMenuSavesBrowser.Load( self.Record.id ) && self.Record.localFile ) then self:Refresh() end
+		if ( GModMenu.SavesBrowser.Load( self.Record.id ) && self.Record.localFile ) then self:Refresh() end
 	end,
 	IsPrimaryDisabled = function( self, record, blocked )
 		return !record || ( blocked && !record.localFile )

@@ -3,14 +3,14 @@ local PANEL = {}
 
 local function TargetHeight( style )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	return style == "search" && ng.SearchHeight || ng.TextHeight
 
 end
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	self:SetFont( ng.ControlFont )
@@ -49,7 +49,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local focused = self:HasFocus()
 	local enabled = self:IsEnabled()
@@ -69,7 +69,7 @@ function PANEL:Paint( w, h )
 	surface.SetFont( font )
 
 	if ( value == "" && self.Placeholder != "" && !focused ) then
-		draw.SimpleText( GModMenuLayout.TruncateText( self.Placeholder, font, maxW ), font, textX, h / 2, ng.Placeholder, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( GModMenu.Layout.TruncateText( self.Placeholder, font, maxW ), font, textX, h / 2, ng.Placeholder, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		return true
 	end
 

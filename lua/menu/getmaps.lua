@@ -1,42 +1,42 @@
 
 function GetMapList()
 
-	return GModMenuStore.NewGame.Maps
+	return GModMenu.Store.NewGame.Maps
 
 end
 
 function UpdateMapList()
 
-	GModMenuMapCatalog.Refresh()
+	GModMenu.MapCatalog.Refresh()
 
 end
 
 function UpdateAddonMapList()
 
-	GModMenuMapCatalog.Refresh()
+	GModMenu.MapCatalog.Refresh()
 
 end
 
 function ToggleFavourite( map )
 
-	GModMenuMapCatalog.ToggleFavorite( map )
+	GModMenu.MapCatalog.ToggleFavorite( map )
 
 end
 
 function SaveLastMap( map, cat )
 
-	GModMenuMapCatalog.SaveLastMap( map, cat )
+	GModMenu.MapCatalog.SaveLastMap( map, cat )
 
 end
 
 function LoadLastMap()
 
-	return GModMenuMapCatalog.LoadLastMap()
+	return GModMenu.MapCatalog.LoadLastMap()
 
 end
 
 function HasLastMap()
 
-	return GModMenuMapCatalog.HasLastMap()
+	return GModMenu.MapCatalog.HasLastMap()
 
 end

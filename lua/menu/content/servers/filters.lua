@@ -1,11 +1,11 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local NUMBER = {}
 
 function NUMBER:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetTall( t.Popups.RowHeight )
 	self:SetMouseInputEnabled( true )
@@ -132,7 +132,7 @@ end
 
 function NUMBER:PerformLayout()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local pad = t.Spacing.S
 	local entryW = t.Servers.FilterEntryWidth
 	self.Entry:SetPos( math.max( 0, self:GetWide() - pad - entryW ), math.floor( ( self:GetTall() - t.NewGame.TextHeight ) / 2 ) )
@@ -142,11 +142,11 @@ end
 
 function NUMBER:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local pad = t.Spacing.S
 	local entryW = t.Servers.FilterEntryWidth
 	local labelW = math.max( 0, w - pad * 2 - entryW - pad )
-	draw.SimpleText( GModMenuLayout.TruncateText( self.LabelText, t.Fonts.Control, labelW ), t.Fonts.Control, pad, h / 2, t.Colors.PopupText, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( self.LabelText, t.Fonts.Control, labelW ), t.Fonts.Control, pad, h / 2, t.Colors.PopupText, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -181,17 +181,17 @@ end
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Popups.Width )
+	self:SetWide( GModMenu.Theme.Popups.Width )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 
 function PANEL:RefreshContent()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local filters = Servers.Filters
 	local numbers = {
 		{ key = "PlayerMin", text = language.GetPhrase( "svfltr_ply_limit" ) .. " min" },

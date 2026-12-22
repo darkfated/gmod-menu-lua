@@ -55,7 +55,7 @@ local function PublishManifest( result )
 
 	end )
 
-	GModMenuStore.SetNews( list )
+	GModMenu.Store.SetNews( list )
 
 end
 
@@ -86,7 +86,7 @@ end
 
 function Feed.GetList()
 
-	return GModMenuStore.NewsList
+	return GModMenu.Store.NewsList
 
 end
 
@@ -121,7 +121,7 @@ end
 
 function Feed.OpenItem( item )
 
-	item = item or GModMenuStore.CurrentNews
+	item = item or GModMenu.Store.CurrentNews
 	if ( !istable( item ) ) then return end
 
 	OpenExternalURL( item.Url or item.URL or item.url )
@@ -130,7 +130,7 @@ end
 
 function Feed.OpenChangelog()
 
-	local branch = GModMenuStore.Branch
+	local branch = GModMenu.Store.Branch
 
 	if ( branch != "" && branch != "unknown" ) then
 		OpenExternalURL( "https://commits.facepunch.com/r/garrysmod.main" )
@@ -140,4 +140,4 @@ function Feed.OpenChangelog()
 
 end
 
-GModMenuNewsFeed = Feed
+GModMenu.NewsFeed = Feed

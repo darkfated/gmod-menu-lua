@@ -3,7 +3,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self.HeaderHeight = 0
@@ -31,7 +31,7 @@ end
 
 function PANEL:SetHeaderFont( font )
 
-	self.HeaderFont = font or GModMenuTheme.Fonts.Title
+	self.HeaderFont = font or GModMenu.Theme.Fonts.Title
 
 end
 
@@ -43,7 +43,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	if ( self.Frameless ) then
@@ -62,7 +62,7 @@ function PANEL:Paint( w, h )
 	local badgeW = 0
 
 	if ( self.HeaderBadge != "" ) then
-		badgeW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( self.HeaderBadge, badgeFont ) )
+		badgeW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( self.HeaderBadge, badgeFont ) )
 		badgeX = w - badgeW - ng.HeaderInset
 	end
 
@@ -70,7 +70,7 @@ function PANEL:Paint( w, h )
 	local textX = ng.HeaderInset
 	local iconW = self.HeaderIconW
 	local iconH = self.HeaderIconH
-	if ( GModMenuAssets.IsMaterialReady( self.HeaderIcon ) && iconW > 0 && iconH > 0 ) then
+	if ( GModMenu.Assets.IsMaterialReady( self.HeaderIcon ) && iconW > 0 && iconH > 0 ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( self.HeaderIcon )
 		surface.DrawTexturedRect( iconX, math.floor( ( self.HeaderHeight - iconH ) / 2 ), iconW, iconH )
@@ -78,7 +78,7 @@ function PANEL:Paint( w, h )
 	end
 
 	local labelW = math.max( 0, badgeX - textX - ng.HeaderInset )
-	local label = GModMenuLayout.TruncateText( self.HeaderText, self.HeaderFont, labelW )
+	local label = GModMenu.Layout.TruncateText( self.HeaderText, self.HeaderFont, labelW )
 	draw.SimpleText( label, self.HeaderFont, textX, self.HeaderHeight / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	if ( self.HeaderBadge == "" ) then return end

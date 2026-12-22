@@ -10,7 +10,7 @@ end
 
 function Details.Init( panel, browser, emptyText, disabledText )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	panel:SetMouseInputEnabled( true )
@@ -87,7 +87,7 @@ function Details.LayoutInfo( panel )
 		return
 	end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local bar = panel.InfoScroll:GetVBar()
@@ -101,9 +101,9 @@ function Details.LayoutInfo( panel )
 	local rowH = ng.ButtonHeight - ng.ControlSubGap
 	local descH = ng.CaptionHeight
 
-	panel.TitleLines = GModMenuLayout.WrapText( record.title, titleFont, wrapW )
+	panel.TitleLines = GModMenu.Layout.WrapText( record.title, titleFont, wrapW )
 	panel.RowData = panel:DetailRows()
-	panel.DescriptionLines = GModMenuLayout.WrapText( record.description, descFont, wrapW )
+	panel.DescriptionLines = GModMenu.Layout.WrapText( record.description, descFont, wrapW )
 
 	local contentH = #panel.TitleLines * rowH
 	if ( #panel.RowData > 0 ) then contentH = contentH + ng.ControlGap + #panel.RowData * rowH end
@@ -119,7 +119,7 @@ end
 
 function Details.DrawInfo( panel, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local pad = cfg.DetailsPad
@@ -140,10 +140,10 @@ function Details.DrawInfo( panel, w, h )
 
 	local labelMax = math.max( 0, math.floor( w * 0.46 ) - pad )
 	for id, row in ipairs( panel.RowData ) do
-		local label = GModMenuLayout.TruncateText( row.label, labelFont, labelMax )
-		local labelW = GModMenuLayout.MeasureTextWidth( label, labelFont )
+		local label = GModMenu.Layout.TruncateText( row.label, labelFont, labelMax )
+		local labelW = GModMenu.Layout.MeasureTextWidth( label, labelFont )
 		local valueLimit = math.max( 0, w - pad * 2 - labelW - ng.ControlGap )
-		local value = GModMenuLayout.TruncateText( row.value, valueFont, valueLimit )
+		local value = GModMenu.Layout.TruncateText( row.value, valueFont, valueLimit )
 
 		draw.SimpleText( label, labelFont, pad, y + rowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 		draw.SimpleText( value, valueFont, w - pad, y + rowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
@@ -161,7 +161,7 @@ end
 
 function Details.GetButtonFrame( panel, actions )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local pad = cfg.DetailsPad
@@ -176,7 +176,7 @@ end
 
 function Details.ApplyFrame( panel, x, y, w, h, actions )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local pad = cfg.DetailsPad
@@ -205,7 +205,7 @@ end
 
 function Details.Paint( panel, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local pad = cfg.DetailsPad
@@ -225,19 +225,19 @@ function Details.Paint( panel, w, h )
 
 	local previewSize = math.min( w - pad * 2, cfg.DetailsPreview )
 	local previewX = math.floor( ( w - previewSize ) / 2 )
-	GModMenuAssets.DrawPreview( panel:DetailIcon(), previewX, pad, previewSize )
+	GModMenu.Assets.DrawPreview( panel:DetailIcon(), previewX, pad, previewSize )
 
 	local chipY = pad + previewSize + ng.ControlGap
 	local chipFont = t.Fonts.Control
 	local chipH = cfg.ChipHeight
 	local status, statusFill, statusText = panel:DetailStatus()
-	local score = GModMenuLayout.FormatScore( record.score )
+	local score = GModMenu.Layout.FormatScore( record.score )
 	local scoreFill = cfg.StatusNeutral
 	if ( ( record.score or 0 ) > 0 ) then scoreFill = cfg.StatusOn
 	elseif ( ( record.score or 0 ) < 0 ) then scoreFill = cfg.StatusOff end
 
-	local scoreW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( score, chipFont ) + ng.HeaderInset )
-	local statusW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
+	local scoreW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( score, chipFont ) + ng.HeaderInset )
+	local statusW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
 	local scoreX = w - pad - scoreW
 	local statusX = scoreX - ng.ControlGap - statusW
 
@@ -248,4 +248,4 @@ function Details.Paint( panel, w, h )
 
 end
 
-GModMenuDetails = Details
+GModMenu.Details = Details

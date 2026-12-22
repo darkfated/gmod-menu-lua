@@ -1,5 +1,5 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local PANEL = {}
 
@@ -21,19 +21,19 @@ function PANEL:Init()
 	for id, data in ipairs( sources ) do
 		self.Rail:AddItem( data.key, data.source, function()
 
-			GModMenuServerBrowser.SetSource( data.source )
+			GModMenu.ServerBrowser.SetSource( data.source )
 
 		end )
 	end
 
 	self.Rail:SetBackAction( function()
 
-		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+		if ( GModMenu.Layout.IsNarrowDetails() && self.DetailOpen ) then
 			self:CloseDetails()
 		elseif ( Servers.Gamemode != "" ) then
 			Servers.SetGamemode( "" )
 		else
-			GModMenuPages.Show( "main" )
+			GModMenu.Pages.Show( "main" )
 		end
 
 	end )
@@ -60,18 +60,18 @@ function PANEL:Init()
 	end
 	self.List.OnFavorite = function( address )
 
-		GModMenuServerBrowser.ToggleFavorite( address )
+		GModMenu.ServerBrowser.ToggleFavorite( address )
 
 	end
 	self.List.OnJoin = function( address )
 
-		GModMenuServerBrowser.Join( address, "" )
+		GModMenu.ServerBrowser.Join( address, "" )
 
 	end
 	self.Details.OnFavorite = self.List.OnFavorite
 	self.Details.OnJoin = function( password )
 
-		GModMenuServerBrowser.Join( Servers.Selected, password )
+		GModMenu.ServerBrowser.Join( Servers.Selected, password )
 
 	end
 
@@ -79,27 +79,27 @@ end
 
 function PANEL:OnPageOpened()
 
-	GModMenuServerBrowser.Refresh()
+	GModMenu.ServerBrowser.Refresh()
 
-	GModMenuEvents.Listen( "ServersChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "ServerSourceChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "ServerViewChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "ServerSelectionChanged", self, self.RefreshSelection )
-	GModMenuEvents.Listen( "ServerPlayersChanged", self, self.RefreshPlayers )
-	GModMenuEvents.Listen( "ServersChanged", self.Connect, self.Connect.Refresh )
-	GModMenuEvents.Listen( "ServerViewChanged", self.Connect, self.Connect.Refresh )
+	GModMenu.Events.Listen( "ServersChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "ServerSourceChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "ServerViewChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "ServerSelectionChanged", self, self.RefreshSelection )
+	GModMenu.Events.Listen( "ServerPlayersChanged", self, self.RefreshPlayers )
+	GModMenu.Events.Listen( "ServersChanged", self.Connect, self.Connect.Refresh )
+	GModMenu.Events.Listen( "ServerViewChanged", self.Connect, self.Connect.Refresh )
 
 end
 
 function PANEL:OnPageClosed()
 
-	GModMenuServerBrowser.Stop()
+	GModMenu.ServerBrowser.Stop()
 
 end
 
 function PANEL:OpenDetails()
 
-	if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+	if ( !GModMenu.Layout.IsNarrowDetails() ) then return end
 	self.Catalog:CloseMenus()
 	self.List:CloseMenus()
 	self.DetailOpen = true
@@ -120,7 +120,7 @@ end
 
 function PANEL:RefreshBackButton()
 
-	if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+	if ( GModMenu.Layout.IsNarrowDetails() && self.DetailOpen ) then
 		self.Rail:SetBackText( "Back to List" )
 	elseif ( Servers.Gamemode != "" ) then
 		self.Rail:SetBackText( "Return to gamemodes" )
@@ -156,7 +156,7 @@ function PANEL:RefreshFromStore()
 		return
 	end
 
-	local visible = GModMenuServerBrowser.GetVisibleServers()
+	local visible = GModMenu.ServerBrowser.GetVisibleServers()
 	local server = visible[ 1 ]
 	for _, entry in ipairs( visible ) do
 		if ( entry.address == Servers.Selected ) then
@@ -200,8 +200,8 @@ end
 
 function PANEL:LayoutPage()
 
-	local gm = GModMenuLayout.GetContentMetrics()
-	local narrow = GModMenuLayout.IsNarrowDetails()
+	local gm = GModMenu.Layout.GetContentMetrics()
+	local narrow = GModMenu.Layout.IsNarrowDetails()
 	local detailOpen = narrow && self.DetailOpen
 	local inCatalog = Servers.Gamemode == ""
 
@@ -255,4 +255,4 @@ function PANEL:LayoutPage()
 end
 
 vgui.Register( "GModMenuMultiplayerPage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "multiplayer", "GModMenuMultiplayerPage" )
+GModMenu.Pages.Register( "multiplayer", "GModMenuMultiplayerPage" )

@@ -14,14 +14,14 @@ function Catalog.Load()
 
 	table.sort( list )
 
-	GModMenuStore.SetLanguages( list )
+	GModMenu.Store.SetLanguages( list )
 
 end
 
 function Catalog.ApplyActive( lang )
 
 	if ( !lang || lang == "" ) then return end
-	GModMenuStore.SetLanguage( lang )
+	GModMenu.Store.SetLanguage( lang )
 
 end
 
@@ -34,4 +34,4 @@ function Catalog.Select( lang )
 
 end
 
-GModMenuLanguageCatalog = Catalog
+GModMenu.LanguageCatalog = Catalog

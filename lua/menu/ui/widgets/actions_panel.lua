@@ -7,10 +7,10 @@ function ICON:Init()
 	self.Icon = nil
 	self.IconWidth = 0
 	self.IconHeight = 0
-	self.Tint = GModMenuTheme.Colors.PopupIcon
+	self.Tint = GModMenu.Theme.Colors.PopupIcon
 	self.ValueText = ""
 	self.ValueColor = nil
-	self.Font = GModMenuTheme.Fonts.Body
+	self.Font = GModMenu.Theme.Fonts.Body
 	self.Action = nil
 
 end
@@ -20,7 +20,7 @@ function ICON:SetIcon( material, w, h, tint )
 	self.Icon = material
 	self.IconWidth = w
 	self.IconHeight = h
-	self.Tint = tint or GModMenuTheme.Colors.PopupIcon
+	self.Tint = tint or GModMenu.Theme.Colors.PopupIcon
 
 end
 
@@ -38,9 +38,9 @@ end
 
 function ICON:GetContentWidth()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local gap = self.ValueText == "" and 0 or t.Spacing.S
-	local valueW = self.ValueText == "" and 0 or GModMenuLayout.MeasureTextWidth( self.ValueText, self.Font )
+	local valueW = self.ValueText == "" and 0 or GModMenu.Layout.MeasureTextWidth( self.ValueText, self.Font )
 
 	return self.IconWidth + gap + valueW
 
@@ -48,12 +48,12 @@ end
 
 function ICON:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local contentW = self:GetContentWidth()
 	local x = math.floor( ( w - contentW ) / 2 )
 	local y = math.floor( ( h - self.IconHeight ) / 2 )
 
-	if ( GModMenuAssets.IsMaterialReady( self.Icon ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( self.Icon ) ) then
 		surface.SetDrawColor( self.Tint )
 		surface.SetMaterial( self.Icon )
 		surface.DrawTexturedRect( x, y, self.IconWidth, self.IconHeight )
@@ -99,7 +99,7 @@ function PANEL:Init()
 	self.PopupAnchors = {}
 
 	self.News = self:AddIcon()
-	self.News:SetIcon( GModMenuAssets.GetMaterial( "icon16/date.png" ), 16, 16, GModMenuTheme.Colors.White )
+	self.News:SetIcon( GModMenu.Assets.GetMaterial( "icon16/date.png" ), 16, 16, GModMenu.Theme.Colors.White )
 	self.News.Action = function() self:ToggleNews() end
 
 	self.Settings = self:AddIcon()
@@ -134,10 +134,10 @@ function PANEL:Init()
 	self.PopupAnchors.games = self.Games
 	self.PopupAnchors.kinect = self.Kinect
 
-	GModMenuEvents.Listen( "ProblemsChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "KinectChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "ProblemsChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "GamemodeChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "KinectChanged", self, self.RefreshFromStore )
 
 	self:RefreshFromStore()
 
@@ -159,7 +159,7 @@ end
 
 function PANEL:TogglePopup( name )
 
-	local popup = GModMenuContext.GetPopup( name )
+	local popup = GModMenu.Context.GetPopup( name )
 	if ( !IsValid( popup ) ) then return end
 
 	popup:BindAnchorButton( self:GetPopupAnchor( name ), self )
@@ -201,28 +201,28 @@ function PANEL:RefreshFavorite()
 	if ( self.CurrentServerFavorite == favorite ) then return end
 	self.CurrentServerFavorite = favorite
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local icon = favorite && "favourite_server_del" || "favourite_server"
-	self.Favorite:SetIcon( GModMenuAssets.GetIcon( icon ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Favorite:SetIcon( GModMenu.Assets.GetIcon( icon ), t.Icons.Small, t.Icons.Small, t.Colors.White )
 	self.Favorite:SetTooltip( favorite && "#unfavorite_this_server" || "#favorite_this_server" )
 
 end
 
 function PANEL:RefreshFromStore()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
-	self.Gamemode:SetIcon( GModMenuAssets.GetGamemodeIcon( GModMenuStore.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
-	self.Settings:SetIcon( GModMenuAssets.GetLanguageIcon( GModMenuStore.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
-	self.Games:SetIcon( GModMenuAssets.GetIcon( "games" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
-	self.Kinect:SetIcon( GModMenuAssets.GetIcon( "kinect" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
-	self.Kinect:SetVisible( GModMenuStore.KinectAvailable )
-	self.Problems:SetIcon( GModMenuAssets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenuTheme.Colors.White )
+	self.Gamemode:SetIcon( GModMenu.Assets.GetGamemodeIcon( GModMenu.Store.Gamemode ), t.Icons.Gamemode, t.Icons.Gamemode, t.Colors.White )
+	self.Settings:SetIcon( GModMenu.Assets.GetLanguageIcon( GModMenu.Store.Language ), t.Icons.FlagWidth, t.Icons.FlagHeight, t.Colors.White )
+	self.Games:SetIcon( GModMenu.Assets.GetIcon( "games" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Kinect:SetIcon( GModMenu.Assets.GetIcon( "kinect" ), t.Icons.Small, t.Icons.Small, t.Colors.White )
+	self.Kinect:SetVisible( GModMenu.Store.KinectAvailable )
+	self.Problems:SetIcon( GModMenu.Assets.GetIcon( "error" ), t.Icons.Small, t.Icons.Small, GModMenu.Theme.Colors.White )
 
-	local count = math.max( 0, math.floor( GModMenuStore.ProblemCount ) )
+	local count = math.max( 0, math.floor( GModMenu.Store.ProblemCount ) )
 	local limit = t.ProblemsLimit
 	self.Problems:SetValueText( count > limit and ( tostring( limit ) .. "+" ) or ( count > 0 and tostring( count ) or "" ) )
-	self.Problems:SetValueColor( GModMenuStore.ProblemSeverity == 2 and t.Colors.Severity2 or GModMenuStore.ProblemSeverity == 1 and t.Colors.Severity1 or t.NewGame.InputBorder )
+	self.Problems:SetValueColor( GModMenu.Store.ProblemSeverity == 2 and t.Colors.Severity2 or GModMenu.Store.ProblemSeverity == 1 and t.Colors.Severity1 or t.NewGame.InputBorder )
 
 	self:RefreshFavorite()
 	self:LayoutIcons()
@@ -261,7 +261,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	draw.RoundedBox( t.Radius, 0, 0, w, h, Color( 255, 255, 255, 255 ) )
 
 end

@@ -1,16 +1,16 @@
 
-local NewGame = GModMenuStore.NewGame
+local NewGame = GModMenu.Store.NewGame
 
 local ROW = {}
 
 local function DrawThumbnail( row, x, y, size )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local mat = row.Thumbnail
 
 	if ( mat ) then
-		local mw, mh = GModMenuAssets.GetSize( mat )
+		local mw, mh = GModMenu.Assets.GetSize( mat )
 		if ( mw > 0 && mh > 0 ) then
 			local scale = math.max( size / mw, size / mh )
 			local sw, sh = size / scale, size / scale
@@ -45,22 +45,22 @@ function ROW:Init()
 	self.LastClick = 0
 	self.Grid = nil
 	self.Thumbnail = nil
-	self.FavoriteIcon = GModMenuAssets.GetIcon( "favourite_server" )
-	self.FavoriteOffIcon = GModMenuAssets.GetIcon( "favourite_server_del" )
+	self.FavoriteIcon = GModMenu.Assets.GetIcon( "favourite_server" )
+	self.FavoriteOffIcon = GModMenu.Assets.GetIcon( "favourite_server_del" )
 
 end
 
 function ROW:SetMapName( name )
 
 	self.MapName = name or ""
-	local mat = GModMenuAssets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
-	self.Thumbnail = GModMenuAssets.IsMaterialReady( mat ) && mat
+	local mat = GModMenu.Assets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
+	self.Thumbnail = GModMenu.Assets.IsMaterialReady( mat ) && mat
 
 end
 
 function ROW:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local geo = t.GetTileGeometry( w, h )
@@ -84,14 +84,14 @@ function ROW:Paint( w, h )
 	local textPad = geo.textPad
 	local textY = geo.textY
 	local font = ng.MapLabelFont
-	GModMenuLayout.DrawHoverScrolledText( self, self.MapName, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
+	GModMenu.Layout.DrawHoverScrolledText( self, self.MapName, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 end
 
 function ROW:IsFavoriteHotspot( x, y )
 
-	local pad = GModMenuTheme.Addons.TilePad
-	local chip = GModMenuTheme.Addons.ChipHeight
+	local pad = GModMenu.Theme.Addons.TilePad
+	local chip = GModMenu.Theme.Addons.ChipHeight
 	local chipX = self:GetWide() - pad - chip
 
 	return x >= chipX && x <= chipX + chip && y >= pad && y <= pad + chip
@@ -117,7 +117,7 @@ function ROW:OnMousePressed( mouse )
 	local x, y = self:ScreenToLocal( gui.MouseX(), gui.MouseY() )
 	if ( self:IsFavoriteHotspot( x, y ) ) then
 		surface.PlaySound( "garrysmod/ui_click.wav" )
-		GModMenuMapCatalog.ToggleFavorite( self.MapName )
+		GModMenu.MapCatalog.ToggleFavorite( self.MapName )
 		return true
 	end
 
@@ -139,11 +139,11 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetFrameless( true )
 	self.HeaderHeight = ng.Row
-	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
+	self:SetHeaderFont( GModMenu.Theme.Fonts.Title )
 	self:SetHeaderText( language.GetPhrase( "new_game" ) )
 
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
@@ -158,7 +158,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
@@ -186,7 +186,7 @@ end
 
 function PANEL:Refresh()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local scroll = self.Scroll:GetVBar():GetScroll()
 
@@ -201,7 +201,7 @@ function PANEL:Refresh()
 
 	local filtered = {}
 	for id, name in ipairs( list ) do
-		if ( GModMenuMapCatalog.MatchesSearch( name, self.Search ) ) then table.insert( filtered, name ) end
+		if ( GModMenu.MapCatalog.MatchesSearch( name, self.Search ) ) then table.insert( filtered, name ) end
 	end
 
 	local categoryName = self.Category
@@ -216,7 +216,7 @@ function PANEL:Refresh()
 
 	local cfg = t.Addons
 	local pad = ng.Pad
-	local grid = GModMenuLayout.GetTileGrid( self.Scroll )
+	local grid = GModMenu.Layout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
 	local cardW = grid.w

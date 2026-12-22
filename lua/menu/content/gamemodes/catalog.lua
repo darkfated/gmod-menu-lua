@@ -28,8 +28,8 @@ function Catalog.Load()
 
 	table.sort( list, function( a, b ) return a.name < b.name end )
 
-	GModMenuStore.SetGamemodes( list )
-	GModMenuStore.SetGamemode( engine.ActiveGamemode() )
+	GModMenu.Store.SetGamemodes( list )
+	GModMenu.Store.SetGamemode( engine.ActiveGamemode() )
 
 end
 
@@ -37,9 +37,9 @@ function Catalog.Select( name )
 
 	if ( !name || name == "" ) then return end
 
-	GModMenuStore.SetGamemode( name )
+	GModMenu.Store.SetGamemode( name )
 	RunConsoleCommand( "gamemode", name )
 
 end
 
-GModMenuGamemodeCatalog = Catalog
+GModMenu.GamemodeCatalog = Catalog

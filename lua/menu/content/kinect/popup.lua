@@ -3,7 +3,7 @@ local CONTROL = {}
 
 function CONTROL:Init()
 
-	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self:SetTall( GModMenu.Theme.Popups.CompactRowHeight )
 	self:SetMouseInputEnabled( true )
 	self.TextValue = ""
 	self.Checked = false
@@ -19,7 +19,7 @@ end
 
 function CONTROL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local size = t.Icons.FlagWidth
 	local x = t.Spacing.S
 	local y = math.floor( ( h - size ) / 2 )
@@ -39,7 +39,7 @@ function CONTROL:Paint( w, h )
 	end
 
 	local color = self.Checked and t.Colors.Ink or t.Colors.PopupText
-	draw.SimpleText( GModMenuLayout.TruncateText( self.TextValue, t.Fonts.Control, w - t.Spacing.S * 4 - size ), t.Fonts.Control, t.Spacing.S * 2 + size, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( self.TextValue, t.Fonts.Control, w - t.Spacing.S * 4 - size ), t.Fonts.Control, t.Spacing.S * 2 + size, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -75,11 +75,11 @@ local sizes = { "small", "medium", "large" }
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Popups.KinectWidth )
+	self:SetWide( GModMenu.Theme.Popups.KinectWidth )
 	self.OptionControls = {}
 
-	GModMenuEvents.Listen( "KinectChanged", self, self.RefreshIfVisible )
-	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "KinectChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 
@@ -100,10 +100,10 @@ function PANEL:AddSectionLabel( text, x, y, w )
 
 	local label = vgui.Create( "EditablePanel", self )
 	label:SetPos( x, y )
-	label:SetSize( w, GModMenuTheme.Popups.SectionHeight )
+	label:SetSize( w, GModMenu.Theme.Popups.SectionHeight )
 	label.Paint = function( _, lw, lh )
 
-		draw.SimpleText( text, GModMenuTheme.Fonts.Control, 0, lh / 2, GModMenuTheme.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( text, GModMenu.Theme.Fonts.Control, 0, lh / 2, GModMenu.Theme.Colors.PopupMuted, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	end
 	table.insert( self.OptionControls, label )
@@ -118,8 +118,8 @@ function PANEL:RefreshContent()
 
 	self.OptionControls = {}
 
-	local t = GModMenuTheme
-	local state = GModMenuStore.Kinect
+	local t = GModMenu.Theme
+	local state = GModMenu.Store.Kinect
 	local step = t.Popups.CompactRowHeight + t.Spacing.S
 	local labelStep = t.Popups.SectionHeight + t.Spacing.S
 	local contentHeight = t.Popups.CompactRowHeight
@@ -135,7 +135,7 @@ function PANEL:RefreshContent()
 
 	self:AddOptionControl( language.GetPhrase( "motionsensor.showcolor" ), state.show_color, false, x, cursor, w, function()
 
-		GModMenuStore.SetKinectOption( "show_color", !state.show_color )
+		GModMenu.Store.SetKinectOption( "show_color", !state.show_color )
 		self:ApplyKinectSettings()
 
 	end )
@@ -152,7 +152,7 @@ function PANEL:RefreshContent()
 	for id, pos in ipairs( positions ) do
 		self:AddOptionControl( language.GetPhrase( "motionsensor.showcolor." .. pos ), state.color == pos, true, x, cursor + ( id - 1 ) * step, w, function()
 
-			GModMenuStore.SetKinectOption( "color", pos )
+			GModMenu.Store.SetKinectOption( "color", pos )
 			self:ApplyKinectSettings()
 
 		end )
@@ -165,7 +165,7 @@ function PANEL:RefreshContent()
 	for id, size in ipairs( sizes ) do
 		self:AddOptionControl( language.GetPhrase( "motionsensor.colorsize." .. size ), state.color_size == size, true, x, cursor + ( id - 1 ) * step, w, function()
 
-			GModMenuStore.SetKinectOption( "color_size", size )
+			GModMenu.Store.SetKinectOption( "color_size", size )
 			self:ApplyKinectSettings()
 
 		end )
@@ -177,7 +177,7 @@ end
 
 function PANEL:ApplyKinectSettings()
 
-	local state = GModMenuStore.Kinect
+	local state = GModMenu.Store.Kinect
 	local x, y = 32, 32
 
 	if ( state.color == "topright" ) then x, y = -32, 32 end

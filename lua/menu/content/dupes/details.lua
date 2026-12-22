@@ -1,13 +1,13 @@
-GModMenuCreateWorkshopDetails( {
+GModMenu.CreateWorkshopDetails( {
 	className = "GModMenuDupesDetails",
 	setMethod = "SetDupe",
 	kind = "dupes",
-	browser = GModMenuDupesBrowser,
+	browser = GModMenu.DupesBrowser,
 	primaryText = "Deploy dupe",
 	deleteText = "Delete dupe",
 	publishText = "Publish dupe",
 	PrimaryAction = function( self )
-		GModMenuDupesBrowser.Deploy( self.Record.id )
+		GModMenu.DupesBrowser.Deploy( self.Record.id )
 	end,
 	IsPrimaryDisabled = function( self, record, blocked )
 		return !record || !IsInGame() || ( blocked && !record.localFile )

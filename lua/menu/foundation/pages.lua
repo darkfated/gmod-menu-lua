@@ -32,14 +32,14 @@ end
 function Pages.Show( name )
 
 	local class = registry[ name ]
-	if ( !class ) then error( "GModMenuPages: unknown page " .. tostring( name ) ) end
+	if ( !class ) then error( "GModMenu.Pages: unknown page " .. tostring( name ) ) end
 	if ( !IsValid( container ) ) then return end
 	if ( Pages.GetActiveName() == name && activePanel:GetParent() == container ) then return activePanel end
 
 	local focused = vgui.GetKeyboardFocus()
 	if ( IsValid( focused ) ) then focused:KillFocus() end
 
-	GModMenuContext.SetActivePopup( nil )
+	GModMenu.Context.SetActivePopup( nil )
 
 	local previous = activePanel
 	activePanel = nil
@@ -51,10 +51,10 @@ function Pages.Show( name )
 	activePanel = page
 	page.PageName = name
 	page:OpenPage()
-	GModMenuEvents.Broadcast( "PageChanged", name, page )
+	GModMenu.Events.Broadcast( "PageChanged", name, page )
 
 	return page
 
 end
 
-GModMenuPages = Pages
+GModMenu.Pages = Pages

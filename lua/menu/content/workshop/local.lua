@@ -1,5 +1,5 @@
 
-function GModMenuFetchLocalFiles( folder, extension, offset, perpage )
+function GModMenu.FetchLocalFiles( folder, extension, offset, perpage )
 
 	local files = file.Find( folder .. "/*." .. extension, "MOD", "datedesc" )
 	local results = {}

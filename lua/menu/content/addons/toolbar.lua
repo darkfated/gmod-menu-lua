@@ -10,7 +10,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 
@@ -20,7 +20,7 @@ function PANEL:Init()
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
 
-		GModMenuAddonsBrowser.SetSearch( self.Search:GetValue() )
+		GModMenu.AddonsBrowser.SetSearch( self.Search:GetValue() )
 
 	end
 
@@ -28,7 +28,7 @@ function PANEL:Init()
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self.Sort.OnSelect = function( value )
 
-		GModMenuAddonsBrowser.SetSort( value )
+		GModMenu.AddonsBrowser.SetSort( value )
 
 	end
 
@@ -38,7 +38,7 @@ function PANEL:Init()
 	self.RefreshButton:BindLocalizationKey( "servers_refresh" )
 	self.RefreshButton.Action = function()
 
-		GModMenuAddonsBrowser.Refresh()
+		GModMenu.AddonsBrowser.Refresh()
 
 	end
 
@@ -48,21 +48,21 @@ end
 
 function PANEL:IsCompact( width )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	return ( width or self:GetWide() ) < ng.CategoryWidth * 2 + ng.CategoryGap * 4
 
 end
 
 function PANEL:PreferredHeight( width )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	return self:IsCompact( width ) && ng.Row * 2 + ng.CategoryGap || ng.Row
 
 end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local gap = ng.CategoryGap
 	local usable = math.max( 0, w - gap * 2 )
@@ -105,7 +105,7 @@ end
 
 function PANEL:Refresh()
 
-	self.Sort:SetSelected( GModMenuStore.Addons.Sort )
+	self.Sort:SetSelected( GModMenu.Store.Addons.Sort )
 
 end
 

@@ -418,7 +418,7 @@ function Catalog.Refresh( skip )
 	end
 
 
-	GModMenuStore.NewGame.SetMaps( MapList )
+	GModMenu.Store.NewGame.SetMaps( MapList )
 
 end
 
@@ -493,4 +493,4 @@ function Catalog.Load()
 
 end
 
-GModMenuMapCatalog = Catalog
+GModMenu.MapCatalog = Catalog

@@ -5,11 +5,11 @@ function PANEL:Init()
 
 	self:SetMouseInputEnabled( true )
 	self:SetKeyboardInputEnabled( true )
-	self:SetTall( GModMenuTheme.Nav.ButtonHeight )
+	self:SetTall( GModMenu.Theme.Nav.ButtonHeight )
 
 	self.Icon = nil
-	self.IconWidth = GModMenuTheme.Icons.Medium
-	self.IconHeight = GModMenuTheme.Icons.Medium
+	self.IconWidth = GModMenu.Theme.Icons.Medium
+	self.IconHeight = GModMenu.Theme.Icons.Medium
 	self.IconColor = nil
 	self.Text = ""
 	self.TextKey = ""
@@ -49,7 +49,7 @@ end
 
 function PANEL:GetTextFont()
 
-	return self.Font || ( self.PrimaryStyle && GModMenuTheme.NewGame.ButtonFont ) || GModMenuTheme.Fonts.Body
+	return self.Font || ( self.PrimaryStyle && GModMenu.Theme.NewGame.ButtonFont ) || GModMenu.Theme.Fonts.Body
 
 end
 
@@ -91,21 +91,21 @@ end
 
 function PANEL:HasIconTexture()
 
-	return GModMenuAssets.IsMaterialReady( self.Icon )
+	return GModMenu.Assets.IsMaterialReady( self.Icon )
 
 end
 
 function PANEL:GetPaddingX()
 
-	if ( self.PrimaryStyle ) then return GModMenuTheme.Spacing.M * 2 end
-	return self.PopupStyle and GModMenuTheme.Spacing.S or GModMenuTheme.Nav.ButtonPadX
+	if ( self.PrimaryStyle ) then return GModMenu.Theme.Spacing.M * 2 end
+	return self.PopupStyle and GModMenu.Theme.Spacing.S or GModMenu.Theme.Nav.ButtonPadX
 
 end
 
 function PANEL:BindLocalizationKey( key )
 
 	self.TextKey = key or ""
-	GModMenuLocalization.BindTarget( self, self.TextKey )
+	GModMenu.Localization.BindTarget( self, self.TextKey )
 
 end
 
@@ -128,8 +128,8 @@ end
 
 function PANEL:SetIconByName( name, size )
 
-	self.Icon = GModMenuAssets.GetIcon( name )
-	self.IconWidth = size or GModMenuTheme.Icons.Medium
+	self.Icon = GModMenu.Assets.GetIcon( name )
+	self.IconWidth = size or GModMenu.Theme.Icons.Medium
 	self.IconHeight = self.IconWidth
 	self:PerformLayout()
 
@@ -138,7 +138,7 @@ end
 function PANEL:SetIconMaterialAsset( mat, w, h, color )
 
 	self.Icon = mat
-	self.IconWidth = w or GModMenuTheme.Icons.Medium
+	self.IconWidth = w or GModMenu.Theme.Icons.Medium
 	self.IconHeight = h or self.IconWidth
 	self.IconColor = color
 	self:PerformLayout()
@@ -147,19 +147,19 @@ end
 
 function PANEL:UseBackIcon()
 
-	self:SetIconMaterialAsset( GModMenuAssets.GetIcon( "back_to_main_menu" ), GModMenuTheme.Icons.Back, GModMenuTheme.Icons.Back, GModMenuTheme.Colors.White )
+	self:SetIconMaterialAsset( GModMenu.Assets.GetIcon( "back_to_main_menu" ), GModMenu.Theme.Icons.Back, GModMenu.Theme.Icons.Back, GModMenu.Theme.Colors.White )
 
 end
 
 function PANEL:PerformLayout()
 
-	self.TextWidth = GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() )
+	self.TextWidth = GModMenu.Layout.MeasureTextWidth( self.Text, self:GetTextFont() )
 
 end
 
 function PANEL:GetContentWidth( padding )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local iconW = self:HasIconTexture() and self.IconWidth or 0
 	if ( self.IconOnly ) then return iconW + ( padding or 0 ) end
 
@@ -167,7 +167,7 @@ function PANEL:GetContentWidth( padding )
 	if ( self.HideText || self.Text == "" ) then return iconW + pad * 2 end
 
 	local gap = iconW > 0 and t.Nav.TextGap or 0
-	return iconW + gap + GModMenuLayout.MeasureTextWidth( self.Text, self:GetTextFont() ) + pad * 2
+	return iconW + gap + GModMenu.Layout.MeasureTextWidth( self.Text, self:GetTextFont() ) + pad * 2
 
 end
 
@@ -180,7 +180,7 @@ end
 
 function PANEL:MeasureContentForWidth( w )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local font = self:GetTextFont()
 	local text = self.HideText and "" or self.Text
 	local iconW = self:HasIconTexture() and self.IconWidth or 0
@@ -190,11 +190,11 @@ function PANEL:MeasureContentForWidth( w )
 
 	if ( text != "" ) then
 		local maxW = math.max( 0, w - iconW - gap - pad * 2 )
-		textW = GModMenuLayout.MeasureTextWidth( text, font )
+		textW = GModMenu.Layout.MeasureTextWidth( text, font )
 
 		if ( textW > maxW && self.Truncate ) then
-			text = GModMenuLayout.TruncateText( text, font, maxW )
-			textW = GModMenuLayout.MeasureTextWidth( text, font )
+			text = GModMenu.Layout.TruncateText( text, font, maxW )
+			textW = GModMenu.Layout.MeasureTextWidth( text, font )
 		end
 	end
 
@@ -207,7 +207,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local font = self:GetTextFont()
 
 	if ( self.PrimaryStyle ) then

@@ -1,14 +1,14 @@
 
-local NewGame = GModMenuStore.NewGame
+local NewGame = GModMenu.Store.NewGame
 
 local function GamemodeOptions()
 
 	local options = {}
-	for id, gamemode in ipairs( GModMenuStore.Gamemodes ) do
+	for id, gamemode in ipairs( GModMenu.Store.Gamemodes ) do
 		table.insert( options, {
 			value = gamemode.name,
 			text = gamemode.title or gamemode.name,
-			icon = GModMenuAssets.GetGamemodeIcon( gamemode.name )
+			icon = GModMenu.Assets.GetGamemodeIcon( gamemode.name )
 		} )
 	end
 	table.sort( options, function( a, b ) return tostring( a.text ) < tostring( b.text ) end )
@@ -36,7 +36,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetFrameless( true )
 	self.OnSelect = nil
@@ -46,7 +46,7 @@ function PANEL:Init()
 	self.Nav = vgui.Create( "GModMenuNavRail", self )
 
 	self.Search = vgui.Create( "GModMenuTextEntry", self.Nav )
-	self.Search:SetFont( GModMenuTheme.Fonts.Title )
+	self.Search:SetFont( GModMenu.Theme.Fonts.Title )
 	self.Search:SetPlaceholderText( language.GetPhrase( "searchbar_placeholder" ) )
 	self.Search:SetInputStyle( "search" )
 	self.Search.OnChange = function()
@@ -58,7 +58,7 @@ function PANEL:Init()
 	self.Gamemode = vgui.Create( "GModMenuDropdown", self.Nav )
 	self.Gamemode.OnSelect = function( value )
 
-		GModMenuGamemodeCatalog.Select( value )
+		GModMenu.GamemodeCatalog.Select( value )
 
 	end
 
@@ -81,7 +81,7 @@ end
 function PANEL:RefreshGamemodes()
 
 	self.Gamemode:SetOptions( GamemodeOptions() )
-	self.Gamemode:SetSelected( GModMenuStore.Gamemode )
+	self.Gamemode:SetSelected( GModMenu.Store.Gamemode )
 
 end
 
@@ -89,7 +89,7 @@ function PANEL:CountMaps( category )
 
 	local count = 0
 	for id, name in ipairs( NewGame.Maps[ category ] or {} ) do
-		if ( GModMenuMapCatalog.MatchesSearch( name, self.SearchText ) ) then count = count + 1 end
+		if ( GModMenu.MapCatalog.MatchesSearch( name, self.SearchText ) ) then count = count + 1 end
 	end
 	return count
 

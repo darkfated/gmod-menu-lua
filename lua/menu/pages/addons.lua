@@ -1,5 +1,5 @@
 
-local PANEL = GModMenuCreateListPage( {
+local PANEL = GModMenu.CreateListPage( {
 	navItems = {
 		{ key = "addons.subscribed", value = "subscribed" },
 		{ key = "addons.enabled_only", value = "enabled" },
@@ -8,9 +8,9 @@ local PANEL = GModMenuCreateListPage( {
 	},
 	catalogClass = "GModMenuAddonsCatalog",
 	detailsClass = "GModMenuAddonsDetails",
-	browser = GModMenuAddonsBrowser,
+	browser = GModMenu.AddonsBrowser,
 	setDetails = function( panel, addon ) panel:SetAddon( addon ) end
 } )
 
 vgui.Register( "GModMenuAddonsPage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "addons", "GModMenuAddonsPage" )
+GModMenu.Pages.Register( "addons", "GModMenuAddonsPage" )

@@ -1,5 +1,5 @@
 
-local NewGame = GModMenuStore.NewGame
+local NewGame = GModMenu.Store.NewGame
 
 local PLAYER_COUNTS = { 1, 2, 4, 8, 16, 32, 64, 128 }
 
@@ -7,7 +7,7 @@ local CONTROLS = {}
 
 function CONTROLS:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 
 	self:SetMouseInputEnabled( true )
@@ -32,7 +32,7 @@ function CONTROLS:Init()
 	self.Start:SetTall( ng.ButtonHeight )
 	self.Start.Action = function()
 
-		GModMenuNewGameSettings.Apply( NewGame.MaxPlayers, NewGame.Map )
+		GModMenu.NewGameSettings.Apply( NewGame.MaxPlayers, NewGame.Map )
 
 	end
 
@@ -42,7 +42,7 @@ end
 
 function CONTROLS:Paint( w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	draw.RoundedBox( ng.PanelRadius, 0, ng.SmallRadius, w, h - ng.SmallRadius, ng.Shadow )
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Panel )
@@ -51,7 +51,7 @@ end
 
 function CONTROLS:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
@@ -90,7 +90,7 @@ end
 
 function CONTROLS:AddEntry( label, getValue, setValue, style, enabled, indent )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local numeric = style == "numeric"
 	local row = vgui.Create( "EditablePanel", self.Options )
@@ -138,7 +138,7 @@ end
 
 function CONTROLS:AddToggle( label, getValue, setValue, enabled, indent )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local button = vgui.Create( "GModMenuCheckBox", self.Options )
 	button:SetFont( ng.ControlFont )
@@ -169,28 +169,28 @@ function CONTROLS:RefreshOptions()
 	if ( NewGame.MaxPlayers > 1 ) then
 		self:AddEntry( "server_name", function() return NewGame.Settings.hostname end, function( value )
 
-			GModMenuNewGameSettings.SetField( "hostname", value )
+			GModMenu.NewGameSettings.SetField( "hostname", value )
 
 		end, "text" )
 		self:AddToggle( "lan_server", function() return NewGame.Settings.sv_lan end, function( value )
 
-			GModMenuNewGameSettings.SetField( "sv_lan", value )
-			if ( value ) then GModMenuNewGameSettings.SetField( "p2p_enabled", false ) end
+			GModMenu.NewGameSettings.SetField( "sv_lan", value )
+			if ( value ) then GModMenu.NewGameSettings.SetField( "p2p_enabled", false ) end
 			self:RefreshOptions()
 
 		end )
 		self:AddToggle( "p2p_server", function() return NewGame.Settings.p2p_enabled end, function( value )
 
-			GModMenuNewGameSettings.SetField( "p2p_enabled", value )
-			if ( value ) then GModMenuNewGameSettings.SetField( "sv_lan", false ) end
+			GModMenu.NewGameSettings.SetField( "p2p_enabled", value )
+			if ( value ) then GModMenu.NewGameSettings.SetField( "sv_lan", false ) end
 			self:RefreshOptions()
 
 		end )
 		self:AddToggle( "p2p_server_friendsonly", function() return NewGame.Settings.p2p_friendsonly end, function( value )
 
-			GModMenuNewGameSettings.SetField( "p2p_friendsonly", value )
+			GModMenu.NewGameSettings.SetField( "p2p_friendsonly", value )
 
-		end, NewGame.Settings.p2p_enabled, GModMenuTheme.NewGame.ControlSubIndent )
+		end, NewGame.Settings.p2p_enabled, GModMenu.Theme.NewGame.ControlSubIndent )
 	end
 
 	local keys = {}
@@ -213,7 +213,7 @@ function CONTROLS:RefreshOptions()
 
 			end, function( value )
 
-				GModMenuNewGameSettings.SetOption( optionKey, value && "1" || "0" )
+				GModMenu.NewGameSettings.SetOption( optionKey, value && "1" || "0" )
 
 			end )
 		else
@@ -224,7 +224,7 @@ function CONTROLS:RefreshOptions()
 
 			end, function( value )
 
-				GModMenuNewGameSettings.SetOption( optionKey, value )
+				GModMenu.NewGameSettings.SetOption( optionKey, value )
 
 			end, option.type == "Numeric" && "numeric" || "text" )
 		end
@@ -249,8 +249,8 @@ local function RestoreGameSelection()
 	NewGame.SetMaxPlayers( savedPlayers )
 
 	local map, category
-	if ( GModMenuMapCatalog.HasLastMap() ) then
-		map, category = GModMenuMapCatalog.LoadLastMap()
+	if ( GModMenu.MapCatalog.HasLastMap() ) then
+		map, category = GModMenu.MapCatalog.LoadLastMap()
 	end
 
 	if ( map && NewGame.Maps[ category ] ) then
@@ -278,10 +278,10 @@ function PANEL:Init()
 
 	self.Categories.Nav.Back.Action = function()
 
-		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+		if ( GModMenu.Layout.IsNarrowDetails() && self.DetailOpen ) then
 			self:CloseDetails()
 		else
-			GModMenuPages.Show( "main" )
+			GModMenu.Pages.Show( "main" )
 		end
 
 	end
@@ -318,17 +318,17 @@ end
 function PANEL:OnPageOpened()
 
 	RestoreGameSelection()
-	GModMenuNewGameSettings.Load()
+	GModMenu.NewGameSettings.Load()
 
-	GModMenuEvents.Listen( "MapsChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "MapChanged", self, self.RefreshSelection )
-	GModMenuEvents.Listen( "ServerSettingsChanged", self, self.RefreshServerSettings )
-	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshGamemode )
-	GModMenuEvents.Listen( "GamemodesChanged", self.Categories, self.Categories.RefreshGamemodes )
+	GModMenu.Events.Listen( "MapsChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "MapChanged", self, self.RefreshSelection )
+	GModMenu.Events.Listen( "ServerSettingsChanged", self, self.RefreshServerSettings )
+	GModMenu.Events.Listen( "GamemodeChanged", self, self.RefreshGamemode )
+	GModMenu.Events.Listen( "GamemodesChanged", self.Categories, self.Categories.RefreshGamemodes )
 
 	timer.Simple( 0.1, function()
 
-		if ( GModMenuPages.GetActive() == self && IsValid( self.Grid ) ) then self.Grid:ScrollToSelection() end
+		if ( GModMenu.Pages.GetActive() == self && IsValid( self.Grid ) ) then self.Grid:ScrollToSelection() end
 
 	end )
 
@@ -336,7 +336,7 @@ end
 
 function PANEL:RefreshBackButton()
 
-	if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+	if ( GModMenu.Layout.IsNarrowDetails() && self.DetailOpen ) then
 		self.Categories.Nav:SetBackText( "Back to List" )
 	else
 		self.Categories.Nav:BindBackLocalizationKey( "back_to_main_menu" )
@@ -346,7 +346,7 @@ end
 
 function PANEL:OpenDetails()
 
-	if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+	if ( !GModMenu.Layout.IsNarrowDetails() ) then return end
 	self.DetailOpen = true
 	self:RefreshBackButton()
 	self:InvalidateLayout( true )
@@ -387,7 +387,7 @@ end
 
 function PANEL:RefreshGamemode()
 
-	GModMenuNewGameSettings.Load()
+	GModMenu.NewGameSettings.Load()
 	self:RefreshFromStore()
 
 end
@@ -400,8 +400,8 @@ end
 
 function PANEL:LayoutPage()
 
-	local gm = GModMenuLayout.GetContentMetrics()
-	local narrow = GModMenuLayout.IsNarrowDetails()
+	local gm = GModMenu.Layout.GetContentMetrics()
+	local narrow = GModMenu.Layout.IsNarrowDetails()
 	local detailOpen = narrow && self.DetailOpen
 
 	self.Categories:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
@@ -427,4 +427,4 @@ function PANEL:LayoutPage()
 end
 
 vgui.Register( "GModMenuNewGamePage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "newgame", "GModMenuNewGamePage" )
+GModMenu.Pages.Register( "newgame", "GModMenuNewGamePage" )

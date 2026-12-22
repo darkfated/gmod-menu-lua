@@ -1,12 +1,12 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 local ROW_PAD = 20
 
 local PLAYER = {}
 
 function PLAYER:Init()
 
-	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self:SetTall( GModMenu.Theme.Popups.CompactRowHeight )
 	self:SetMouseInputEnabled( false )
 	self.Player = nil
 
@@ -23,7 +23,7 @@ function PLAYER:Paint( w, h )
 	local player = self.Player
 	if ( !player ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local scoreX = math.floor( w * 0.62 )
 	local timeX = w - ROW_PAD
@@ -32,7 +32,7 @@ function PLAYER:Paint( w, h )
 	surface.DrawRect( 0, h - 1, w, 1 )
 
 	local nameW = math.max( 0, scoreX - ROW_PAD * 2 )
-	draw.SimpleText( GModMenuLayout.TruncateText( player.name, t.Fonts.Control, nameW ), t.Fonts.Control, ROW_PAD, h / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( player.name, t.Fonts.Control, nameW ), t.Fonts.Control, ROW_PAD, h / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 	draw.SimpleText( tostring( player.score ), t.Fonts.Control, scoreX, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 	draw.SimpleText( tostring( math.floor( player.time ) ), t.Fonts.Control, timeX, h / 2, ng.Label, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 
@@ -44,14 +44,14 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self.Server = nil
 	self.OnJoin = nil
 	self.OnFavorite = nil
-	self.FavoriteIcon = GModMenuAssets.GetIcon( "favourite_server" )
-	self.FavoriteOffIcon = GModMenuAssets.GetIcon( "favourite_server_del" )
+	self.FavoriteIcon = GModMenu.Assets.GetIcon( "favourite_server" )
+	self.FavoriteOffIcon = GModMenu.Assets.GetIcon( "favourite_server_del" )
 
 	self.Players = vgui.Create( "GModMenuScrollPanel", self )
 	self.Players.Paint = function() end
@@ -78,7 +78,7 @@ function PANEL:Init()
 		if ( !server ) then return end
 
 		local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-		if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
+		if ( GModMenu.Assets.IsMaterialReady( favIcon ) ) then
 			surface.SetDrawColor( 255, 255, 255, 235 )
 			surface.SetMaterial( favIcon )
 			surface.DrawTexturedRect( 0, 0, w, h )
@@ -104,7 +104,7 @@ function PANEL:SetServer( server )
 
 	if ( changed ) then
 		self.Password:SetText( "" )
-		if ( address != "" ) then GModMenuServerBrowser.RequestPlayers( address ) end
+		if ( address != "" ) then GModMenu.ServerBrowser.RequestPlayers( address ) end
 	end
 
 	if ( IsValid( self.Favorite ) ) then self.Favorite:SetVisible( server != nil ) end
@@ -116,7 +116,7 @@ end
 
 function PANEL:GetFavoriteBounds( w )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local size = t.Icons.Small
 	local inset = t.Addons.DetailsPad
 	return w - inset - size, inset, size, size
@@ -125,7 +125,7 @@ end
 
 function PANEL:GetLayout( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local pad = t.Addons.DetailsPad
 	local gap = ng.ControlGap
@@ -168,7 +168,7 @@ end
 
 function PANEL:PerformLayout( w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	local layout = self:GetLayout( w, h )
 	local favX, favY, favSize = self:GetFavoriteBounds( w )
 
@@ -196,7 +196,7 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local layout = self:GetLayout( w, h )
 	local pad = layout.pad
@@ -211,15 +211,15 @@ function PANEL:Paint( w, h )
 	end
 
 	local iconSize = t.Icons.Small
-	local icon = GModMenuAssets.GetGamemodeIcon( server.gamemode )
+	local icon = GModMenu.Assets.GetGamemodeIcon( server.gamemode )
 	local iconY = pad + math.floor( ( layout.titleH - iconSize ) / 2 )
-	if ( GModMenuAssets.IsMaterialReady( icon ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( icon ) ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( icon )
 		surface.DrawTexturedRect( pad, iconY, iconSize, iconSize )
 	end
 
-	draw.SimpleText( GModMenuLayout.TruncateText( server.name, t.Fonts.Title, layout.titleW ), t.Fonts.Title, layout.titleX, pad + layout.titleH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( server.name, t.Fonts.Title, layout.titleW ), t.Fonts.Title, layout.titleX, pad + layout.titleH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	local chipFont = t.Fonts.Control
 	local chipH = layout.chipH
@@ -230,8 +230,8 @@ function PANEL:Paint( w, h )
 	if ( server.ping > 300 || ( server.version_c or 0 ) < 0 ) then statusFill = t.Addons.StatusOff end
 
 	local playersText = server.players .. " / " .. server.maxplayers
-	local playersW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( playersText, chipFont ) + ng.HeaderInset )
-	local statusW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
+	local playersW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( playersText, chipFont ) + ng.HeaderInset )
+	local statusW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
 	local playersX = w - pad - playersW
 	local statusX = playersX - ng.ControlGap - statusW
 
@@ -249,9 +249,9 @@ function PANEL:Paint( w, h )
 	for id, row in ipairs( info ) do
 		local ry = layout.infoY + ( id - 1 ) * layout.infoRowH
 		local label = row.label .. ":"
-		local valueW = math.max( 0, w - pad * 2 - GModMenuLayout.MeasureTextWidth( label .. " ", ng.ControlFont ) - ng.ControlGap )
+		local valueW = math.max( 0, w - pad * 2 - GModMenu.Layout.MeasureTextWidth( label .. " ", ng.ControlFont ) - ng.ControlGap )
 		draw.SimpleText( label, ng.ControlFont, pad, ry + layout.infoRowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( GModMenuLayout.TruncateText( row.value, ng.ControlFont, valueW ), ng.ControlFont, w - pad, ry + layout.infoRowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( GModMenu.Layout.TruncateText( row.value, ng.ControlFont, valueW ), ng.ControlFont, w - pad, ry + layout.infoRowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( ( server.version_c or 0 ) < 0 ) then
@@ -285,7 +285,7 @@ function PANEL:RefreshPlayers( force )
 		return
 	end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local rowH = t.Popups.CompactRowHeight
 

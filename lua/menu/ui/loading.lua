@@ -1,5 +1,5 @@
 
-local NewGame = GModMenuStore.NewGame
+local NewGame = GModMenu.Store.NewGame
 
 local Loading = {}
 
@@ -48,7 +48,7 @@ function CARD:Paint( w, h )
 
 	local panel = self:GetParent()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local load = t.Loading
 	local pad = load.Pad
 	local icon = math.min( load.Icon, h - pad * 2 )
@@ -71,7 +71,7 @@ function CARD:Paint( w, h )
 	draw.RoundedBox( t.Radius, 0, 0, w, h, load.Fill )
 
 	draw.RoundedBox( t.NewGame.MapThumbRadius, pad, pad, icon, icon, t.NewGame.Category )
-	if ( GModMenuAssets.IsMaterialReady( panel.IconMaterial ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( panel.IconMaterial ) ) then
 		surface.SetMaterial( panel.IconMaterial )
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.DrawTexturedRect( pad, pad, icon, icon )
@@ -82,9 +82,9 @@ function CARD:Paint( w, h )
 	for i, row in ipairs( rows ) do
 
 		local y = textY + ( i - 1 ) * band
-		local label = GModMenuLayout.TruncateText( row[ 1 ], font, textW )
-		local labelW = GModMenuLayout.MeasureTextWidth( label, font )
-		local value = GModMenuLayout.TruncateText( row[ 2 ], font, math.max( 0, textW - labelW - t.Spacing.S ) )
+		local label = GModMenu.Layout.TruncateText( row[ 1 ], font, textW )
+		local labelW = GModMenu.Layout.MeasureTextWidth( label, font )
+		local value = GModMenu.Layout.TruncateText( row[ 2 ], font, math.max( 0, textW - labelW - t.Spacing.S ) )
 
 		draw.SimpleText( label, font, textX, y, load.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
 		draw.SimpleText( value, font, textX + labelW + t.Spacing.S, y, load.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
@@ -139,7 +139,7 @@ function PANEL:PerformLayout()
 		self.Web:SetSize( ScrW(), ScrH() )
 	end
 
-	local load = GModMenuTheme.Loading
+	local load = GModMenu.Theme.Loading
 	local edge = math.min( load.Edge, math.floor( ScrW() / 4 ) )
 	local width = math.min( load.Width, ScrW() - edge * 2 )
 	local height = math.min( load.Height, ScrH() - edge * 2 )
@@ -155,8 +155,8 @@ function PANEL:SetMap( name )
 	self.IconMaterial = nil
 
 	if ( self.MapName != "" ) then
-		local mat = GModMenuAssets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
-		if ( GModMenuAssets.IsMaterialReady( mat ) ) then self.IconMaterial = mat end
+		local mat = GModMenu.Assets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
+		if ( GModMenu.Assets.IsMaterialReady( mat ) ) then self.IconMaterial = mat end
 	end
 
 	self:RefreshBackground()
@@ -165,8 +165,8 @@ end
 
 function PANEL:RefreshBackground()
 
-	if ( self.MapName == "" || !GModMenuBackdrop.ShowMap( self.MapName, "none" ) ) then
-		if ( GModMenuBackdrop.MapName ) then GModMenuBackdrop.ShowMenu( "none" ) end
+	if ( self.MapName == "" || !GModMenu.Backdrop.ShowMap( self.MapName, "none" ) ) then
+		if ( GModMenu.Backdrop.MapName ) then GModMenu.Backdrop.ShowMenu( "none" ) end
 	end
 
 	self.Background:SetBackdrop()
@@ -321,7 +321,7 @@ function PANEL:OnActivate()
 
 	self.Active = true
 	self.CheckedSingleplayer = false
-	GModMenuBackdrop.SetAnimationOwner( "loading" )
+	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	self:SetSize( ScrW(), ScrH() )
 
 	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
@@ -338,14 +338,14 @@ end
 function PANEL:OnDeactivate()
 
 	self.Active = false
-	GModMenuBackdrop.SetAnimationOwner( "root" )
+	GModMenu.Backdrop.SetAnimationOwner( "root" )
 
 	self:ClearURL()
 
-	if ( GModMenuPages.GetActiveName() == "newgame" ) then
-		GModMenuPages.Show( "main" )
-	elseif ( GModMenuBackdrop.MapName ) then
-		GModMenuBackdrop.ShowMenu( "none" )
+	if ( GModMenu.Pages.GetActiveName() == "newgame" ) then
+		GModMenu.Pages.Show( "main" )
+	elseif ( GModMenu.Backdrop.MapName ) then
+		GModMenu.Backdrop.ShowMenu( "none" )
 	end
 
 	self:SetVisible( false )
@@ -374,7 +374,7 @@ function PANEL:Think()
 	if ( IsValid( self.Web ) && self.Web:IsVisible() ) then
 		self:UpdateLoadingPage()
 	else
-		GModMenuBackdrop.Advance()
+		GModMenu.Backdrop.Advance()
 		self.Background:SetBackdrop()
 	end
 
@@ -419,7 +419,7 @@ function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers
 	serverURL = serverURL:Replace( "%m", Normalize( mapName ) )
 
 	local panel = GetPanel()
-	GModMenuBackdrop.SetAnimationOwner( "loading" )
+	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	local cvar = GetConVar( "cl_enable_loadingurl" )
 	if ( maxPlayers > 1 && IsCustomURL( serverURL ) && ( !cvar || cvar:GetBool() ) ) then
 		panel:ShowURL( serverURL, true )
@@ -440,7 +440,7 @@ function Loading.Prepare( mapName, maxPlayers )
 
 	local players = maxPlayers or NewGame.MaxPlayers
 	local panel = GetPanel()
-	GModMenuBackdrop.SetAnimationOwner( "loading" )
+	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	panel:ClearURL()
 
 	panel.Background:SetVisible( true )
@@ -462,4 +462,4 @@ hook.Add( "StartGame", "GModMenuLoadingPrepare", function()
 
 end )
 
-GModMenuLoading = Loading
+GModMenu.Loading = Loading

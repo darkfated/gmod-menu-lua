@@ -1,5 +1,5 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local Browser = {}
 
@@ -86,7 +86,7 @@ end
 
 local function Rank( server )
 
-	local t = GModMenuTheme.Servers
+	local t = GModMenu.Theme.Servers
 	local value = server.ping
 	if ( server.players == 0 ) then value = value + t.RankEmpty end
 	if ( server.pass || server.version_c < 0 ) then value = value + t.RankPassword end
@@ -221,7 +221,7 @@ function Browser.Refresh()
 	Servers.SetPlayers( "", {} )
 	Servers.SetRefreshing( true )
 
-	timer.Create( "GModMenuServerPoll", GModMenuTheme.Servers.PollInterval, 0, function()
+	timer.Create( "GModMenuServerPoll", GModMenu.Theme.Servers.PollInterval, 0, function()
 
 		Poll( query )
 
@@ -453,7 +453,7 @@ local function GamemodeTitles()
 		if ( !isstring( title ) || title == "" ) then title = name end
 		if ( isstring( name ) && name != "" ) then titles[ name ] = title end
 	end
-	for id, gamemode in ipairs( GModMenuStore.Gamemodes ) do
+	for id, gamemode in ipairs( GModMenu.Store.Gamemodes ) do
 		if ( isstring( gamemode.name ) && gamemode.name != "" && titles[ gamemode.name ] == nil ) then
 			local title = gamemode.title
 			if ( !isstring( title ) || title == "" ) then title = gamemode.name end
@@ -529,8 +529,8 @@ function Browser.GetGamemodeTitle( name )
 	local raw = tostring( name or "" )
 	if ( raw == "" ) then return "" end
 
-	if ( cache.gamemodes != GModMenuStore.Gamemodes ) then
-		cache.gamemodes = GModMenuStore.Gamemodes
+	if ( cache.gamemodes != GModMenu.Store.Gamemodes ) then
+		cache.gamemodes = GModMenu.Store.Gamemodes
 		cache.titles = GamemodeTitles()
 	end
 
@@ -546,7 +546,7 @@ function Browser.GamemodeStats()
 	local sort = Servers.GamemodeSort
 	local unknown = language.GetPhrase( "server_gamemode_unreachable" )
 	if ( cache.stats && cache.statsSort == sort && cache.unknown == unknown &&
-		cache.statsGamemodes == GModMenuStore.Gamemodes ) then return cache.stats end
+		cache.statsGamemodes == GModMenu.Store.Gamemodes ) then return cache.stats end
 
 	local found = {}
 	for id, server in ipairs( Servers.List ) do
@@ -561,7 +561,7 @@ function Browser.GamemodeStats()
 				title = raw != "" && Browser.GetGamemodeTitle( raw ) || unknown,
 				count = 0,
 				players = 0,
-				icon = GModMenuAssets.GetGamemodeIcon( raw )
+				icon = GModMenu.Assets.GetGamemodeIcon( raw )
 			}
 			found[ key ] = entry
 		end
@@ -588,7 +588,7 @@ function Browser.GamemodeStats()
 
 	cache.stats = list
 	cache.statsSort = sort
-	cache.statsGamemodes = GModMenuStore.Gamemodes
+	cache.statsGamemodes = GModMenu.Store.Gamemodes
 	cache.unknown = unknown
 	return list
 
@@ -634,4 +634,4 @@ function Browser.IsRefreshing()
 
 end
 
-GModMenuServerBrowser = Browser
+GModMenu.ServerBrowser = Browser

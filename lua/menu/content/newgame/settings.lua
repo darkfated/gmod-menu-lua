@@ -1,5 +1,5 @@
 
-local NewGame = GModMenuStore.NewGame
+local NewGame = GModMenu.Store.NewGame
 
 local Settings = {}
 
@@ -81,7 +81,7 @@ function Settings.Apply( maxPlayers, map )
 	local data = table.Copy( NewGame.Settings )
 	local players = math.max( 1, math.floor( maxPlayers or 1 ) )
 
-	GModMenuMapCatalog.SaveLastMap( map, NewGame.MapCategory )
+	GModMenu.MapCatalog.SaveLastMap( map, NewGame.MapCategory )
 	hook.Run( "StartGame" )
 	RunConsoleCommand( "progress_enable" )
 	RunConsoleCommand( "disconnect" )
@@ -121,4 +121,4 @@ function Settings.Apply( maxPlayers, map )
 
 end
 
-GModMenuNewGameSettings = Settings
+GModMenu.NewGameSettings = Settings

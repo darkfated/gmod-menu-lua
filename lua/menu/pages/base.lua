@@ -5,7 +5,7 @@ function PANEL:OpenPage()
 
 	self:Dock( FILL )
 	if ( self.RefreshLocalization ) then
-		GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshLocalization )
+		GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshLocalization )
 	end
 
 	if ( self.OnPageOpened ) then self:OnPageOpened() end
@@ -16,9 +16,9 @@ end
 function PANEL:ClosePage()
 
 	self:SetVisible( false )
-	GModMenuEvents.RemovePanel( self )
+	GModMenu.Events.RemovePanel( self )
 	for _, child in ipairs( self:GetChildren() ) do
-		GModMenuEvents.RemovePanel( child )
+		GModMenu.Events.RemovePanel( child )
 	end
 
 	if ( self.OnPageClosed ) then self:OnPageClosed() end

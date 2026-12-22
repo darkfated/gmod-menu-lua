@@ -3,7 +3,7 @@ local POPUP = {}
 
 function POPUP:Init()
 
-	self:SetSize( GModMenuTheme.Popups.Width, 80 )
+	self:SetSize( GModMenu.Theme.Popups.Width, 80 )
 	self:SetVisible( false )
 	self:SetMouseInputEnabled( true )
 	self:SetKeyboardInputEnabled( true )
@@ -14,7 +14,7 @@ function POPUP:Init()
 	self.AnchorDirection = "left"
 	self.AnchorAlign = "start"
 	self.AnchorWidth = nil
-	self.ContentPadding = GModMenuTheme.Spacing.S
+	self.ContentPadding = GModMenu.Theme.Spacing.S
 
 end
 
@@ -27,13 +27,13 @@ end
 
 function POPUP:ApplyContentHeight( contentHeight )
 
-	self:SetTall( GModMenuLayout.SnapEven( math.max( 32, contentHeight ) ) + self.ContentPadding * 2 )
+	self:SetTall( GModMenu.Layout.SnapEven( math.max( 32, contentHeight ) ) + self.ContentPadding * 2 )
 
 end
 
 function POPUP:ApplyContentWidth( contentWidth )
 
-	self:SetWide( GModMenuLayout.SnapEven( math.max( 32, contentWidth ) ) + self.ContentPadding * 2 )
+	self:SetWide( GModMenu.Layout.SnapEven( math.max( 32, contentWidth ) ) + self.ContentPadding * 2 )
 
 end
 
@@ -63,7 +63,7 @@ end
 
 function POPUP:UpdatePosition()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local w, h = self:GetSize()
 	local margin = t.Spacing.M
 
@@ -94,7 +94,7 @@ function POPUP:UpdatePosition()
 		return
 	end
 
-	local x, y = GModMenuLayout.GetFallbackPopupPosition( margin, h )
+	local x, y = GModMenu.Layout.GetFallbackPopupPosition( margin, h )
 	self:SetPos(
 		math.Clamp( x, margin, math.max( margin, ScrW() - w - margin ) ),
 		math.Clamp( y, margin, math.max( margin, ScrH() - h - margin ) )
@@ -104,7 +104,7 @@ end
 
 function POPUP:Open()
 
-	GModMenuContext.SetActivePopup( self )
+	GModMenu.Context.SetActivePopup( self )
 
 	self:SetVisible( true )
 	self:RefreshContent()
@@ -115,7 +115,7 @@ end
 
 function POPUP:Close()
 
-	GModMenuContext.ReleasePopup( self )
+	GModMenu.Context.ReleasePopup( self )
 	self:SetVisible( false )
 
 end
@@ -164,8 +164,8 @@ end
 
 function POPUP:Paint()
 
-	local t = GModMenuTheme
-	GModMenuTheme.DrawPanelFrame( self, t.Colors.PopupFill, t.Colors.PopupBorder )
+	local t = GModMenu.Theme
+	GModMenu.Theme.DrawPanelFrame( self, t.Colors.PopupFill, t.Colors.PopupBorder )
 
 end
 

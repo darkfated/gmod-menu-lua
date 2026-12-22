@@ -1,12 +1,12 @@
-function GModMenuCreateWorkshopDetails( config )
+function GModMenu.CreateWorkshopDetails( config )
 
 	local PANEL = {}
 
 	function PANEL:Init()
 
-		local ng = GModMenuTheme.NewGame
+		local ng = GModMenu.Theme.NewGame
 
-		GModMenuDetails.Init( self, config.browser, config.kind, "ugc.disabled" )
+		GModMenu.Details.Init( self, config.browser, config.kind, "ugc.disabled" )
 
 		self.Primary = vgui.Create( "GModMenuButton", self )
 		self.Primary:UsePopupStyle( true )
@@ -53,7 +53,7 @@ function GModMenuCreateWorkshopDetails( config )
 
 	PANEL[ config.setMethod ] = function( self, record )
 
-		GModMenuDetails.SetRecord( self, record )
+		GModMenu.Details.SetRecord( self, record )
 
 	end
 
@@ -72,7 +72,7 @@ function GModMenuCreateWorkshopDetails( config )
 
 	function PANEL:DetailStatus()
 
-		local t = GModMenuTheme
+		local t = GModMenu.Theme
 		local cfg = t.Addons
 		local record = self.Record
 		local status = record.localFile && "LOCAL" || "WS"
@@ -87,7 +87,7 @@ function GModMenuCreateWorkshopDetails( config )
 		local blocked = config.browser.WorkshopDisabled()
 		self.DetailsDisabled = blocked && record && !record.localFile || false
 
-		GModMenuDetails.UpdateVotes( self )
+		GModMenu.Details.UpdateVotes( self )
 
 		if ( record && !record.localFile ) then
 			self.Secondary:SetButtonText( record.subscribed && "Unsubscribe" || "Subscribe" )
@@ -100,7 +100,7 @@ function GModMenuCreateWorkshopDetails( config )
 		self.Primary:SetDisabled( config.IsPrimaryDisabled( self, record, blocked ) )
 		self.Secondary:SetDisabled( !record || ( blocked && !record.localFile ) )
 		self.Tertiary:SetDisabled( !record || ( blocked && !record.localFile ) )
-		GModMenuDetails.LayoutInfo( self )
+		GModMenu.Details.LayoutInfo( self )
 
 	end
 
@@ -115,7 +115,7 @@ function GModMenuCreateWorkshopDetails( config )
 		local record = self.Record
 		if ( !record || !record.localFile ) then return end
 
-		GModMenuContext.Confirm(
+		GModMenu.Context.Confirm(
 			record.title,
 			language.GetPhrase( "addons.cannotundo" ),
 			config.deleteText,
@@ -130,9 +130,9 @@ function GModMenuCreateWorkshopDetails( config )
 
 	function PANEL:ApplyFrame( x, y, w, h )
 
-		GModMenuDetails.ApplyFrame( self, x, y, w, h, 3 )
+		GModMenu.Details.ApplyFrame( self, x, y, w, h, 3 )
 
-		local pad, innerW, buttonH, gap, buttonY = GModMenuDetails.GetButtonFrame( self, 3 )
+		local pad, innerW, buttonH, gap, buttonY = GModMenu.Details.GetButtonFrame( self, 3 )
 		self.Primary:SetPos( pad, buttonY + buttonH + gap )
 		self.Primary:SetSize( innerW, buttonH )
 		self.Secondary:SetPos( pad, buttonY + ( buttonH + gap ) * 2 )
@@ -144,7 +144,7 @@ function GModMenuCreateWorkshopDetails( config )
 
 	function PANEL:Paint( w, h )
 
-		GModMenuDetails.Paint( self, w, h )
+		GModMenu.Details.Paint( self, w, h )
 
 	end
 

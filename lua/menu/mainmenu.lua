@@ -23,7 +23,7 @@ function PANEL:Init()
 
 	self.PageHost = vgui.Create( "EditablePanel", self )
 	self.PageHost:SetZPos( -10 )
-	GModMenuContext.Root = self
+	GModMenu.Context.Root = self
 
 	self.VersionBadge = vgui.Create( "GModMenuVersionBadge", self )
 
@@ -37,11 +37,11 @@ function PANEL:Init()
 		confirm = vgui.Create( "GModMenuConfirmPopup", self )
 	}
 
-	GModMenuEvents.Listen( "ScreenResized", self, self.ApplyScreenSize )
-	GModMenuEvents.Listen( "PageChanged", self, self.OnPageChanged )
+	GModMenu.Events.Listen( "ScreenResized", self, self.ApplyScreenSize )
+	GModMenu.Events.Listen( "PageChanged", self, self.OnPageChanged )
 
-	GModMenuPages.BindContainer( self.PageHost )
-	GModMenuPages.Show( "main" )
+	GModMenu.Pages.BindContainer( self.PageHost )
+	GModMenu.Pages.Show( "main" )
 
 	self:MakePopup()
 	self:SetPopupStayAtBack( true )
@@ -63,8 +63,8 @@ end
 
 function PANEL:OnPageChanged( name )
 
-	local branch = GModMenuStore.Branch
-	local version = GModMenuStore.Version
+	local branch = GModMenu.Store.Branch
+	local version = GModMenu.Store.Version
 	local onMain = name == "main"
 	local text = version
 
@@ -81,8 +81,8 @@ end
 
 function PANEL:LayoutRoot()
 
-	local m = GModMenuLayout.GetMetrics()
-	local t = GModMenuTheme
+	local m = GModMenu.Layout.GetMetrics()
+	local t = GModMenu.Theme
 
 	self.Background:SetPos( 0, 0 )
 	self.Background:SetSize( m.screenWidth, m.screenHeight )
@@ -102,7 +102,7 @@ function PANEL:HandleScreenSize()
 	if ( sw == self.LastScreenW && sh == self.LastScreenH ) then return false end
 
 	self.LastScreenW, self.LastScreenH = sw, sh
-	GModMenuEvents.Broadcast( "ScreenResized" )
+	GModMenu.Events.Broadcast( "ScreenResized" )
 	return true
 
 end
@@ -123,8 +123,8 @@ function PANEL:Think()
 
 	self:HandleScreenSize()
 
-	if ( GModMenuBackdrop.HasAnimationOwner( "root" ) ) then
-		GModMenuBackdrop.Advance()
+	if ( GModMenu.Backdrop.HasAnimationOwner( "root" ) ) then
+		GModMenu.Backdrop.Advance()
 		self.Background:SetBackdrop()
 	end
 	self:PollEngineState()
@@ -147,10 +147,10 @@ function PANEL:PollEngineState()
 	local ingame = IsInGame()
 	if ( self.LastInGame != ingame ) then
 		self.LastInGame = ingame
-		GModMenuStore.SetInGame( ingame )
+		GModMenu.Store.SetInGame( ingame )
 	end
 
-	local page = GModMenuPages.GetActive()
+	local page = GModMenu.Pages.GetActive()
 	if ( ingame && IsValid( page ) && IsValid( page.Actions ) ) then page.Actions:RefreshFavorite() end
 
 end
@@ -159,7 +159,7 @@ function PANEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 
-	GModMenuContext.SetActivePopup( nil )
+	GModMenu.Context.SetActivePopup( nil )
 
 end
 
@@ -167,7 +167,7 @@ function PANEL:ApplyScreenSize()
 
 	self:SetSize( ScrW(), ScrH() )
 	self:LayoutRoot()
-	local popup = GModMenuContext.ActivePopup
+	local popup = GModMenu.Context.ActivePopup
 	if ( IsValid( popup ) ) then popup:UpdatePosition() end
 
 end

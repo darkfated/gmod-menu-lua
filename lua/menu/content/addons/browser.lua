@@ -1,5 +1,5 @@
 
-local Addons = GModMenuStore.Addons
+local Addons = GModMenu.Store.Addons
 
 local Browser = { State = Addons }
 
@@ -55,7 +55,7 @@ end
 
 function Browser.GetIcon( id )
 
-	return iconMaterials[ id ] or GModMenuAssets.GetFallbackIcon()
+	return iconMaterials[ id ] or GModMenu.Assets.GetFallbackIcon()
 
 end
 
@@ -67,7 +67,7 @@ local function QueueAddonsRefresh()
 	timer.Create( "GModMenuAddonsRefresh", 0.15, 1, function()
 
 		refreshQueued = false
-		GModMenuEvents.Broadcast( "AddonsChanged", Addons.List )
+		GModMenu.Events.Broadcast( "AddonsChanged", Addons.List )
 
 	end )
 
@@ -163,14 +163,14 @@ PumpIconQueue = function()
 					return
 				end
 
-				local mat = GModMenuAssets.CreateImageMaterial( name )
-				if ( !GModMenuAssets.IsMaterialReady( mat ) ) then
+				local mat = GModMenu.Assets.CreateImageMaterial( name )
+				if ( !GModMenu.Assets.IsMaterialReady( mat ) ) then
 					FinishIconLoad( addonId, "failed" )
 					return
 				end
 
 				iconMaterials[ addonId ] = mat
-				GModMenuEvents.Broadcast( "AddonIconChanged", addonId )
+				GModMenu.Events.Broadcast( "AddonIconChanged", addonId )
 				FinishIconLoad( addonId, "ready" )
 
 			end )
@@ -388,4 +388,4 @@ function Browser.WorkshopDisabled()
 
 end
 
-GModMenuAddonsBrowser = Browser
+GModMenu.AddonsBrowser = Browser

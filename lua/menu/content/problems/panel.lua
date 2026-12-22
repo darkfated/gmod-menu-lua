@@ -11,7 +11,7 @@ end
 
 local function TextHeight( text, font, width )
 
-	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	surface.SetFont( font or GModMenu.Theme.Fonts.Body )
 	local _, lineH = surface.GetTextSize( "Wg" )
 	local lines = 0
 	width = math.max( 40, width or 100 )
@@ -39,7 +39,7 @@ end
 
 local function AddActionButton( parent, text, primary, action )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local btn = vgui.Create( "GModMenuButton", parent )
 	btn:Dock( RIGHT )
@@ -58,7 +58,7 @@ end
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	self:SetMouseInputEnabled( true )
 	self:SetVisible( false )
@@ -159,7 +159,7 @@ end
 
 function PANEL:PerformLayout( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local pad = ng.Pad
 	local headerH = ng.ButtonHeight
@@ -201,14 +201,14 @@ end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenuTheme
-	GModMenuTheme.DrawPanelFrame( self, t.Colors.PopupFill, t.Colors.PopupBorder )
+	local t = GModMenu.Theme
+	GModMenu.Theme.DrawPanelFrame( self, t.Colors.PopupFill, t.Colors.PopupBorder )
 
 end
 
 function PANEL:BuildCard()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local card = vgui.Create( "EditablePanel" )
 	card:Dock( TOP )
@@ -226,7 +226,7 @@ end
 
 function PANEL:PaintRow( pnl, w, h, hover )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local fill = hover and ng.DropdownHoverFill or t.Colors.White
 	draw.RoundedBox( ng.InputRadius, 0, 0, w, h, t.Colors.PopupBorder )
@@ -236,7 +236,7 @@ end
 
 function PANEL:BuildErrorGroup( groupID, source )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local group = self:BuildCard()
 	local pad = ng.Pad
@@ -362,7 +362,7 @@ end
 
 function PANEL:BuildProblemGroup( groupID )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local group = self:BuildCard()
 	local pad = ng.Pad
@@ -443,7 +443,7 @@ end
 
 function PANEL:BuildPermissions()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local pad = ng.Pad
 	local gap = ng.ControlGap

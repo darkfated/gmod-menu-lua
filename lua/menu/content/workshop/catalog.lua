@@ -36,7 +36,7 @@ local function RegisterWorkshopCatalog( config )
 
 	function TILE:Paint( w, h )
 
-		local t = GModMenuTheme
+		local t = GModMenu.Theme
 		local ng = t.NewGame
 		local cfg = t.Addons
 		local item = self.Item
@@ -47,21 +47,21 @@ local function RegisterWorkshopCatalog( config )
 		draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 		draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-		GModMenuAssets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
+		GModMenu.Assets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 		local chipText = self:GetChipText()
 		if ( chipText != "" ) then
 			local chipFont = t.Fonts.Body
 			local greenChip = item.localFile || item.subscribed
 			local chipFill = greenChip && cfg.StatusOn || ng.CategoryActive
-			local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
+			local chipW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
 			draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, geo.chipHeight, chipFill )
 			draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, greenChip && t.Colors.White || ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 		end
 
 		if ( item && item.favorite ) then
-			local icon = GModMenuAssets.GetIcon( "favourite_server" )
-			if ( GModMenuAssets.IsMaterialReady( icon ) ) then
+			local icon = GModMenu.Assets.GetIcon( "favourite_server" )
+			if ( GModMenu.Assets.IsMaterialReady( icon ) ) then
 				surface.SetDrawColor( 255, 255, 255, 255 )
 				surface.SetMaterial( icon )
 				surface.DrawTexturedRect( pad, pad + 2, geo.chipHeight - 4, geo.chipHeight - 4 )
@@ -73,7 +73,7 @@ local function RegisterWorkshopCatalog( config )
 		local textPad = geo.textPad
 		local textY = geo.textY
 		local font = t.Fonts.Control
-		GModMenuLayout.DrawHoverScrolledText( self, item.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
+		GModMenu.Layout.DrawHoverScrolledText( self, item.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 	end
 
@@ -110,11 +110,11 @@ local function RegisterWorkshopCatalog( config )
 
 	function PANEL:Init()
 
-		local ng = GModMenuTheme.NewGame
+		local ng = GModMenu.Theme.NewGame
 
 		self:SetFrameless( true )
 		self.HeaderHeight = ng.Row
-		self:SetHeaderFont( GModMenuTheme.Fonts.Title )
+		self:SetHeaderFont( GModMenu.Theme.Fonts.Title )
 		self:SetHeaderText( language.GetPhrase( config.langPrefix .. ".local" ) )
 
 		self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
@@ -131,7 +131,7 @@ local function RegisterWorkshopCatalog( config )
 
 	function PANEL:ApplyFrame( x, y, w, h )
 
-		local ng = GModMenuTheme.NewGame
+		local ng = GModMenu.Theme.NewGame
 		local gap = ng.CategoryGap
 		local paginationH = self.Pagination:PreferredHeight( w )
 		local scrollY = ng.Row + gap
@@ -147,7 +147,7 @@ local function RegisterWorkshopCatalog( config )
 
 	function PANEL:Refresh()
 
-		local t = GModMenuTheme
+		local t = GModMenu.Theme
 		local ng = t.NewGame
 
 		local scroll = self.Scroll:GetVBar():GetScroll()
@@ -157,7 +157,7 @@ local function RegisterWorkshopCatalog( config )
 		self.Scroll:PerformLayoutInternal()
 
 		local pad = ng.Pad
-		local grid = GModMenuLayout.GetTileGrid( self.Scroll )
+		local grid = GModMenu.Layout.GetTileGrid( self.Scroll )
 		local gap = grid.gap
 		local available = grid.available
 		local availableH = grid.availableH
@@ -270,7 +270,7 @@ RegisterWorkshopCatalog( {
 	itemName = "Dupe",
 	tileClass = "GModMenuDupesTile",
 	catalogClass = "GModMenuDupesCatalog",
-	browser = GModMenuDupesBrowser,
+	browser = GModMenu.DupesBrowser,
 	langPrefix = "dupes"
 } )
 
@@ -279,6 +279,6 @@ RegisterWorkshopCatalog( {
 	itemName = "Save",
 	tileClass = "GModMenuSavesTile",
 	catalogClass = "GModMenuSavesCatalog",
-	browser = GModMenuSavesBrowser,
+	browser = GModMenu.SavesBrowser,
 	langPrefix = "saves"
 } )

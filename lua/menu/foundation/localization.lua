@@ -34,6 +34,6 @@ function Localization.RefreshAllTargets()
 
 end
 
-GModMenuEvents.Listen( "LanguageChanged", "LocalizationApplyLanguage", Localization.RefreshAllTargets )
+GModMenu.Events.Listen( "LanguageChanged", "LocalizationApplyLanguage", Localization.RefreshAllTargets )
 
-GModMenuLocalization = Localization
+GModMenu.Localization = Localization

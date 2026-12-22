@@ -1,5 +1,5 @@
 
-local Addons = GModMenuStore.Addons
+local Addons = GModMenu.Store.Addons
 
 local TILE = {}
 
@@ -16,8 +16,8 @@ end
 function TILE:SetAddon( addon, selected )
 
 	self.Addon = addon
-	if ( addon ) then GModMenuAddonsBrowser.EnsureIcon( addon.id ) end
-	self.Icon = addon && GModMenuAddonsBrowser.GetIcon( addon.id )
+	if ( addon ) then GModMenu.AddonsBrowser.EnsureIcon( addon.id ) end
+	self.Icon = addon && GModMenu.AddonsBrowser.GetIcon( addon.id )
 	self.Selected = selected == true
 
 end
@@ -33,7 +33,7 @@ end
 
 function TILE:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local cfg = t.Addons
 	local addon = self.Addon
@@ -44,13 +44,13 @@ function TILE:Paint( w, h )
 	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Category )
 	draw.RoundedBox( ng.PanelRadius, 1, 1, math.max( 0, w - 2 ), math.max( 0, h - 2 ), fill )
 
-	GModMenuAssets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
+	GModMenu.Assets.DrawPreview( self.Icon, geo.previewX, pad, geo.previewSize )
 
 	local chipText = self:GetStatusText()
 	if ( chipText != "" ) then
 		local chipFont = t.Fonts.Body
 		local chipFill = string.sub( chipText, 1, 2 ) == "ON" && cfg.StatusOn || cfg.StatusOff
-		local chipW = GModMenuLayout.SnapEven( GModMenuLayout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
+		local chipW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( chipText, chipFont ) + ng.HeaderInset )
 		draw.RoundedBox( ng.SmallRadius, w - pad - chipW, pad, chipW, geo.chipHeight, chipFill )
 		draw.SimpleText( chipText, chipFont, w - pad - chipW / 2, pad + geo.chipHeight / 2, t.Colors.White, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
 	end
@@ -60,7 +60,7 @@ function TILE:Paint( w, h )
 	local textPad = geo.textPad
 	local textY = geo.textY
 	local font = t.Fonts.Control
-	GModMenuLayout.DrawHoverScrolledText( self, addon.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
+	GModMenu.Layout.DrawHoverScrolledText( self, addon.title, font, textPad, textY, math.max( 0, w - textPad * 2 ), ng.Text, draw.TEXT_ALIGN_CENTER, 24 )
 
 end
 
@@ -91,11 +91,11 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetFrameless( true )
 	self.HeaderHeight = ng.Row
-	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
+	self:SetHeaderFont( GModMenu.Theme.Fonts.Title )
 	self:SetHeaderText( language.GetPhrase( "addons.subscribed" ) )
 
 	self.Toolbar = vgui.Create( "GModMenuAddonsToolbar", self )
@@ -109,7 +109,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 	local gap = ng.CategoryGap
 	local toolbarY = ng.Row + gap
 	local toolbarH = self.Toolbar:PreferredHeight( w )
@@ -136,9 +136,9 @@ end
 
 function PANEL:Refresh()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
-	local list = GModMenuAddonsBrowser.GetVisible()
+	local list = GModMenu.AddonsBrowser.GetVisible()
 	local key = self:CategoryTitleKey()
 
 	self:SetHeaderText( language.GetPhrase( key ) )
@@ -151,13 +151,13 @@ function PANEL:Refresh()
 	self.Scroll:PerformLayoutInternal()
 
 	local pad = ng.Pad
-	local grid = GModMenuLayout.GetTileGrid( self.Scroll )
+	local grid = GModMenu.Layout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
 	local tileW = grid.w
 	local tileH = grid.h
 	local columns = grid.columns
-	local emptyKey = GModMenuAddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
+	local emptyKey = GModMenu.AddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
 
 	if ( #list == 0 ) then
 		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
@@ -212,7 +212,7 @@ end
 function PANEL:RefreshIcons()
 
 	for id, tile in ipairs( self.Tiles ) do
-		if ( IsValid( tile ) && tile.Addon ) then tile.Icon = GModMenuAddonsBrowser.GetIcon( tile.Addon.id ) end
+		if ( IsValid( tile ) && tile.Addon ) then tile.Icon = GModMenu.AddonsBrowser.GetIcon( tile.Addon.id ) end
 	end
 
 end

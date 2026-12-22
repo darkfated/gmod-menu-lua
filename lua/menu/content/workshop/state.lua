@@ -17,7 +17,7 @@ local function CreateState( prefix )
 
 		State.List = list or {}
 		State.Total = math.max( 0, math.floor( tonumber( total ) or #State.List ) )
-		GModMenuEvents.Broadcast( prefix .. "sChanged", State.List )
+		GModMenu.Events.Broadcast( prefix .. "sChanged", State.List )
 
 	end
 
@@ -27,35 +27,35 @@ local function CreateState( prefix )
 		State.Tag = tag or ""
 		State.Page = 1
 		State.Total = 0
-		GModMenuEvents.Broadcast( prefix .. "ViewChanged" )
+		GModMenu.Events.Broadcast( prefix .. "ViewChanged" )
 
 	end
 
 	function State.SetPage( value )
 
 		State.Page = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-		GModMenuEvents.Broadcast( prefix .. "ViewChanged" )
+		GModMenu.Events.Broadcast( prefix .. "ViewChanged" )
 
 	end
 
 	function State.SetPageSize( value )
 
 		State.PageSize = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-		GModMenuEvents.Broadcast( prefix .. "ViewChanged" )
+		GModMenu.Events.Broadcast( prefix .. "ViewChanged" )
 
 	end
 
 	function State.SetLoading( value )
 
 		State.Loading = value == true
-		GModMenuEvents.Broadcast( prefix .. "ViewChanged" )
+		GModMenu.Events.Broadcast( prefix .. "ViewChanged" )
 
 	end
 
 	function State.SetSelected( id )
 
 		State.Selected = id
-		GModMenuEvents.Broadcast( prefix .. "SelectionChanged", id )
+		GModMenu.Events.Broadcast( prefix .. "SelectionChanged", id )
 
 	end
 
@@ -63,5 +63,5 @@ local function CreateState( prefix )
 
 end
 
-GModMenuStore.Dupes = CreateState( "Dupe" )
-GModMenuStore.Saves = CreateState( "Save" )
+GModMenu.Store.Dupes = CreateState( "Dupe" )
+GModMenu.Store.Saves = CreateState( "Save" )

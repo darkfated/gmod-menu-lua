@@ -1,6 +1,6 @@
 
-GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
-	state = GModMenuStore.Dupes,
+GModMenu.DupesBrowser = GModMenu.CreateWorkshopBrowser( {
+	state = GModMenu.Store.Dupes,
 	tag = "dupe",
 	workshop = ws_dupe,
 	publishCommand = "dupe_publish",

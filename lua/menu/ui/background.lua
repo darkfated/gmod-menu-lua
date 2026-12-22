@@ -6,7 +6,7 @@ local function MakeLayer( materialAsset, transform )
 	transform = transform or {}
 
 	local aspectRatio = tonumber( transform.AspectRatio )
-	if ( !aspectRatio || aspectRatio <= 0 ) then aspectRatio = GModMenuAssets.GetAspectRatio( materialAsset ) end
+	if ( !aspectRatio || aspectRatio <= 0 ) then aspectRatio = GModMenu.Assets.GetAspectRatio( materialAsset ) end
 
 	return {
 		Material = materialAsset,
@@ -49,9 +49,9 @@ end
 
 function PANEL:SetBackdrop()
 
-	self:SetFill( GModMenuBackdrop.GetFill() )
-	self:SetGradient( GModMenuBackdrop.GetGradient() )
-	self:SetLayers( GModMenuBackdrop.GetLayers() )
+	self:SetFill( GModMenu.Backdrop.GetFill() )
+	self:SetGradient( GModMenu.Backdrop.GetGradient() )
+	self:SetLayers( GModMenu.Backdrop.GetLayers() )
 
 end
 
@@ -78,7 +78,7 @@ function PANEL:SetMaterial( materialAsset, transform )
 	self:ClearURL()
 	self.Layers = {}
 
-	if ( !GModMenuAssets.IsMaterialReady( materialAsset ) ) then return end
+	if ( !GModMenu.Assets.IsMaterialReady( materialAsset ) ) then return end
 
 	table.insert( self.Layers, MakeLayer( materialAsset, transform ) )
 
@@ -91,7 +91,7 @@ function PANEL:SetLayers( layers )
 
 	for _, layer in ipairs( layers ) do
 
-		if ( GModMenuAssets.IsMaterialReady( layer.Material ) ) then
+		if ( GModMenu.Assets.IsMaterialReady( layer.Material ) ) then
 			table.insert( self.Layers, MakeLayer( layer.Material, layer ) )
 		end
 
@@ -119,7 +119,7 @@ function PANEL:SetURL( url, radius )
 		self:PerformLayout()
 	end
 
-	local document = GModMenuNewsMarkup.BuildCoverDocument( url, radius )
+	local document = GModMenu.NewsMarkup.BuildCoverDocument( url, radius )
 	if ( self.WebSource != document ) then
 		self.Web:SetHTML( document )
 		self.WebSource = document

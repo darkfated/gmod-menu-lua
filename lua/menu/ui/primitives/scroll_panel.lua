@@ -3,7 +3,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local bar = self:GetVBar()
 
 	bar:SetWide( t.Spacing.M )
@@ -33,7 +33,7 @@ function PANEL:PerformLayoutInternal()
 	if ( !bar.Enabled ) then return end
 
 	local canvas = self:GetCanvas()
-	canvas:SetWide( math.max( 0, self:GetWide() - bar:GetWide() - GModMenuTheme.ScrollGap ) )
+	canvas:SetWide( math.max( 0, self:GetWide() - bar:GetWide() - GModMenu.Theme.ScrollGap ) )
 
 end
 

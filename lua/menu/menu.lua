@@ -1,4 +1,6 @@
 
+GModMenu = {}
+
 include( "mount/mount.lua" )
 
 include( "foundation/events.lua" )

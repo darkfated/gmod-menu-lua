@@ -3,7 +3,7 @@ local CATEGORY = {}
 
 local function DrawArrow( x, y, expanded, color )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local s = t.Spacing.S
 	local q = t.Spacing.XS
 
@@ -25,8 +25,8 @@ function CATEGORY:Init()
 	self.Key = ""
 	self.TextKey = ""
 	self.Text = ""
-	self.Font = GModMenuTheme.Fonts.Body
-	self.RowHeight = GModMenuTheme.Rail.ItemHeight
+	self.Font = GModMenu.Theme.Fonts.Body
+	self.RowHeight = GModMenu.Theme.Rail.ItemHeight
 	self.Depth = 0
 	self.Active = false
 	self.Expanded = true
@@ -37,13 +37,13 @@ end
 
 function CATEGORY:SetFont( font )
 
-	self.Font = font or GModMenuTheme.Fonts.Body
+	self.Font = font or GModMenu.Theme.Fonts.Body
 
 end
 
 function CATEGORY:SetRowHeight( height )
 
-	self.RowHeight = height or GModMenuTheme.Rail.ItemHeight
+	self.RowHeight = height or GModMenu.Theme.Rail.ItemHeight
 	self:InvalidateLayout( true )
 
 end
@@ -58,7 +58,7 @@ function CATEGORY:BindLocalizationKey( key )
 
 	self.Key = key or ""
 	self.TextKey = self.Key
-	GModMenuLocalization.BindTarget( self, self.TextKey )
+	GModMenu.Localization.BindTarget( self, self.TextKey )
 
 end
 
@@ -123,7 +123,7 @@ function CATEGORY:GetContentHeight()
 
 	if ( !self:HasSubCategories() || !self.Expanded ) then return self.RowHeight end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local height = self.RowHeight
 
 	for id, child in ipairs( self.SubCategories ) do
@@ -144,8 +144,8 @@ function CATEGORY:PerformLayout( w, h )
 		return
 	end
 
-	local t = GModMenuTheme
-	local m = GModMenuLayout.GetMetrics()
+	local t = GModMenu.Theme
+	local m = GModMenu.Layout.GetMetrics()
 	local y = self.RowHeight
 
 	for id, child in ipairs( self.SubCategories ) do
@@ -161,7 +161,7 @@ end
 
 function CATEGORY:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local rowH = math.min( self.RowHeight, h )
 	local highlight = self.Active || self.Hovered
 
@@ -176,7 +176,7 @@ function CATEGORY:Paint( w, h )
 		DrawArrow( arrowX, rowH / 2, self.Expanded, highlight && t.Colors.Accent || t.Colors.Muted )
 	end
 
-	local text = GModMenuLayout.TruncateText( self.Text, self.Font, textW )
+	local text = GModMenu.Layout.TruncateText( self.Text, self.Font, textW )
 	local color = highlight && t.Colors.Accent || t.Colors.Paper
 
 	draw.SimpleText( text, self.Font, inset, rowH / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )

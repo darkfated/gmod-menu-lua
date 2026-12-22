@@ -10,7 +10,7 @@ local function CountProblem( severity )
 	ProblemsCount = ProblemsCount + 1
 	ProblemSeverity = math.max( ProblemSeverity, severity or 0 )
 
-	GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
+	GModMenu.Store.SetProblems( ProblemsCount, ProblemSeverity )
 
 end
 
@@ -29,7 +29,7 @@ local function RecountProblems()
 		ProblemSeverity = math.max( prob.severity or 0, ProblemSeverity )
 	end
 
-	GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
+	GModMenu.Store.SetProblems( ProblemsCount, ProblemSeverity )
 
 end
 
@@ -70,7 +70,7 @@ function FireProblem( prob )
 	elseif ( previous.severity != prob.severity ) then
 		RecountProblems()
 	elseif ( previous.text != prob.text || previous.type != prob.type || isfunction( previous.fix ) != isfunction( prob.fix ) ) then
-		GModMenuStore.SetProblems( ProblemsCount, ProblemSeverity )
+		GModMenu.Store.SetProblems( ProblemsCount, ProblemSeverity )
 	end
 
 	hook.Call( "OnProblemReceived", nil, prob, probID )
@@ -113,7 +113,7 @@ local function FireError( str, realm, stack, addontitle, addonid )
 		local err = ErrorLog[ errorUniqueID ]
 		err.count = err.count + 1
 		err.lastOccurence = SysTime()
-		GModMenuEvents.Broadcast( "LuaErrorRepeated", errorUniqueID, err.count )
+		GModMenu.Events.Broadcast( "LuaErrorRepeated", errorUniqueID, err.count )
 	end
 
 end
@@ -134,12 +134,12 @@ end )
 
 function OpenProblemsPanel()
 
-	if ( !IsValid( GModMenuContext.Root ) ) then return end
+	if ( !IsValid( GModMenu.Context.Root ) ) then return end
 
 	gui.ActivateGameUI()
-	if ( GModMenuPages.GetActiveName() != "main" ) then GModMenuPages.Show( "main" ) end
+	if ( GModMenu.Pages.GetActiveName() != "main" ) then GModMenu.Pages.Show( "main" ) end
 
-	local page = GModMenuPages.GetActive()
+	local page = GModMenu.Pages.GetActive()
 	if ( !IsValid( page ) || !IsValid( page.Problems ) ) then return end
 
 	page.Problems:Open( true )
@@ -153,7 +153,7 @@ local function ConfirmUnsubscribe( problemID, title, wsid )
 
 	if ( IsInGame() ) then return end
 
-	GModMenuContext.Confirm( title, language.GetPhrase( "addons.cannotundo" ), "Unsubscribe", function()
+	GModMenu.Context.Confirm( title, language.GetPhrase( "addons.cannotundo" ), "Unsubscribe", function()
 
 		if ( IsInGame() || !Problems[ problemID ] ) then return end
 

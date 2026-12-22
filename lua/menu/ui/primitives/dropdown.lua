@@ -3,9 +3,9 @@ local ITEM = {}
 
 local function DrawIcon( material, x, y )
 
-	if ( !GModMenuAssets.IsMaterialReady( material ) ) then return false end
+	if ( !GModMenu.Assets.IsMaterialReady( material ) ) then return false end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local size = t.Icons.Gamemode
 	surface.SetDrawColor( t.Colors.White )
 	surface.SetMaterial( material )
@@ -16,7 +16,7 @@ end
 
 function ITEM:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self:SetTall( t.Popups.RowHeight )
@@ -42,7 +42,7 @@ end
 
 function ITEM:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local fill = self.Selected && t.Colors.PopupActive
 	if ( self.Hovered && !self.Selected ) then fill = t.Colors.PopupHover end
 
@@ -55,7 +55,7 @@ function ITEM:Paint( w, h )
 	local textX = t.Spacing.S * 2
 	if ( DrawIcon( self.Icon, t.Spacing.S, h / 2 ) ) then textX = textX + t.Icons.Gamemode end
 
-	local text = GModMenuLayout.TruncateText( self.RowText, t.Fonts.Control, math.max( 0, w - textX - t.Spacing.S ) )
+	local text = GModMenu.Layout.TruncateText( self.RowText, t.Fonts.Control, math.max( 0, w - textX - t.Spacing.S ) )
 	draw.SimpleText( text, t.Fonts.Control, textX, h / 2, ink, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
@@ -87,7 +87,7 @@ local LABEL = {}
 function LABEL:Init()
 
 	self:SetMouseInputEnabled( true )
-	self:SetTall( GModMenuTheme.NewGame.DropdownHeight )
+	self:SetTall( GModMenu.Theme.NewGame.DropdownHeight )
 	self.LabelText = ""
 	self.Icon = nil
 	self.Dropdown = nil
@@ -108,7 +108,7 @@ end
 
 function LABEL:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local fill = ng.DropdownFill
 	if ( self.Hovered ) then fill = ng.DropdownHoverFill end
@@ -120,7 +120,7 @@ function LABEL:Paint( w, h )
 	local textX = ng.DropdownRowPadX
 	if ( DrawIcon( self.Icon, textX, h / 2 ) ) then textX = textX + t.Icons.Gamemode + t.Spacing.S end
 
-	local text = GModMenuLayout.TruncateText( self.LabelText, ng.ControlFont, math.max( 0, w - textX - ng.DropdownRowPadX - ng.SmallRadius ) )
+	local text = GModMenu.Layout.TruncateText( self.LabelText, ng.ControlFont, math.max( 0, w - textX - ng.DropdownRowPadX - ng.SmallRadius ) )
 	draw.SimpleText( text, ng.ControlFont, textX, h / 2, ng.InputText, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 	local caretX = w - ng.DropdownRowPadX
@@ -162,7 +162,7 @@ function PANEL:Init()
 
 	self:SetMouseInputEnabled( true )
 	self:SetZPos( 100 )
-	self:SetTall( GModMenuTheme.NewGame.DropdownHeight )
+	self:SetTall( GModMenu.Theme.NewGame.DropdownHeight )
 	self.Options = {}
 	self.Selected = nil
 	self.OnSelect = nil
@@ -232,7 +232,7 @@ function PANEL:BuildList()
 	local list = self.List
 	if ( !IsValid( list ) || !IsValid( list.Scroll ) ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local host = list.Scroll
 	host:Clear()
 
@@ -263,7 +263,7 @@ function PANEL:ToggleList()
 		return
 	end
 
-	local root = GModMenuContext.Root
+	local root = GModMenu.Context.Root
 	if ( !IsValid( root ) ) then return end
 
 	local list = vgui.Create( "GModMenuPopupPanel", root )
@@ -277,12 +277,12 @@ function PANEL:ToggleList()
 	list.Scroll.Paint = function() end
 
 	self.List = list
-	GModMenuContext.SetActivePopup( list )
+	GModMenu.Context.SetActivePopup( list )
 
 	list.Close = function()
 
 		if ( IsValid( self ) && self.List == list ) then self.List = nil end
-		GModMenuContext.ReleasePopup( list )
+		GModMenu.Context.ReleasePopup( list )
 		if ( IsValid( list ) ) then list:Remove() end
 
 	end
@@ -331,7 +331,7 @@ function PANEL:PositionList()
 
 	if ( !IsValid( self.List ) ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local margin = t.Spacing.M
 	self.List:SetWide( self:GetWide() )
 
@@ -366,7 +366,7 @@ end
 
 function PANEL:PerformLayout()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	self.Label:SetPos( 0, 0 )
 	self.Label:SetSize( self:GetWide(), t.NewGame.DropdownHeight )
 

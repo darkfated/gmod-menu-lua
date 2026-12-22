@@ -3,7 +3,7 @@ local LEGEND = {}
 
 function LEGEND:Init()
 
-	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self:SetTall( GModMenu.Theme.Popups.CompactRowHeight )
 	self.CaptionText = ""
 	self.IconName = nil
 
@@ -11,12 +11,12 @@ end
 
 function LEGEND:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	if ( self.IconName ) then
-		local mat = GModMenuAssets.GetIcon( self.IconName )
+		local mat = GModMenu.Assets.GetIcon( self.IconName )
 		local iconY = math.floor( ( h - t.Icons.FlagWidth ) / 2 )
-		if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+		if ( GModMenu.Assets.IsMaterialReady( mat ) ) then
 			surface.SetDrawColor( 255, 255, 255, 255 )
 			surface.SetMaterial( mat )
 			surface.DrawTexturedRect( t.Spacing.S, iconY, t.Icons.FlagWidth, t.Icons.FlagWidth )
@@ -33,7 +33,7 @@ local ROW = {}
 
 function ROW:Init()
 
-	self:SetTall( GModMenuTheme.Popups.CompactRowHeight )
+	self:SetTall( GModMenu.Theme.Popups.CompactRowHeight )
 	self:SetMouseInputEnabled( true )
 	self.Game = nil
 
@@ -44,7 +44,7 @@ function ROW:Paint( w, h )
 	local game = self.Game
 	if ( !game ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local enabled = game.owned && game.installed
 	local color = enabled and t.Colors.PopupText or t.Colors.PopupDisabled
 	if ( self.Hovered && enabled && !game.mounted ) then color = t.Colors.Ink end
@@ -62,23 +62,23 @@ function ROW:Paint( w, h )
 		if ( game.mounted ) then draw.RoundedBox( t.Border, t.Spacing.S + t.Spacing.XS, y + t.Spacing.XS, t.Spacing.M, t.Spacing.M, t.Colors.Check ) end
 	else
 		local icon = game.owned and "notinstalled" or "notowned"
-		local mat = GModMenuAssets.GetIcon( icon )
-		if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+		local mat = GModMenu.Assets.GetIcon( icon )
+		if ( GModMenu.Assets.IsMaterialReady( mat ) ) then
 			surface.SetDrawColor( 255, 255, 255, 255 )
 			surface.SetMaterial( mat )
 			surface.DrawTexturedRect( t.Spacing.S, y, t.Icons.FlagWidth, t.Icons.FlagWidth )
 		end
 	end
 
-	local gameIcon = GModMenuAssets.GetGameIcon( game.folder )
-	if ( GModMenuAssets.IsMaterialReady( gameIcon ) ) then
+	local gameIcon = GModMenu.Assets.GetGameIcon( game.folder )
+	if ( GModMenu.Assets.IsMaterialReady( gameIcon ) ) then
 		surface.SetDrawColor( 255, 255, 255, 255 )
 		surface.SetMaterial( gameIcon )
 		surface.DrawTexturedRect( t.Spacing.S * 2 + t.Icons.FlagWidth, y, t.Icons.FlagWidth, t.Icons.FlagWidth )
 	end
 
 	local textX = t.Spacing.S * 2 + t.Spacing.S + t.Icons.FlagWidth * 2
-	draw.SimpleText( GModMenuLayout.TruncateText( game.title or "", t.Fonts.Control, w - textX - t.Spacing.S ), t.Fonts.Control, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( game.title or "", t.Fonts.Control, w - textX - t.Spacing.S ), t.Fonts.Control, textX, h / 2, color, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
 
@@ -98,7 +98,7 @@ function ROW:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT || !self.Game ) then return end
 
-	if ( self.Game.installed ) then GModMenuGameCatalog.SetMounted( self.Game, !self.Game.mounted ) end
+	if ( self.Game.installed ) then GModMenu.GameCatalog.SetMounted( self.Game, !self.Game.mounted ) end
 
 	return true
 
@@ -110,12 +110,12 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	self:SetWide( GModMenuTheme.Popups.GamesWidth )
+	self:SetWide( GModMenu.Theme.Popups.GamesWidth )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	GModMenuEvents.Listen( "GamesChanged", self, self.RefreshIfVisible )
-	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "GamesChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 
@@ -123,8 +123,8 @@ function PANEL:RefreshContent()
 
 	self.Scroll:Clear()
 
-	local t = GModMenuTheme
-	local list = GModMenuStore.Games
+	local t = GModMenu.Theme
+	local list = GModMenu.Store.Games
 	local head = t.Popups.CompactRowHeight * 2 + t.Spacing.S * 2 + t.Spacing.S + t.Border
 	local contentHeight = head + #list * t.Popups.CompactRowHeight + math.max( 0, #list - 1 ) * t.Spacing.S
 
@@ -154,7 +154,7 @@ function PANEL:RefreshContent()
 	line:DockMargin( 0, 0, 0, t.Spacing.S )
 	line.Paint = function( _, lw, lh )
 
-		surface.SetDrawColor( GModMenuTheme.Colors.PopupBorder )
+		surface.SetDrawColor( GModMenu.Theme.Colors.PopupBorder )
 		surface.DrawRect( 0, 0, lw, lh )
 
 	end

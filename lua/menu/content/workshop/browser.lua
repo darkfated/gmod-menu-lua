@@ -121,14 +121,14 @@ local function CreateBrowser( config )
 					return
 				end
 
-				local mat = GModMenuAssets.CreateImageMaterial( name )
-				if ( !GModMenuAssets.IsMaterialReady( mat ) ) then
+				local mat = GModMenu.Assets.CreateImageMaterial( name )
+				if ( !GModMenu.Assets.IsMaterialReady( mat ) ) then
 					FinishPreviewLoad( wsid, "failed" )
 					return
 				end
 
 				icons[ wsid ] = mat
-				GModMenuEvents.Broadcast( State.EventPrefix .. "IconChanged", wsid )
+				GModMenu.Events.Broadcast( State.EventPrefix .. "IconChanged", wsid )
 				FinishPreviewLoad( wsid, "ready" )
 
 			end )
@@ -284,7 +284,7 @@ local function CreateBrowser( config )
 			entry.title = entry.name
 			entry.author = ""
 			entry.favorite = false
-			entry.icon = GModMenuAssets.GetLocalImage( entry.preview )
+			entry.icon = GModMenu.Assets.GetLocalImage( entry.preview )
 
 			if ( config.DecorateLocalEntry ) then config.DecorateLocalEntry( entry, entry.file, index ) end
 		end
@@ -519,7 +519,7 @@ local function CreateBrowser( config )
 		if ( item && item.icon ) then return item.icon end
 
 		local wsid = item && item.wsid || id
-		return icons[ wsid ] or GModMenuAssets.GetFallbackIcon()
+		return icons[ wsid ] or GModMenu.Assets.GetFallbackIcon()
 
 	end
 
@@ -658,4 +658,4 @@ local function CreateBrowser( config )
 
 end
 
-GModMenuCreateWorkshopBrowser = CreateBrowser
+GModMenu.CreateWorkshopBrowser = CreateBrowser

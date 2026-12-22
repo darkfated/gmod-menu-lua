@@ -5,7 +5,7 @@ local function MakeButton( parent, text, enabled, action )
 
 	local button = vgui.Create( "GModMenuButton", parent )
 	button:UsePopupStyle( true )
-	button:SetFont( GModMenuTheme.Fonts.Control )
+	button:SetFont( GModMenu.Theme.Fonts.Control )
 	button:SetTruncate( false )
 	button:SetButtonText( text )
 	button:SetDisabled( !enabled )
@@ -37,7 +37,7 @@ end
 function PANEL:PreferredHeight()
 
 	if ( #self.Buttons <= 0 ) then return 0 end
-	return GModMenuTheme.NewGame.Row
+	return GModMenu.Theme.NewGame.Row
 
 end
 
@@ -82,7 +82,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local gap = t.Spacing.S
 	local rowH = math.min( t.NewGame.Row, h )
 
@@ -102,7 +102,7 @@ function PANEL:ApplyFrame( x, y, w, h )
 	end
 
 	local labelGap = t.Spacing.M
-	local labelW = GModMenuLayout.MeasureTextWidth( self.LabelText, t.Fonts.Control ) + labelGap
+	local labelW = GModMenu.Layout.MeasureTextWidth( self.LabelText, t.Fonts.Control ) + labelGap
 	local totalW = buttonsW + labelW
 	local buttonX = math.max( 0, math.floor( ( w - totalW ) / 2 ) )
 
@@ -120,7 +120,7 @@ function PANEL:Paint( w, h )
 
 	if ( self.LabelText == "" ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	draw.SimpleText( self.LabelText, t.Fonts.Control, self.LabelX, h / 2, t.Colors.White, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end

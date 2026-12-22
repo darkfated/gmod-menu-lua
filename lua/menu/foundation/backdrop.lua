@@ -84,7 +84,7 @@ local function SwitchTo( image, options )
 	options = options or {}
 
 	local materialAsset = AcquireMaterial( image )
-	if ( !GModMenuAssets.IsMaterialReady( materialAsset ) ) then return false end
+	if ( !GModMenu.Assets.IsMaterialReady( materialAsset ) ) then return false end
 
 	if ( Backdrop.Active && Backdrop.Active.Material == materialAsset ) then return true end
 
@@ -121,7 +121,7 @@ local function MakeLayer( state )
 
 	return {
 		Material = state.Material,
-		AspectRatio = GModMenuAssets.GetAspectRatio( state.Material ),
+		AspectRatio = GModMenu.Assets.GetAspectRatio( state.Material ),
 		Zoom = state.Zoom,
 		Angle = state.Angle,
 		Alpha = state.Alpha
@@ -138,7 +138,7 @@ end
 
 function Backdrop.GetGradient()
 
-	if ( !gradientMaterial ) then gradientMaterial = GModMenuAssets.GetMaterial( "menu/gradient.png" ) end
+	if ( !gradientMaterial ) then gradientMaterial = GModMenu.Assets.GetMaterial( "menu/gradient.png" ) end
 	return gradientMaterial
 
 end
@@ -246,20 +246,20 @@ function Backdrop.ReloadSet( gamemode )
 
 end
 
-GModMenuEvents.Listen( "GamemodeChanged", "BackdropApplyGamemode", Backdrop.ReloadSet )
+GModMenu.Events.Listen( "GamemodeChanged", "BackdropApplyGamemode", Backdrop.ReloadSet )
 
-GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
+GModMenu.Events.Listen( "MapChanged", "BackdropPreviewMap", function( map )
 
-	if ( GModMenuPages.GetActiveName() != "newgame" ) then return end
+	if ( GModMenu.Pages.GetActiveName() != "newgame" ) then return end
 	if ( !Backdrop.ShowMap( map, "none" ) && Backdrop.MapName ) then Backdrop.ShowMenu( "none" ) end
 
 end )
 
-GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
+GModMenu.Events.Listen( "PageChanged", "BackdropApplyPage", function( name )
 
-	if ( name == "newgame" && Backdrop.ShowMap( GModMenuStore.NewGame.Map, "none" ) ) then return end
+	if ( name == "newgame" && Backdrop.ShowMap( GModMenu.Store.NewGame.Map, "none" ) ) then return end
 	if ( Backdrop.MapName ) then Backdrop.ShowMenu( "none" ) end
 
 end )
 
-GModMenuBackdrop = Backdrop
+GModMenu.Backdrop = Backdrop

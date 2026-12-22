@@ -3,7 +3,7 @@ ws_dupe = WorkshopFileBase( "dupe", { "dupe" } )
 
 function ws_dupe:FetchLocal( offset, perpage )
 
-	return GModMenuFetchLocalFiles( "dupes", "dupe", offset, perpage )
+	return GModMenu.FetchLocalFiles( "dupes", "dupe", offset, perpage )
 
 end
 
@@ -18,7 +18,7 @@ function ws_dupe:DownloadAndArm( id )
 
 	if ( !IsInGame() || hook.Run( "CanArmDupe", LocalPlayer() ) == false ) then return false end
 
-	GModMenuDownloadUGC( id, function( name )
+	GModMenu.DownloadUGC( id, function( name )
 
 		self:Arm( name )
 

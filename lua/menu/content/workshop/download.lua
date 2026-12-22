@@ -1,5 +1,5 @@
 
-function GModMenuDownloadUGC( id, callback )
+function GModMenu.DownloadUGC( id, callback )
 
 	steamworks.DownloadUGC( id, function( name )
 

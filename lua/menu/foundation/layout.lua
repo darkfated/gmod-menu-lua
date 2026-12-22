@@ -36,7 +36,7 @@ end
 function Layout.GetMetrics()
 
 	local screenWidth, screenHeight = ScrW(), ScrH()
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local veryShortHeight = IsVeryShortHeight()
 	local shortHeight = IsShortHeight() or veryShortHeight
 	local tinyWidth = IsTinyWidth()
@@ -120,7 +120,7 @@ end
 function Layout.GetContentMetrics()
 
 	local m = Layout.GetMetrics()
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	local edge = SnapEven( math.Clamp( m.screenWidth * 0.02, ng.Edge, ng.Edge * 2 ) )
 	local gap = ng.Gap
@@ -160,13 +160,13 @@ end
 function Layout.GetFallbackPopupPosition( margin, height )
 
 	local metrics = Layout.GetMetrics()
-	return metrics.screenWidth - margin - GModMenuTheme.Spacing.M, metrics.screenHeight - metrics.bottomInset - height - GModMenuTheme.Spacing.M
+	return metrics.screenWidth - margin - GModMenu.Theme.Spacing.M, metrics.screenHeight - metrics.bottomInset - height - GModMenu.Theme.Spacing.M
 
 end
 
 function Layout.MeasureTextWidth( text, font )
 
-	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	surface.SetFont( font or GModMenu.Theme.Fonts.Body )
 	return surface.GetTextSize( text or "" )
 
 end
@@ -191,7 +191,7 @@ function Layout.DrawHoverScrolledText( panel, text, font, x, y, w, color, alignY
 	text = text or ""
 	margin = margin or 12
 
-	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	surface.SetFont( font or GModMenu.Theme.Fonts.Body )
 	local textW, textH = surface.GetTextSize( text )
 
 	if ( textW <= w ) then
@@ -231,7 +231,7 @@ end
 
 function Layout.WrapText( text, font, maxWidth )
 
-	surface.SetFont( font or GModMenuTheme.Fonts.Body )
+	surface.SetFont( font or GModMenu.Theme.Fonts.Body )
 
 	local lines = {}
 	local line = ""
@@ -252,7 +252,7 @@ end
 
 function Layout.GetTileGrid( scroll )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local cfg = t.Addons
 	local pad = t.NewGame.Pad
 	local gap = cfg.TileGap
@@ -290,4 +290,4 @@ function Layout.FormatScore( value )
 
 end
 
-GModMenuLayout = Layout
+GModMenu.Layout = Layout

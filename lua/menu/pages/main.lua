@@ -8,12 +8,12 @@ function PANEL:Init()
 	self.Problems = vgui.Create( "GModMenuProblemsPanel", self )
 	self.Actions = vgui.Create( "GModMenuActionsPanel", self )
 
-	GModMenuEvents.Listen( "InGameChanged", self, self.RefreshFromStore )
-	GModMenuEvents.Listen( "GamemodeChanged", self.Menu, self.Menu.LayoutMenu )
-	GModMenuEvents.Listen( "NewsChanged", self.News, self.News.RefreshFromStore )
-	GModMenuEvents.Listen( "ProblemsChanged", self.Problems, self.Problems.Refresh )
-	GModMenuEvents.Listen( "LuaErrorRepeated", self.Problems, self.Problems.UpdateErrorCount )
-	GModMenuEvents.Listen( "LanguageChanged", self.Problems, self.Problems.Refresh )
+	GModMenu.Events.Listen( "InGameChanged", self, self.RefreshFromStore )
+	GModMenu.Events.Listen( "GamemodeChanged", self.Menu, self.Menu.LayoutMenu )
+	GModMenu.Events.Listen( "NewsChanged", self.News, self.News.RefreshFromStore )
+	GModMenu.Events.Listen( "ProblemsChanged", self.Problems, self.Problems.Refresh )
+	GModMenu.Events.Listen( "LuaErrorRepeated", self.Problems, self.Problems.UpdateErrorCount )
+	GModMenu.Events.Listen( "LanguageChanged", self.Problems, self.Problems.Refresh )
 
 	self.Menu:AddMenuItem( "resume_game", function()
 
@@ -23,28 +23,28 @@ function PANEL:Init()
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "new_game", function()
 
-		GModMenuPages.Show( "newgame" )
+		GModMenu.Pages.Show( "newgame" )
 
 	end )
 	self.Menu:AddMenuItem( "find_mp_game", function()
 
-		GModMenuPages.Show( "multiplayer" )
+		GModMenu.Pages.Show( "multiplayer" )
 
 	end )
 	self.Menu:AddSpacer()
 	self.Menu:AddMenuItem( "addons", function()
 
-		GModMenuPages.Show( "addons" )
+		GModMenu.Pages.Show( "addons" )
 
 	end )
 	self.Menu:AddMenuItem( "dupes", function()
 
-		GModMenuPages.Show( "dupes" )
+		GModMenu.Pages.Show( "dupes" )
 
 	end )
 	self.Menu:AddMenuItem( "saves", function()
 
-		GModMenuPages.Show( "saves" )
+		GModMenu.Pages.Show( "saves" )
 
 	end )
 	self.Menu:AddMenuItem( "demos", function() end )
@@ -70,7 +70,7 @@ end
 
 function PANEL:RefreshFromStore()
 
-	local ingame = GModMenuStore.InGame
+	local ingame = GModMenu.Store.InGame
 	local activeKey = ingame and "resume_game"
 
 	for id, item in ipairs( self.Menu.Items ) do
@@ -86,9 +86,9 @@ end
 
 function PANEL:LayoutPage()
 
-	local m = GModMenuLayout.GetMetrics()
+	local m = GModMenu.Layout.GetMetrics()
 
-	self.Menu:ApplyFrame( m.railX, m.railY, m.railWidth, math.max( 120, m.screenHeight - m.bottomInset - m.railY - GModMenuTheme.Spacing.M ) )
+	self.Menu:ApplyFrame( m.railX, m.railY, m.railWidth, math.max( 120, m.screenHeight - m.bottomInset - m.railY - GModMenu.Theme.Spacing.M ) )
 	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsHeight )
 	self.Problems:ApplyFrame( m.problemsX, m.problemsY, m.problemsW, m.problemsH )
 	self.Actions:ApplyFrame( m.actionsX, m.actionsY, m.actionsWidth, m.actionsHeight )
@@ -96,4 +96,4 @@ function PANEL:LayoutPage()
 end
 
 vgui.Register( "GModMenuMainPage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "main", "GModMenuMainPage" )
+GModMenu.Pages.Register( "main", "GModMenuMainPage" )

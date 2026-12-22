@@ -1,5 +1,5 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local ROW = {}
 
@@ -40,12 +40,12 @@ end
 
 local function DrawFlagIcon( row, x, y, size )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
-	local flag = row.Server && GModMenuAssets.GetFlag( row.Server.flag )
+	local flag = row.Server && GModMenu.Assets.GetFlag( row.Server.flag )
 	local fw, fh = t.Icons.FlagWidth, t.Icons.FlagHeight
 
-	if ( GModMenuAssets.IsMaterialReady( flag ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( flag ) ) then
 		surface.SetDrawColor( 255, 255, 255, 245 )
 		surface.SetMaterial( flag )
 		surface.DrawTexturedRect( x + math.floor( ( size - fw ) / 2 ), y + math.floor( ( size - fh ) / 2 ), fw, fh )
@@ -58,7 +58,7 @@ end
 
 function ROW:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetMouseInputEnabled( true )
 	self.Server = nil
@@ -67,9 +67,9 @@ function ROW:Init()
 	self.OnSelect = nil
 	self.OnFavorite = nil
 	self.OnJoin = nil
-	self.FavoriteIcon = GModMenuAssets.GetIcon( "favourite_server" )
-	self.FavoriteOffIcon = GModMenuAssets.GetIcon( "favourite_server_del" )
-	self.LockIcon = GModMenuAssets.GetMaterial( "icon16/lock.png" )
+	self.FavoriteIcon = GModMenu.Assets.GetIcon( "favourite_server" )
+	self.FavoriteOffIcon = GModMenu.Assets.GetIcon( "favourite_server_del" )
+	self.LockIcon = GModMenu.Assets.GetMaterial( "icon16/lock.png" )
 	self:SetTall( t.Servers.RowHeight )
 
 end
@@ -88,7 +88,7 @@ function ROW:GetFavoriteBounds( w, h )
 		return self.FavoriteHitX, self.FavoriteHitY, self.FavoriteHitW, self.FavoriteHitH
 	end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local s = 16
 	local inset = math.floor( ( h - s ) / 2 )
 	return w - inset - s, inset, s, s
@@ -100,7 +100,7 @@ function ROW:Paint( w, h )
 	local server = self.Server
 	if ( !server ) then return end
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
 	local config = t.Servers
 	local fill = ng.MapRowFill
@@ -132,7 +132,7 @@ function ROW:Paint( w, h )
 
 	local playersText = server.players .. " / " .. server.maxplayers
 	local pingText = math.floor( server.ping ) .. " ms"
-	local infoW = math.max( 56, GModMenuLayout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenuLayout.MeasureTextWidth( pingText, t.Fonts.Body ) )
+	local infoW = math.max( 56, GModMenu.Layout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenu.Layout.MeasureTextWidth( pingText, t.Fonts.Body ) )
 
 	local function GetLayout( showBadges, showInfo, showMap )
 
@@ -180,11 +180,11 @@ function ROW:Paint( w, h )
 	local bottomY = math.floor( h / 2 + 8 )
 
 	local nameColor = self.Selected && t.Colors.Ink || ink
-	GModMenuLayout.DrawHoverScrolledText( self, server.name, t.List.TitleFont, textX, h / 2, layout.nameW, nameColor, draw.TEXT_ALIGN_CENTER, 12 )
+	GModMenu.Layout.DrawHoverScrolledText( self, server.name, t.List.TitleFont, textX, h / 2, layout.nameW, nameColor, draw.TEXT_ALIGN_CENTER, 12 )
 
 	if ( layout.mapW > 0 ) then
 		local detail = server.map or ""
-		draw.SimpleText( GModMenuLayout.TruncateText( detail, t.Fonts.Control, layout.mapW ), t.Fonts.Control, layout.mapRight, h / 2, subInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+		draw.SimpleText( GModMenu.Layout.TruncateText( detail, t.Fonts.Control, layout.mapW ), t.Fonts.Control, layout.mapRight, h / 2, subInk, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	if ( layout.showInfo ) then
@@ -192,7 +192,7 @@ function ROW:Paint( w, h )
 		draw.SimpleText( pingText, t.Fonts.Body, layout.infoRight, bottomY, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
-	if ( hasLock && GModMenuAssets.IsMaterialReady( self.LockIcon ) ) then
+	if ( hasLock && GModMenu.Assets.IsMaterialReady( self.LockIcon ) ) then
 		surface.SetDrawColor( 255, 255, 255, 210 )
 		surface.SetMaterial( self.LockIcon )
 		surface.DrawTexturedRect( layout.lockX, math.floor( ( h - lockW ) / 2 ), lockW, lockW )
@@ -200,7 +200,7 @@ function ROW:Paint( w, h )
 
 	if ( layout.showBadges ) then
 		local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-		if ( GModMenuAssets.IsMaterialReady( favIcon ) ) then
+		if ( GModMenu.Assets.IsMaterialReady( favIcon ) ) then
 			surface.SetDrawColor( 255, 255, 255, 235 )
 			surface.SetMaterial( favIcon )
 			surface.DrawTexturedRect( layout.favX, favY, favSize, favSize )
@@ -237,7 +237,7 @@ function ROW:OnMousePressed( mouse )
 	end
 
 	local now = CurTime() * 1000
-	if ( self.LastClick > 0 && now - self.LastClick < GModMenuTheme.Servers.JoinDelay ) then
+	if ( self.LastClick > 0 && now - self.LastClick < GModMenu.Theme.Servers.JoinDelay ) then
 		self.LastClick = 0
 		self.OnJoin( self.Server.address )
 		return true
@@ -255,11 +255,11 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetFrameless( true )
 	self.HeaderHeight = ng.Row
-	self:SetHeaderFont( GModMenuTheme.Fonts.Title )
+	self:SetHeaderFont( GModMenu.Theme.Fonts.Title )
 	self:SetHeaderText( "Servers" )
 
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
@@ -276,7 +276,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
@@ -296,9 +296,9 @@ end
 
 function PANEL:Refresh()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local ng = t.NewGame
-	local list = GModMenuServerBrowser.GetVisibleServers()
+	local list = GModMenu.ServerBrowser.GetVisibleServers()
 
 	local gm = Servers.Gamemode or ""
 	local title = gm
@@ -306,15 +306,15 @@ function PANEL:Refresh()
 	if ( gm == "" || gm == "__unknown__" ) then
 		title = gm == "__unknown__" && language.GetPhrase( "server_gamemode_unreachable" ) || language.GetPhrase( "servers_servers" )
 	else
-		title = GModMenuServerBrowser.GetGamemodeTitle and GModMenuServerBrowser.GetGamemodeTitle( gm ) or gm
-		icon = GModMenuAssets.GetGamemodeIcon( gm )
+		title = GModMenu.ServerBrowser.GetGamemodeTitle and GModMenu.ServerBrowser.GetGamemodeTitle( gm ) or gm
+		icon = GModMenu.Assets.GetGamemodeIcon( gm )
 	end
 
 	self:SetHeaderText( title )
-	if ( GModMenuAssets.IsMaterialReady( icon ) ) then
+	if ( GModMenu.Assets.IsMaterialReady( icon ) ) then
 		self.HeaderIcon = icon
-		self.HeaderIconW = GModMenuTheme.Icons.Gamemode
-		self.HeaderIconH = GModMenuTheme.Icons.Gamemode
+		self.HeaderIconW = GModMenu.Theme.Icons.Gamemode
+		self.HeaderIconH = GModMenu.Theme.Icons.Gamemode
 	else
 		self.HeaderIcon = nil
 	end

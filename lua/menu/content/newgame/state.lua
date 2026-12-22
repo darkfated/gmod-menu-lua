@@ -16,7 +16,7 @@ local State = {
 function State.SetMaps( list )
 
 	State.Maps = list or {}
-	GModMenuEvents.Broadcast( "MapsChanged", State.Maps )
+	GModMenu.Events.Broadcast( "MapsChanged", State.Maps )
 
 end
 
@@ -24,7 +24,7 @@ function State.SetMapSelection( map, category )
 
 	State.Map = map or "gm_flatgrass"
 	State.MapCategory = category or State.MapCategory
-	GModMenuEvents.Broadcast( "MapChanged", State.Map, State.MapCategory )
+	GModMenu.Events.Broadcast( "MapChanged", State.Map, State.MapCategory )
 
 end
 
@@ -38,8 +38,8 @@ end
 function State.SetSettings( settings, silent )
 
 	State.Settings = settings or {}
-	if ( !silent ) then GModMenuEvents.Broadcast( "ServerSettingsChanged", State.Settings ) end
+	if ( !silent ) then GModMenu.Events.Broadcast( "ServerSettingsChanged", State.Settings ) end
 
 end
 
-GModMenuStore.NewGame = State
+GModMenu.Store.NewGame = State

@@ -7,7 +7,7 @@ local subCategories = {
 	{ key = "saves.others", value = "others" }
 }
 
-local PANEL = GModMenuCreateListPage( {
+local PANEL = GModMenu.CreateListPage( {
 	navItems = {
 		{ key = "saves.local", value = "local" },
 		{ key = "saves.subscribed_ugc", value = "subscribed_ugc", subItems = subCategories },
@@ -21,12 +21,12 @@ local PANEL = GModMenuCreateListPage( {
 	},
 	catalogClass = "GModMenuSavesCatalog",
 	detailsClass = "GModMenuSavesDetails",
-	browser = GModMenuSavesBrowser,
+	browser = GModMenu.SavesBrowser,
 	setDetails = function( panel, save ) panel:SetSave( save ) end,
-	onStart = function( id ) GModMenuSavesBrowser.Load( id ) end,
+	onStart = function( id ) GModMenu.SavesBrowser.Load( id ) end,
 	onChanged = true,
 	refreshOnOpen = true
 } )
 
 vgui.Register( "GModMenuSavesPage", PANEL, "GModMenuBasePage" )
-GModMenuPages.Register( "saves", "GModMenuSavesPage" )
+GModMenu.Pages.Register( "saves", "GModMenuSavesPage" )

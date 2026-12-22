@@ -185,4 +185,4 @@ function Assets.GetAspectRatio( mat )
 
 end
 
-GModMenuAssets = Assets
+GModMenu.Assets = Assets

@@ -3,7 +3,7 @@ demo = WorkshopFileBase( "demo", { "demo" } )
 
 function demo:FetchLocal( offset, perpage )
 
-	return GModMenuFetchLocalFiles( "demos", "dem", offset, perpage )
+	return GModMenu.FetchLocalFiles( "demos", "dem", offset, perpage )
 
 end
 
@@ -16,7 +16,7 @@ end
 
 function demo:DownloadAndPlay( id )
 
-	GModMenuDownloadUGC( id, function( name )
+	GModMenu.DownloadUGC( id, function( name )
 
 		self:Play( name )
 
@@ -32,7 +32,7 @@ end
 
 function demo:DownloadAndToVideo( id )
 
-	GModMenuDownloadUGC( id, function( name )
+	GModMenu.DownloadUGC( id, function( name )
 
 		self:ToVideo( name )
 

@@ -3,7 +3,7 @@ local ITEM = {}
 
 function ITEM:Init()
 
-	self:SetTall( GModMenuTheme.NewGame.Row )
+	self:SetTall( GModMenu.Theme.NewGame.Row )
 	self:SetMouseInputEnabled( true )
 	self.Value = nil
 	self.TextKey = ""
@@ -19,7 +19,7 @@ function ITEM:BindLocalizationKey( key )
 
 	self.TextKey = key or ""
 	if ( self.TextKey == "" ) then return end
-	GModMenuLocalization.BindTarget( self, self.TextKey )
+	GModMenu.Localization.BindTarget( self, self.TextKey )
 
 end
 
@@ -57,7 +57,7 @@ end
 
 function ITEM:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local highlight = self.Active || self.Hovered
 	local inset = t.Spacing.M * 2 + ( self.Indent or 0 )
 	local countW = 0
@@ -67,12 +67,12 @@ function ITEM:Paint( w, h )
 	if ( self.Count != nil ) then
 		local font = t.Fonts.Control
 		local count = tostring( self.Count )
-		countW = GModMenuLayout.MeasureTextWidth( count, font ) + t.Spacing.M
+		countW = GModMenu.Layout.MeasureTextWidth( count, font ) + t.Spacing.M
 		draw.SimpleText( count, font, w - t.Spacing.M * 2, h / 2, highlight && t.Colors.Accent || t.Colors.Muted, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
 	end
 
 	local labelW = math.max( 0, w - inset - t.Spacing.M * 2 - countW )
-	local label = GModMenuLayout.TruncateText( self.Text, t.Fonts.Menu, labelW )
+	local label = GModMenu.Layout.TruncateText( self.Text, t.Fonts.Menu, labelW )
 	draw.SimpleText( label, t.Fonts.Menu, inset, h / 2, highlight && t.Colors.Accent || t.Colors.Paper, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
 
 end
@@ -113,14 +113,14 @@ function PANEL:Init()
 
 	self.Back = vgui.Create( "GModMenuButton", self )
 	self.Back:UsePopupStyle( true )
-	self.Back:SetFont( GModMenuTheme.Fonts.Title )
+	self.Back:SetFont( GModMenu.Theme.Fonts.Title )
 	self.Back:UseBackIcon()
 	self.Back:BindLocalizationKey( "back_to_main_menu" )
-	self.Back:SetTall( GModMenuTheme.NewGame.ButtonHeight )
+	self.Back:SetTall( GModMenu.Theme.NewGame.ButtonHeight )
 	self.Back:SetClickSound( "garrysmod/ui_return.wav" )
 	self.Back.Action = function()
 
-		GModMenuPages.Show( "main" )
+		GModMenu.Pages.Show( "main" )
 
 	end
 
@@ -180,7 +180,7 @@ end
 
 function PANEL:LayoutItems()
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
@@ -202,7 +202,7 @@ end
 
 function PANEL:ApplyFrame( x, y, w, h )
 
-	local ng = GModMenuTheme.NewGame
+	local ng = GModMenu.Theme.NewGame
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )

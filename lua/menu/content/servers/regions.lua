@@ -1,11 +1,11 @@
 
-local Servers = GModMenuStore.Servers
+local Servers = GModMenu.Store.Servers
 
 local FLAG = {}
 
 function FLAG:Init()
 
-	self:SetSize( GModMenuTheme.Popups.FlagCellWidth, GModMenuTheme.Popups.FlagCellHeight )
+	self:SetSize( GModMenu.Theme.Popups.FlagCellWidth, GModMenu.Theme.Popups.FlagCellHeight )
 	self:SetMouseInputEnabled( true )
 	self.Code = ""
 
@@ -13,7 +13,7 @@ end
 
 function FLAG:Paint( w, h )
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 	local countries = Servers.Filters.Countries
 	local hasFilter = table.Count( countries ) > 0
 	local selected = !hasFilter || countries[ self.Code ] != false
@@ -29,8 +29,8 @@ function FLAG:Paint( w, h )
 
 	draw.RoundedBox( t.Border, fx - t.Border, fy - t.Border, t.Icons.FlagWidth + t.Border * 2, t.Icons.FlagHeight + t.Border * 2, t.Colors.FlagBorder )
 
-	local mat = GModMenuAssets.GetFlag( self.Code )
-	if ( GModMenuAssets.IsMaterialReady( mat ) ) then
+	local mat = GModMenu.Assets.GetFlag( self.Code )
+	if ( GModMenu.Assets.IsMaterialReady( mat ) ) then
 		surface.SetDrawColor( 255, 255, 255, selected && 255 || 100 )
 		surface.SetMaterial( mat )
 		surface.DrawTexturedRect( fx, fy, t.Icons.FlagWidth, t.Icons.FlagHeight )
@@ -71,7 +71,7 @@ local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenuTheme
+	local t = GModMenu.Theme
 
 	self:SetWide( t.Popups.Width )
 	self.ContentPadding = t.Spacing.S * 2
@@ -79,15 +79,15 @@ function PANEL:Init()
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	GModMenuEvents.Listen( "ServerViewChanged", self, self.RefreshIfVisible )
-	GModMenuEvents.Listen( "ServersChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "ServerViewChanged", self, self.RefreshIfVisible )
+	GModMenu.Events.Listen( "ServersChanged", self, self.RefreshIfVisible )
 
 end
 
 function PANEL:RefreshContent()
 
-	local t = GModMenuTheme
-	local countries = GModMenuServerBrowser.GetRegionCodes()
+	local t = GModMenu.Theme
+	local countries = GModMenu.ServerBrowser.GetRegionCodes()
 	local codesKey = table.concat( countries, "\1" )
 	if ( self.CodesKey == codesKey && self:GetWide() > 0 ) then
 		self:UpdatePosition()

@@ -44,11 +44,11 @@ local function CreateListPage( config )
 		end
 
 		local prefix = State.EventPrefix
-		GModMenuEvents.Listen( prefix .. "sChanged", self, self.RefreshFromStore )
-		GModMenuEvents.Listen( prefix .. "ViewChanged", self, self.RefreshFromStore )
-		GModMenuEvents.Listen( prefix .. "SelectionChanged", self, self.RefreshSelection )
-		GModMenuEvents.Listen( prefix .. "IconChanged", self, self.RefreshIcons )
-		if ( config.refreshInGame ) then GModMenuEvents.Listen( "InGameChanged", self, self.RefreshSelection ) end
+		GModMenu.Events.Listen( prefix .. "sChanged", self, self.RefreshFromStore )
+		GModMenu.Events.Listen( prefix .. "ViewChanged", self, self.RefreshFromStore )
+		GModMenu.Events.Listen( prefix .. "SelectionChanged", self, self.RefreshSelection )
+		GModMenu.Events.Listen( prefix .. "IconChanged", self, self.RefreshIcons )
+		if ( config.refreshInGame ) then GModMenu.Events.Listen( "InGameChanged", self, self.RefreshSelection ) end
 
 	end
 
@@ -82,7 +82,7 @@ local function CreateListPage( config )
 
 						config.browser.SetCategory( item.value, sub.value )
 
-					end, GModMenuTheme.Spacing.M * 2 )
+					end, GModMenu.Theme.Spacing.M * 2 )
 					subItem.Active = subValue == active
 				end
 			end
@@ -94,7 +94,7 @@ local function CreateListPage( config )
 
 	function PANEL:OpenDetails()
 
-		if ( !GModMenuLayout.IsNarrowDetails() ) then return end
+		if ( !GModMenu.Layout.IsNarrowDetails() ) then return end
 		self.DetailOpen = true
 		self:RefreshBackButton()
 		self:InvalidateLayout( true )
@@ -111,14 +111,14 @@ local function CreateListPage( config )
 
 	function PANEL:RefreshBackButton()
 
-		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
+		if ( GModMenu.Layout.IsNarrowDetails() && self.DetailOpen ) then
 			self.Rail:SetBackText( "Back to List" )
 			self.Rail:SetBackAction( function() self:CloseDetails() end )
 			return
 		end
 
 		self.Rail:BindBackLocalizationKey( "back_to_main_menu" )
-		self.Rail:SetBackAction( function() GModMenuPages.Show( "main" ) end )
+		self.Rail:SetBackAction( function() GModMenu.Pages.Show( "main" ) end )
 
 	end
 
@@ -192,8 +192,8 @@ local function CreateListPage( config )
 
 	function PANEL:LayoutPage()
 
-		local gm = GModMenuLayout.GetContentMetrics()
-		local narrow = GModMenuLayout.IsNarrowDetails()
+		local gm = GModMenu.Layout.GetContentMetrics()
+		local narrow = GModMenu.Layout.IsNarrowDetails()
 		local detailOpen = narrow && self.DetailOpen
 
 		self.Rail:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
@@ -223,4 +223,4 @@ local function CreateListPage( config )
 
 end
 
-GModMenuCreateListPage = CreateListPage
+GModMenu.CreateListPage = CreateListPage
