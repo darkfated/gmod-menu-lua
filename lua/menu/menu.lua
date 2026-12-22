@@ -40,6 +40,7 @@ include( "content/workshop/browser.lua" )
 include( "content/dupes/browser.lua" )
 include( "content/saves/browser.lua" )
 include( "content/newgame/settings.lua" )
+include( "content/servers/blacklist.lua" )
 include( "content/servers/browser.lua" )
 
 include( "problems/problems.lua" )

@@ -1,9 +1,6 @@
 
 local Feed = {}
 
-local loaded = false
-local loading = false
-
 local function ParsePublicationDate( value )
 
 	if ( isnumber( value ) ) then
@@ -26,19 +23,8 @@ local function ParsePublicationDate( value )
 
 end
 
-local function DecodeManifest( result )
+function Feed.SetBlogs( source )
 
-	if ( istable( result ) ) then return result end
-	if ( !isstring( result ) ) then return nil end
-
-	return util.JSONToTable( result )
-
-end
-
-local function PublishManifest( result )
-
-	local manifest = DecodeManifest( result )
-	local source = manifest && manifest.News && manifest.News.Blogs or {}
 	local list = {}
 
 	for id, item in ipairs( source ) do
@@ -56,31 +42,6 @@ local function PublishManifest( result )
 	end )
 
 	GModMenu.Store.SetNews( list )
-
-end
-
-function Feed.LoadOnce()
-
-	if ( loaded || loading ) then return end
-
-	loaded = true
-	loading = true
-
-	GetAPIManifest( function( result )
-
-		loading = false
-		PublishManifest( result )
-
-	end )
-
-	timer.Simple( 8, function()
-
-		if ( !loading ) then return end
-
-		loading = false
-		PublishManifest( {} )
-
-	end )
 
 end
 

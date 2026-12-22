@@ -156,11 +156,53 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 
 end
 
+local function IsBlocked( server )
+
+	local rule = IsServerBlacklisted( server.address, server.name, server.desc, server.gamemode, server.map )
+	if ( !rule ) then return false end
+
+	Msg( "Ignoring server '", server.name, "' @ ", server.address, " - ", rule, " is blacklisted\n" )
+	return true
+
+end
+
+function Browser.SetBlacklist( rules )
+
+	GModMenu.LoadServerBlacklist( rules )
+
+	-- The manifest can arrive after the server query has started.
+	local source = pendingServers or Servers.List
+	local list = {}
+	for _, server in ipairs( source ) do
+		if ( !IsBlocked( server ) ) then table.insert( list, server ) end
+	end
+	if ( #list == #source ) then return end
+
+	if ( pendingServers ) then
+		pendingServers = list
+		indexByAddress = {}
+		for id, server in ipairs( list ) do indexByAddress[ server.address ] = id end
+		timer.Remove( "GModMenuServerFlush" )
+		FlushServers()
+	else
+		Publish( list )
+	end
+
+end
+
 local function ApplyServer( server )
 
 	if ( !server || !pendingServers ) then return end
 
 	local id = indexByAddress[ server.address ]
+	if ( IsBlocked( server ) ) then
+		if ( !id ) then return end
+		table.remove( pendingServers, id )
+		indexByAddress[ server.address ] = nil
+		for i = id, #pendingServers do indexByAddress[ pendingServers[ i ].address ] = i end
+		QueueFlush()
+		return
+	end
 	if ( id && pendingServers[ id ] ) then
 		pendingServers[ id ] = server
 	else

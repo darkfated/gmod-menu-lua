@@ -208,6 +208,31 @@ hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
 end )
 
+local function LoadManifest()
+
+	local loading = true
+	GetAPIManifest( function( result )
+
+		loading = false
+		if ( isstring( result ) ) then result = util.JSONToTable( result ) end
+		if ( !istable( result ) ) then result = {} end
+
+		local banned = istable( result.Servers ) && result.Servers.Banned
+		if ( istable( banned ) ) then GModMenu.ServerBrowser.SetBlacklist( banned ) end
+
+		local blogs = istable( result.News ) && result.News.Blogs
+		GModMenu.NewsFeed.SetBlogs( istable( blogs ) && blogs or {} )
+
+	end )
+
+	timer.Simple( 8, function()
+
+		if ( loading ) then GModMenu.NewsFeed.SetBlogs( {} ) end
+
+	end )
+
+end
+
 timer.Simple( 0, function()
 
 	if ( IsValid( GModMenu.Context.Root ) ) then return end
@@ -223,7 +248,7 @@ timer.Simple( 0, function()
 
 	LanguageChanged( lang )
 	GModMenu.Store.SetKinectAvailable( motionsensor.IsAvailable() )
-	GModMenu.NewsFeed.LoadOnce()
+	LoadManifest()
 
 	hook.Run( "GameContentChanged" )
 
