@@ -61,7 +61,7 @@ end
 
 local function QueueAddonsRefresh()
 
-	if ( refreshQueued ) then return end
+	if ( refreshQueued || GModMenu.Pages.GetActiveName() != "addons" ) then return end
 	refreshQueued = true
 
 	timer.Create( "GModMenuAddonsRefresh", 0.15, 1, function()
@@ -76,11 +76,12 @@ end
 local function RequestUserInfo( wsid, addonId )
 
 	if ( !wsid || wsid == "" || wsid == "0" || userState[ wsid ] ) then return end
-	userState[ wsid ] = true
+	local token = {}
+	userState[ wsid ] = token
 
 	steamworks.FileUserInfo( wsid, function( info )
 
-		if ( !info || info.error != nil ) then return end
+		if ( userState[ wsid ] != token || !info || info.error != nil ) then return end
 
 		local data = addonInfo[ wsid ] or {}
 		if ( info.voted_up == true ) then data.vote = true
@@ -99,9 +100,9 @@ end
 
 local PumpIconQueue
 
-local function FinishIconLoad( addonId, state )
+local function FinishIconLoad( addonId, token, state )
 
-	iconState[ addonId ] = state
+	if ( iconState[ addonId ] == token ) then iconState[ addonId ] = state end
 	activeIconLoads = math.max( 0, activeIconLoads - 1 )
 	PumpIconQueue()
 
@@ -125,12 +126,13 @@ PumpIconQueue = function()
 		end
 
 		activeIconLoads = activeIconLoads + 1
-		iconState[ addonId ] = "loading"
+		local token = {}
+		iconState[ addonId ] = token
 
 		steamworks.FileInfo( wsid, function( result )
 
-			if ( !result || result.error != nil ) then
-				FinishIconLoad( addonId, "failed" )
+			if ( iconState[ addonId ] != token || !result || result.error != nil ) then
+				FinishIconLoad( addonId, token, "failed" )
 				return
 			end
 
@@ -152,26 +154,26 @@ PumpIconQueue = function()
 
 			local previewid = tostring( result.previewid or "" )
 			if ( previewid == "" || previewid == "0" ) then
-				FinishIconLoad( addonId, "failed" )
+				FinishIconLoad( addonId, token, "failed" )
 				return
 			end
 
 			steamworks.Download( previewid, false, function( name )
 
-				if ( !name ) then
-					FinishIconLoad( addonId, "failed" )
+				if ( iconState[ addonId ] != token || !name ) then
+					FinishIconLoad( addonId, token, "failed" )
 					return
 				end
 
 				local mat = GModMenu.Assets.CreateImageMaterial( name )
 				if ( !GModMenu.Assets.IsMaterialReady( mat ) ) then
-					FinishIconLoad( addonId, "failed" )
+					FinishIconLoad( addonId, token, "failed" )
 					return
 				end
 
 				iconMaterials[ addonId ] = mat
 				GModMenu.Events.Broadcast( "AddonIconChanged", addonId )
-				FinishIconLoad( addonId, "ready" )
+				FinishIconLoad( addonId, token, "ready" )
 
 			end )
 
@@ -189,12 +191,20 @@ function Browser.EnsureIcon( id )
 	local addonId = addon.id
 	if ( iconMaterials[ addonId ] ) then return end
 
-	local state = iconState[ addonId ]
-	if ( state == "loading" || state == "queued" || state == "ready" || state == "failed" ) then return end
+	if ( iconState[ addonId ] ) then return end
 
 	iconState[ addonId ] = "queued"
 	table.insert( iconQueue, addonId )
 	PumpIconQueue()
+
+end
+
+function Browser.Close()
+
+	timer.Remove( "GModMenuAddonsRefresh" )
+	refreshQueued = false
+	for _, id in ipairs( iconQueue ) do iconState[ id ] = nil end
+	iconQueue = {}
 
 end
 
@@ -216,8 +226,10 @@ function Browser.Refresh()
 	end
 
 	local active = {}
+	local activeIds = {}
 	for index, addon in ipairs( list ) do
 		active[ addon.id ] = true
+		activeIds[ addon.wsid ] = true
 		ApplyAddonInfo( addon )
 		local pending = Browser.Pending[ addon.id ]
 		if ( pending != nil ) then
@@ -228,6 +240,20 @@ function Browser.Refresh()
 
 	for id, value in pairs( Browser.Pending ) do
 		if ( !active[ id ] ) then Browser.Pending[ id ] = nil end
+	end
+
+	for i = #iconQueue, 1, -1 do
+		if ( !active[ iconQueue[ i ] ] ) then table.remove( iconQueue, i ) end
+	end
+	for id in pairs( iconState ) do
+		if ( active[ id ] ) then continue end
+		iconMaterials[ id ] = nil
+		iconState[ id ] = nil
+	end
+	for wsid in pairs( addonInfo ) do
+		if ( activeIds[ wsid ] ) then continue end
+		addonInfo[ wsid ] = nil
+		userState[ wsid ] = nil
 	end
 
 	Addons.SetList( list )

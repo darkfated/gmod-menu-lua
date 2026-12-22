@@ -1,4 +1,5 @@
 
+local MAX_CACHED_PAGES = 4
 local CATEGORY_INFO = {
 	trending = { type = "trending", userid = "0" },
 	popular = { type = "popular", userid = "0" },
@@ -17,20 +18,20 @@ local function CreateBrowser( config )
 	local localItems = {}
 	local subscribedItems = {}
 	local workshopLists = {}
+	local pageOrder = {}
+	local pendingList
 	local workshopTotals = {}
 	local workshopInfo = {}
 	local subscribedIds = {}
 	local icons = {}
 	local requestedInfo = {}
-	local requestedUser = {}
 	local iconState = {}
 	local iconWanted = {}
 	local previewQueue = {}
 	local activePreviewLoads = 0
-	local buildQueued = false
+	local buildTimer = "GModMenuWorkshopBuild_" .. State.EventPrefix
 
 	local BuildList
-	local QueueBuildList
 
 	local function NormalizeId( value )
 
@@ -74,27 +75,44 @@ local function CreateBrowser( config )
 
 	end
 
-	local function QueueBuild()
+	local function QueueBuildList()
 
-		if ( buildQueued ) then return end
-		buildQueued = true
-
-		timer.Create( "GModMenuWorkshopBuild_" .. State.EventPrefix, 0.1, 1, function()
-
-			buildQueued = false
-			BuildList()
-
-		end )
+		if ( !timer.Exists( buildTimer ) ) then timer.Create( buildTimer, 0.1, 1, BuildList ) end
 
 	end
 
-	QueueBuildList = QueueBuild
+	local function CachePage( key, items )
+
+		table.RemoveByValue( pageOrder, key )
+		table.insert( pageOrder, key )
+		workshopLists[ key ] = items
+		if ( #pageOrder <= MAX_CACHED_PAGES ) then return end
+
+		workshopLists[ table.remove( pageOrder, 1 ) ] = nil
+		local keep = {}
+		for _, list in pairs( workshopLists ) do
+			for _, item in ipairs( list ) do keep[ item.wsid ] = true end
+		end
+
+		for wsid in pairs( requestedInfo ) do
+			if ( keep[ wsid ] ) then continue end
+			requestedInfo[ wsid ] = nil
+			workshopInfo[ wsid ] = nil
+			icons[ wsid ] = nil
+			iconState[ wsid ] = nil
+			iconWanted[ wsid ] = nil
+		end
+		for i = #previewQueue, 1, -1 do
+			if ( !keep[ previewQueue[ i ].wsid ] ) then table.remove( previewQueue, i ) end
+		end
+
+	end
 
 	local PumpPreviewQueue
 
-	local function FinishPreviewLoad( wsid, state )
+	local function FinishPreviewLoad( request, state )
 
-		iconState[ wsid ] = state
+		if ( requestedInfo[ request.wsid ] == request.token ) then iconState[ request.wsid ] = state end
 		activePreviewLoads = math.max( 0, activePreviewLoads - 1 )
 		PumpPreviewQueue()
 
@@ -105,6 +123,7 @@ local function CreateBrowser( config )
 		while ( activePreviewLoads < 2 && #previewQueue > 0 ) do
 			local request = table.remove( previewQueue, 1 )
 			local wsid = request.wsid
+			if ( requestedInfo[ wsid ] != request.token ) then continue end
 
 			if ( icons[ wsid ] ) then
 				iconState[ wsid ] = "ready"
@@ -116,20 +135,20 @@ local function CreateBrowser( config )
 
 			steamworks.Download( request.previewid, false, function( name )
 
-				if ( !name ) then
-					FinishPreviewLoad( wsid, "failed" )
+				if ( requestedInfo[ wsid ] != request.token || !name ) then
+					FinishPreviewLoad( request, "failed" )
 					return
 				end
 
 				local mat = GModMenu.Assets.CreateImageMaterial( name )
 				if ( !GModMenu.Assets.IsMaterialReady( mat ) ) then
-					FinishPreviewLoad( wsid, "failed" )
+					FinishPreviewLoad( request, "failed" )
 					return
 				end
 
 				icons[ wsid ] = mat
 				GModMenu.Events.Broadcast( State.EventPrefix .. "IconChanged", wsid )
-				FinishPreviewLoad( wsid, "ready" )
+				FinishPreviewLoad( request, "ready" )
 
 			end )
 		end
@@ -144,7 +163,7 @@ local function CreateBrowser( config )
 		if ( state == "loading" || state == "queued" || state == "ready" || state == "failed" ) then return end
 
 		iconState[ wsid ] = "queued"
-		table.insert( previewQueue, { wsid = wsid, previewid = previewid } )
+		table.insert( previewQueue, { wsid = wsid, previewid = previewid, token = requestedInfo[ wsid ] } )
 		PumpPreviewQueue()
 
 	end
@@ -166,14 +185,11 @@ local function CreateBrowser( config )
 
 	end
 
-	local function RequestUserInfo( wsid )
-
-		if ( !wsid || wsid == "" || wsid == "0" || requestedUser[ wsid ] ) then return end
-		requestedUser[ wsid ] = true
+	local function RequestUserInfo( wsid, token )
 
 		steamworks.FileUserInfo( wsid, function( info )
 
-			if ( !info || info.error != nil ) then return end
+			if ( requestedInfo[ wsid ] != token || !info || info.error != nil ) then return end
 
 			local record = workshopInfo[ wsid ] or {}
 			if ( info.favorite != nil ) then record.favorite = info.favorite == true end
@@ -218,12 +234,14 @@ local function CreateBrowser( config )
 	local function RequestWorkshopInfo( wsid )
 
 		if ( !wsid || wsid == "" || wsid == "0" || requestedInfo[ wsid ] ) then return end
-		requestedInfo[ wsid ] = true
+		local token = {}
+		requestedInfo[ wsid ] = token
 
 		steamworks.FileInfo( wsid, function( info )
 
+			if ( requestedInfo[ wsid ] != token ) then return end
 			ApplyWorkshopInfo( wsid, info )
-			RequestUserInfo( wsid )
+			if ( info && info.error == nil ) then RequestUserInfo( wsid, token ) end
 			QueueBuildList()
 
 		end )
@@ -284,7 +302,6 @@ local function CreateBrowser( config )
 			entry.title = entry.name
 			entry.author = ""
 			entry.favorite = false
-			entry.icon = GModMenu.Assets.GetLocalImage( entry.preview )
 
 			if ( config.DecorateLocalEntry ) then config.DecorateLocalEntry( entry, entry.file, index ) end
 		end
@@ -320,7 +337,6 @@ local function CreateBrowser( config )
 
 					if ( config.DecorateSubscribedEntry ) then config.DecorateSubscribedEntry( entry, content, tags ) end
 					table.insert( items, entry )
-					RequestWorkshopInfo( wsid )
 				end
 			end
 		end
@@ -358,9 +374,13 @@ local function CreateBrowser( config )
 			local last = math.min( first + size - 1, total )
 			for index = first, last do
 				local item = source[ index ]
-				if ( item && item.wsid != "" ) then ApplyRecord( item, item.wsid ) end
+				if ( item.wsid != "" ) then
+					RequestWorkshopInfo( item.wsid )
+					ApplyRecord( item, item.wsid )
+				end
 				table.insert( items, item )
 			end
+			if ( category == "subscribed_ugc" ) then CachePage( ListKey( category, tag, page, size ), items ) end
 		else
 			source = workshopLists[ ListKey( category, tag, page, size ) ] or {}
 			total = workshopTotals[ ListKey( category, tag, "", "" ) ] or #source
@@ -390,8 +410,8 @@ local function CreateBrowser( config )
 
 		local info = CATEGORY_INFO[ category ]
 		if ( !info ) then
+			pendingList = nil
 			StopLoading()
-			BuildList()
 			return
 		end
 
@@ -400,28 +420,32 @@ local function CreateBrowser( config )
 		local size = State.PageSize
 		local key = ListKey( category, tag, page, size )
 		local totalKey = ListKey( category, tag, "", "" )
+		if ( pendingList && pendingList.key == key ) then return end
+		pendingList = nil
 		if ( workshopLists[ key ] ) then
+			CachePage( key, workshopLists[ key ] )
 			StopLoading()
-			BuildList()
 			return
 		end
 
 		if ( !steamworks.GetList || Browser.WorkshopDisabled() ) then
 			StopLoading()
-			workshopLists[ key ] = {}
 			workshopTotals[ totalKey ] = 0
-			BuildList()
 			return
 		end
 
-		State.SetLoading( true )
+		local request = { key = key }
+		pendingList = request
+		if ( !State.Loading ) then State.SetLoading( true ) end
+		if ( pendingList != request ) then return end
 
 		local tags = { config.tag }
 		if ( tag != "" ) then table.insert( tags, tag ) end
 
 		steamworks.GetList( info.type, tags, ( page - 1 ) * size, size, 0, info.userid, function( data )
 
-			local current = State.Category == category && State.Tag == tag && State.Page == page && State.PageSize == size
+			if ( pendingList != request ) then return end
+			pendingList = nil
 			local results = data && data.results || data || {}
 			local keys = ResultKeys( results )
 			local items = {}
@@ -434,24 +458,47 @@ local function CreateBrowser( config )
 				end
 			end
 
-			workshopLists[ key ] = items
+			CachePage( key, items )
 			workshopTotals[ totalKey ] = tonumber( data && data.totalresults ) or #keys
 
-			if ( current ) then
-				StopLoading()
-				BuildList()
-			end
+			StopLoading()
+			BuildList()
 
 		end )
 
 	end
 
-	function Browser.Refresh()
+	local function ClearCache()
 
+		timer.Remove( buildTimer )
+		pendingList = nil
+		pageOrder = {}
 		workshopLists = {}
 		workshopTotals = {}
-		LoadLocal()
-		LoadSubscribed()
+		workshopInfo = {}
+		requestedInfo = {}
+		icons = {}
+		iconState = {}
+		iconWanted = {}
+		previewQueue = {}
+		localItems = {}
+		subscribedItems = {}
+		subscribedIds = {}
+
+	end
+
+	function Browser.Close()
+
+		ClearCache()
+		StopLoading()
+		State.SetList( {}, 0 )
+
+	end
+
+	function Browser.Refresh()
+
+		ClearCache()
+		if ( State.Category == "local" ) then LoadLocal() else LoadSubscribed() end
 		FetchWorkshopCategory( State.Category )
 		BuildList()
 
@@ -516,7 +563,7 @@ local function CreateBrowser( config )
 	function Browser.GetIcon( id )
 
 		local item = Browser.Find( id )
-		if ( item && item.icon ) then return item.icon end
+		if ( item && item.localFile ) then return GModMenu.Assets.GetLocalImage( item.preview ) end
 
 		local wsid = item && item.wsid || id
 		return icons[ wsid ] or GModMenu.Assets.GetFallbackIcon()

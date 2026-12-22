@@ -1,12 +1,12 @@
 
 local Localization = {}
 
-local boundTargets = {}
+local boundTargets = setmetatable( {}, { __mode = "k" } )
 
 function Localization.BindTarget( target, key )
 
 	if ( !IsValid( target ) ) then return end
-	if ( !table.HasValue( boundTargets, target ) ) then table.insert( boundTargets, target ) end
+	boundTargets[ target ] = true
 
 	target.TextKey = key
 	Localization.RefreshTarget( target )
@@ -22,11 +22,9 @@ end
 
 function Localization.RefreshAllTargets()
 
-	for i = #boundTargets, 1, -1 do
-		local target = boundTargets[ i ]
-
+	for target in pairs( boundTargets ) do
 		if ( !IsValid( target ) ) then
-			table.remove( boundTargets, i )
+			boundTargets[ target ] = nil
 		else
 			Localization.RefreshTarget( target )
 		end

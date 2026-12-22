@@ -24,6 +24,7 @@ local indexByAddress = {}
 local pendingServers = nil
 local flushPending = false
 local mapHasBackground = {}
+local regionFlagCache = {}
 local cache = {}
 
 local function CopyList( source )
@@ -240,6 +241,8 @@ function Browser.Stop()
 	indexByAddress = {}
 	pendingServers = nil
 	cache = {}
+	mapHasBackground = {}
+	regionFlagCache = {}
 	flushPending = false
 	if ( timer.Exists( "GModMenuServerPoll" ) ) then timer.Remove( "GModMenuServerPoll" ) end
 	if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
@@ -635,8 +638,6 @@ function Browser.GamemodeStats()
 	return list
 
 end
-
-local regionFlagCache = {}
 
 function Browser.HasRegionFlag( flag )
 

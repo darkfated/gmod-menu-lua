@@ -52,6 +52,12 @@ local function CreateListPage( config )
 
 	end
 
+	function PANEL:OnPageClosed()
+
+		if ( config.browser.Close ) then config.browser.Close() end
+
+	end
+
 	function PANEL:GetNavActiveValue()
 
 		if ( State.Tag && State.Tag != "" ) then return State.Category .. "::" .. State.Tag end

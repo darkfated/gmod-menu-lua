@@ -1,7 +1,10 @@
 
 local Assets = {}
 
+local MATERIAL_LIMIT = 512
 local materialCache = {}
+local materialPaths = {}
+local nextSlot = 1
 local sizeCache = setmetatable( {}, { __mode = "k" } )
 local fallbackIcon = nil
 
@@ -9,11 +12,17 @@ function Assets.GetMaterial( path )
 
 	if ( !path ) then return end
 
-	if ( !materialCache[ path ] ) then
-		materialCache[ path ] = Material( path, "nocull smooth" )
-	end
+	local mat = materialCache[ path ]
+	if ( mat ) then return mat end
 
-	return materialCache[ path ]
+	-- Drop only our reference; visible panels may still use the material.
+	local previous = materialPaths[ nextSlot ]
+	if ( previous ) then materialCache[ previous ] = nil end
+	mat = Material( path, "nocull smooth" )
+	materialCache[ path ] = mat
+	materialPaths[ nextSlot ] = path
+	nextSlot = nextSlot % MATERIAL_LIMIT + 1
+	return mat
 
 end
 

@@ -94,6 +94,9 @@ end
 function PANEL:OnPageClosed()
 
 	GModMenu.ServerBrowser.Stop()
+	Servers.SetSelected( nil )
+	Servers.SetPlayers( "", {} )
+	Servers.SetList( {} )
 
 end
 

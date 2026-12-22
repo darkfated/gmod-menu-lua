@@ -75,6 +75,6 @@ GModMenu.SavesBrowser = GModMenu.CreateWorkshopBrowser( {
 
 hook.Add( "PostGameSaved", "GModMenuSavesRefresh", function()
 
-	GModMenu.SavesBrowser.Refresh()
+	if ( GModMenu.Pages.GetActiveName() == "saves" ) then GModMenu.SavesBrowser.Refresh() end
 
 end )
