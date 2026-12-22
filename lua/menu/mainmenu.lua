@@ -19,7 +19,6 @@ function PANEL:Init()
 
 	self.Background = vgui.Create( "GModMenuBackground", self )
 	self.Background:SetZPos( -30 )
-	self.Background:SetBackdrop()
 
 	self.PageHost = vgui.Create( "EditablePanel", self )
 	self.PageHost:SetZPos( -10 )
@@ -123,10 +122,6 @@ function PANEL:Think()
 
 	self:HandleScreenSize()
 
-	if ( GModMenu.Backdrop.HasAnimationOwner( "root" ) ) then
-		GModMenu.Backdrop.Advance()
-		self.Background:SetBackdrop()
-	end
 	self:PollEngineState()
 
 	local visible = true

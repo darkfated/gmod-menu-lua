@@ -56,9 +56,10 @@ local function PaintBanner( panel, w, h )
 
 	local t = GModMenu.Theme
 
-	if ( panel.ImageBackground:GetURL() != nil ) then return end
+	draw.RoundedBox( t.Radius, 0, 0, w, h, t.Colors.Card )
+	if ( panel.ImageURL ) then return end
 
-	local image = GModMenu.Assets.IsMaterialReady( panel.Image ) and panel.Image or GModMenu.Assets.GetIcon( "whatsnew" )
+	local image = GModMenu.Assets.GetIcon( "whatsnew" )
 	if ( !GModMenu.Assets.IsMaterialReady( image ) ) then return end
 
 	local size = t.News.DotSize * 4
@@ -141,11 +142,6 @@ function BANNER:Init()
 	self:SetMouseInputEnabled( true )
 	self.Current = 0
 	self.Items = {}
-	self.Image = nil
-
-	self.ImageBackground = vgui.Create( "GModMenuBackground", self )
-	self.ImageBackground:SetZPos( 1 )
-	self.ImageBackground:SetFill( GModMenu.Theme.Colors.Card, GModMenu.Theme.Radius )
 
 	self.Overlay = vgui.Create( "EditablePanel", self )
 	self.Overlay:SetMouseInputEnabled( false )
@@ -167,22 +163,23 @@ end
 
 function BANNER:UpdateBannerImage()
 
-	self.Image = nil
-
 	local item = self.Items[ self.Current + 1 ]
-	if ( !item ) then
-		self.ImageBackground:Clear()
+	local url = item && GModMenu.NewsFeed.NormalizeURL( item.HeaderImage or item.headerimage or item.image )
+	if ( self.ImageURL == url ) then return end
+	self.ImageURL = url
+	if ( !url ) then
+		if ( IsValid( self.Cover ) ) then self.Cover:Remove() end
 		return
 	end
 
-	local normalized = GModMenu.NewsFeed.NormalizeURL( item.HeaderImage or item.headerimage or item.image )
-	if ( !normalized ) then
-		self.ImageBackground:Clear()
-		self.Image = GModMenu.Assets.GetIcon( "whatsnew" )
-		return
+	if ( !IsValid( self.Cover ) ) then
+		self.Cover = vgui.Create( "HTML", self )
+		self.Cover:SetMouseInputEnabled( false )
+		self.Cover:SetKeyboardInputEnabled( false )
+		self.Cover:SetZPos( 1 )
+		self.Cover:Dock( FILL )
 	end
-
-	self.ImageBackground:SetSource( normalized, GModMenu.Theme.Radius )
+	self.Cover:SetHTML( GModMenu.NewsMarkup.BuildCoverDocument( url, GModMenu.Theme.Radius ) )
 
 end
 
@@ -198,8 +195,6 @@ end
 function BANNER:PerformLayout()
 
 	local w, h = self:GetSize()
-	self.ImageBackground:SetPos( 0, 0 )
-	self.ImageBackground:SetSize( w, h )
 	self.Overlay:SetPos( 0, 0 )
 	self.Overlay:SetSize( w, h )
 

@@ -1,190 +1,97 @@
-
 local PANEL = {}
-
-local function MakeLayer( materialAsset, transform )
-
-	transform = transform or {}
-
-	local aspectRatio = tonumber( transform.AspectRatio )
-	if ( !aspectRatio || aspectRatio <= 0 ) then aspectRatio = GModMenu.Assets.GetAspectRatio( materialAsset ) end
-
-	return {
-		Material = materialAsset,
-		AspectRatio = aspectRatio,
-		Zoom = tonumber( transform.Zoom ) or 1,
-		Angle = tonumber( transform.Angle ) or 0,
-		Alpha = tonumber( transform.Alpha ) or 255
-	}
-
-end
+local LIFETIME = 30
+local gradient = GModMenu.Assets.GetIcon( "gradient" )
 
 function PANEL:Init()
 
 	self:SetMouseInputEnabled( false )
 	self:SetKeyboardInputEnabled( false )
-
-	self.FillColor = nil
-	self.FillRadius = 0
-	self.Gradient = nil
-	self.Layers = {}
-	self.URL = nil
-	self.URLRadius = 0
-	self.Web = nil
-	self.WebSource = nil
+	GModMenu.Events.Listen( "GamemodeChanged", self, self.SetGamemode )
+	self:SetGamemode( GModMenu.Store.Gamemode )
 
 end
 
-function PANEL:SetFill( color, radius )
+function PANEL:SetGamemode( name )
 
-	self.FillColor = color
-	self.FillRadius = math.max( 0, math.floor( tonumber( radius ) or 0 ) )
-
-end
-
-function PANEL:SetGradient( materialAsset )
-
-	self.Gradient = materialAsset
-
-end
-
-function PANEL:SetBackdrop()
-
-	self:SetFill( GModMenu.Backdrop.GetFill() )
-	self:SetGradient( GModMenu.Backdrop.GetGradient() )
-	self:SetLayers( GModMenu.Backdrop.GetLayers() )
+	if ( !name || name == "" ) then name = engine.ActiveGamemode() end
+	if ( name == self.Gamemode ) then return end
+	self.Gamemode = name
+	self.Folder = "gamemodes/" .. name .. "/backgrounds/"
+	self.Images = file.Find( self.Folder .. "*.*", "GAME" )
+	if ( #self.Images == 0 ) then
+		self.Folder = "../backgrounds/"
+		self.Images = file.Find( "backgrounds/*.*", "GAME" )
+	end
+	self.NextChange = 0
 
 end
 
-function PANEL:GetURL()
+function PANEL:ChangeImage()
 
-	return self.URL
-
-end
-
-function PANEL:ClearURL()
-
-	local hadURL = self.URL != nil
-	self.URL = nil
-	self.URLRadius = 0
-
-	if ( !hadURL || !IsValid( self.Web ) ) then return end
-
-	self.Web:SetVisible( false )
-
-end
-
-function PANEL:SetMaterial( materialAsset, transform )
-
-	self:ClearURL()
-	self.Layers = {}
-
-	if ( !GModMenu.Assets.IsMaterialReady( materialAsset ) ) then return end
-
-	table.insert( self.Layers, MakeLayer( materialAsset, transform ) )
-
-end
-
-function PANEL:SetLayers( layers )
-
-	self:ClearURL()
-	self.Layers = {}
-
-	for _, layer in ipairs( layers ) do
-
-		if ( GModMenu.Assets.IsMaterialReady( layer.Material ) ) then
-			table.insert( self.Layers, MakeLayer( layer.Material, layer ) )
+	self.NextChange = CurTime() + LIFETIME
+	local images = self.Images
+	while ( #images > 0 ) do
+		local index = math.random( #images )
+		if ( self.Current && self.Current.path == self.Folder .. images[ index ] ) then
+			if ( #images == 1 ) then return end
+			index = index % #images + 1
 		end
 
+		local path = self.Folder .. images[ index ]
+		-- Reuse the previous image's material once its fade has finished.
+		local mat = self.Previous && self.Previous.mat
+		if ( mat ) then
+			mat:SetDynamicImage( path )
+		else
+			mat = DynamicMaterial( path, "0100010" )
+		end
+		self.Previous = nil
+		if ( !mat || mat:IsError() ) then
+			table.remove( images, index )
+			continue
+		end
+
+		local width, height = mat:GetInt( "$realwidth" ), mat:GetInt( "$realheight" )
+		local ratio = width > 0 && height > 0 && width / height || 16 / 9
+		self.Previous = self.Current
+		self.Current = { mat = mat, path = path, ratio = ratio, age = 0 }
+		return
 	end
 
 end
 
-function PANEL:SetURL( url, radius )
+local function DrawImage( image, w, h, alpha )
 
-	url = isstring( url ) and url or ""
-	radius = math.max( 0, math.floor( tonumber( radius ) or 0 ) )
-
-	if ( url == "" ) then self:ClearURL(); return end
-	if ( self.URL == url && self.URLRadius == radius && IsValid( self.Web ) && self.Web:IsVisible() ) then return end
-
-	self.Layers = {}
-	self.URL = url
-	self.URLRadius = radius
-
-	if ( !IsValid( self.Web ) ) then
-		self.Web = vgui.Create( "HTML", self )
-		self.Web:SetZPos( 0 )
-		self.Web:SetMouseInputEnabled( false )
-		self.Web:SetKeyboardInputEnabled( false )
-		self:PerformLayout()
-	end
-
-	local document = GModMenu.NewsMarkup.BuildCoverDocument( url, radius )
-	if ( self.WebSource != document ) then
-		self.Web:SetHTML( document )
-		self.WebSource = document
-	end
-	self.Web:SetVisible( true )
-
-end
-
-function PANEL:SetSource( source, radius, transform )
-
-	if ( isstring( source ) ) then
-		self:SetURL( source, radius )
-	else
-		self:SetMaterial( source, transform )
-	end
-
-end
-
-function PANEL:Clear()
-
-	self:ClearURL()
-	self.Layers = {}
-
-end
-
-function PANEL:PerformLayout()
-
-	if ( !IsValid( self.Web ) ) then return end
-
-	self.Web:SetPos( 0, 0 )
-	self.Web:SetSize( self:GetWide(), self:GetTall() )
+	image.age = math.min( image.age + FrameTime(), LIFETIME + 1 )
+	local angle = -image.age / 6
+	local radians = math.rad( angle )
+	local cos, sin = math.cos( radians ), math.abs( math.sin( radians ) )
+	local size = math.max( h, w / image.ratio ) * math.sqrt( 1 + image.age * 0.02 )
+	size = math.max( size, h * cos + w * sin, ( w * cos + h * sin ) / image.ratio )
+	surface.SetMaterial( image.mat )
+	surface.SetDrawColor( 255, 255, 255, alpha )
+	surface.DrawTexturedRectRotated( w / 2, h / 2, size * image.ratio, size, angle )
 
 end
 
 function PANEL:Paint( w, h )
 
-	if ( self.FillColor ) then draw.RoundedBox( self.FillRadius, 0, 0, w, h, self.FillColor ) end
-	if ( self.URL ) then return end
-
-	local panelAspect = w / math.max( 1, h )
-
-	for _, layer in ipairs( self.Layers ) do
-
-		local aspect = layer.AspectRatio
-		if ( !aspect || aspect <= 0 ) then aspect = panelAspect end
-
-		local radians = math.rad( layer.Angle )
-		local cos, sin = math.abs( math.cos( radians ) ), math.abs( math.sin( radians ) )
-		local drawW = math.max( w * cos + h * sin, ( w * sin + h * cos ) * aspect )
-		local drawH = drawW / aspect
-
-		drawW = drawW * layer.Zoom
-		drawH = drawH * layer.Zoom
-
-		surface.SetMaterial( layer.Material )
-		surface.SetDrawColor( 255, 255, 255, layer.Alpha )
-		surface.DrawTexturedRectRotated( w * 0.5, h * 0.5, drawW, drawH, layer.Angle )
-
+	if ( IsInLoading() ) then return end
+	if ( !IsInGame() ) then
+		surface.SetDrawColor( GModMenu.Theme.Colors.Ink )
+		surface.DrawRect( 0, 0, w, h )
+		if ( CurTime() >= self.NextChange ) then self:ChangeImage() end
+		if ( self.Current ) then
+			DrawImage( self.Current, w, h, 255 )
+			if ( self.Previous && self.Current.age < 1 ) then
+				DrawImage( self.Previous, w, h, 255 * ( 1 - self.Current.age ) )
+			end
+		end
 	end
 
-	if ( self.Gradient ) then
-		surface.SetMaterial( self.Gradient )
-		surface.SetDrawColor( 255, 255, 255, 255 )
-		surface.DrawTexturedRect( 0, 0, w, h )
-	end
+	surface.SetMaterial( gradient )
+	surface.SetDrawColor( 255, 255, 255, 255 )
+	surface.DrawTexturedRect( 0, 0, 1024, h )
 
 end
 

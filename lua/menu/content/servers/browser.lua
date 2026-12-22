@@ -22,7 +22,6 @@ local tabs = {}
 local active
 local favoriteChanges = {}
 local flushPending = false
-local mapHasBackground = {}
 local regionFlagCache = {}
 local cache = {}
 
@@ -79,19 +78,6 @@ end
 local function Number( value )
 
 	return tonumber( value ) or 0
-
-end
-
-local function HasMapBackground( map )
-
-	if ( map == "" ) then return false end
-
-	local cached = mapHasBackground[ map ]
-	if ( cached != nil ) then return cached end
-
-	cached = file.Exists( "maps/" .. map .. ".bkg", "GAME" )
-	mapHasBackground[ map ] = cached
-	return cached
 
 end
 
@@ -159,8 +145,7 @@ local function BuildServer( ping, name, desc, map, players, maxplayers, botplaye
 		isAnon = isAnon == true,
 		version = version,
 		version_c = versionState,
-		favorite = serverlist.IsServerFavorite( address ),
-		hasmap = HasMapBackground( map )
+		favorite = serverlist.IsServerFavorite( address )
 	}
 	server.rank = Rank( server )
 	return server
@@ -257,7 +242,6 @@ function Browser.Close()
 	tabs = {}
 	favoriteChanges = {}
 	cache = {}
-	mapHasBackground = {}
 	regionFlagCache = {}
 	flushPending = false
 	if ( timer.Exists( "GModMenuServerPoll" ) ) then timer.Remove( "GModMenuServerPoll" ) end
@@ -313,7 +297,6 @@ local function StartQuery( source, gamemode )
 				version = 0,
 				version_c = -1,
 				favorite = serverlist.IsServerFavorite( tostring( address or "" ) ),
-				hasmap = false,
 				rank = 2000
 			} )
 			return true

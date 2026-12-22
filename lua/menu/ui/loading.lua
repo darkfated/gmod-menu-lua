@@ -116,10 +116,6 @@ function PANEL:Init()
 	self.LastScreenW = ScrW()
 	self.LastScreenH = ScrH()
 
-	self.Background = vgui.Create( "GModMenuBackground", self )
-	self.Background:SetZPos( 0 )
-	self.Background:SetBackdrop()
-
 	self.Card = vgui.Create( "GModMenuLoadingCard", self )
 	self.Card:SetZPos( 10 )
 	self.Card:SetMouseInputEnabled( false )
@@ -130,9 +126,6 @@ end
 function PANEL:PerformLayout()
 
 	self:SetSize( ScrW(), ScrH() )
-
-	self.Background:SetPos( 0, 0 )
-	self.Background:SetSize( ScrW(), ScrH() )
 
 	if ( IsValid( self.Web ) ) then
 		self.Web:SetPos( 0, 0 )
@@ -158,19 +151,12 @@ function PANEL:SetMap( name )
 		local mat = GModMenu.Assets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
 		if ( GModMenu.Assets.IsMaterialReady( mat ) ) then self.IconMaterial = mat end
 	end
-
-	self:RefreshBackground()
-
 end
 
-function PANEL:RefreshBackground()
+function PANEL:Paint( w, h )
 
-	if ( self.MapName == "" || !GModMenu.Backdrop.ShowMap( self.MapName, "none" ) ) then
-		if ( GModMenu.Backdrop.MapName ) then GModMenu.Backdrop.ShowMenu( "none" ) end
-	end
-
-	self.Background:SetBackdrop()
-	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then self.Background:SetVisible( true ) end
+	surface.SetDrawColor( GModMenu.Theme.Colors.Paper )
+	surface.DrawRect( 0, 0, w, h )
 
 end
 
@@ -183,7 +169,6 @@ function PANEL:ClearURL()
 	self.OldStatus = nil
 	self.NumDownloadables = 0
 	self.Card:SetVisible( true )
-	self.Background:SetVisible( true )
 
 end
 
@@ -217,7 +202,6 @@ function PANEL:ShowURL( url, force )
 	self.Web:SetVisible( true )
 
 	self.Card:SetVisible( false )
-	self.Background:SetVisible( false )
 
 	self:SetVisible( true )
 	self:MoveToFront()
@@ -321,13 +305,10 @@ function PANEL:OnActivate()
 
 	self.Active = true
 	self.CheckedSingleplayer = false
-	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	self:SetSize( ScrW(), ScrH() )
 
 	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
 		self.Card:SetVisible( true )
-		self.Background:SetVisible( true )
-		self:RefreshBackground()
 	end
 
 	self:SetVisible( true )
@@ -338,14 +319,11 @@ end
 function PANEL:OnDeactivate()
 
 	self.Active = false
-	GModMenu.Backdrop.SetAnimationOwner( "root" )
 
 	self:ClearURL()
 
 	if ( GModMenu.Pages.GetActiveName() == "newgame" ) then
 		GModMenu.Pages.Show( "main" )
-	elseif ( GModMenu.Backdrop.MapName ) then
-		GModMenu.Backdrop.ShowMenu( "none" )
 	end
 
 	self:SetVisible( false )
@@ -373,9 +351,6 @@ function PANEL:Think()
 
 	if ( IsValid( self.Web ) && self.Web:IsVisible() ) then
 		self:UpdateLoadingPage()
-	else
-		GModMenu.Backdrop.Advance()
-		self.Background:SetBackdrop()
 	end
 
 	if ( self.CheckedSingleplayer || !IsHostingGame() ) then return end
@@ -419,7 +394,6 @@ function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers
 	serverURL = serverURL:Replace( "%m", Normalize( mapName ) )
 
 	local panel = GetPanel()
-	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	local cvar = GetConVar( "cl_enable_loadingurl" )
 	if ( maxPlayers > 1 && IsCustomURL( serverURL ) && ( !cvar || cvar:GetBool() ) ) then
 		panel:ShowURL( serverURL, true )
@@ -440,10 +414,7 @@ function Loading.Prepare( mapName, maxPlayers )
 
 	local players = maxPlayers or NewGame.MaxPlayers
 	local panel = GetPanel()
-	GModMenu.Backdrop.SetAnimationOwner( "loading" )
 	panel:ClearURL()
-
-	panel.Background:SetVisible( true )
 
 	panel:SetMap( mapName )
 	panel:ApplyDetails( hostname, "", panel.MapName, players, 1, "", engine.ActiveGamemode() )

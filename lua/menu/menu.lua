@@ -17,7 +17,6 @@ include( "ui/theme.lua" )
 include( "ui/layout.lua" )
 include( "ui/assets.lua" )
 include( "ui/details.lua" )
-include( "ui/backdrop.lua" )
 include( "core/localization.lua" )
 
 include( "content/news/feed.lua" )
