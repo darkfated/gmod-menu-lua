@@ -22,13 +22,13 @@ function PANEL:SetGamemode( name )
 		self.Folder = "../backgrounds/"
 		self.Images = file.Find( "backgrounds/*.*", "GAME" )
 	end
-	self.NextChange = 0
+	self.Remaining = 0
 
 end
 
 function PANEL:ChangeImage()
 
-	self.NextChange = CurTime() + LIFETIME
+	self.Remaining = LIFETIME
 	local images = self.Images
 	while ( #images > 0 ) do
 		local index = math.random( #images )
@@ -62,7 +62,6 @@ end
 
 local function DrawImage( image, w, h, alpha )
 
-	image.age = math.min( image.age + FrameTime(), LIFETIME + 1 )
 	local angle = -image.age / 6
 	local radians = math.rad( angle )
 	local cos, sin = math.cos( radians ), math.abs( math.sin( radians ) )
@@ -74,13 +73,29 @@ local function DrawImage( image, w, h, alpha )
 
 end
 
-function PANEL:Paint( w, h )
+function PANEL:Advance()
 
-	if ( IsInLoading() ) then return end
-	if ( !IsInGame() ) then
+	-- Loading can pause the game clock or block rendering for several frames.
+	local now = SysTime()
+	local delta = math.Clamp( now - ( self.LastDraw or now ), 0, 0.05 )
+	self.LastDraw = now
+	self.Remaining = self.Remaining - delta
+	if ( self.Remaining <= 0 ) then self:ChangeImage() end
+	if ( !self.Current ) then return end
+
+	self.Current.age = math.min( self.Current.age + delta, LIFETIME )
+	if ( self.Previous && self.Current.age < 1 ) then
+		self.Previous.age = self.Previous.age + delta
+	end
+
+end
+
+function PANEL:DrawBackground( w, h, showImages )
+
+	if ( showImages ) then
 		surface.SetDrawColor( GModMenu.Theme.Colors.Ink )
 		surface.DrawRect( 0, 0, w, h )
-		if ( CurTime() >= self.NextChange ) then self:ChangeImage() end
+		self:Advance()
 		if ( self.Current ) then
 			DrawImage( self.Current, w, h, 255 )
 			if ( self.Previous && self.Current.age < 1 ) then
@@ -92,6 +107,13 @@ function PANEL:Paint( w, h )
 	surface.SetMaterial( gradient )
 	surface.SetDrawColor( 255, 255, 255, 255 )
 	surface.DrawTexturedRect( 0, 0, 1024, h )
+
+end
+
+function PANEL:Paint( w, h )
+
+	if ( IsInLoading() ) then return end
+	self:DrawBackground( w, h, !IsInGame() )
 
 end
 

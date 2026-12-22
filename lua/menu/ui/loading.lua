@@ -1,234 +1,9 @@
-
-local NewGame = GModMenu.Store.NewGame
-
-local Loading = {}
-
 local PANEL = {}
+local singleton
 
-local CARD = {}
+local function NormalizeDownload( value )
 
-local singleton = nil
-
-local function Normalize( value )
-
-	return tostring( value or "" )
-
-end
-
-local function BuildMonogram( name )
-
-	local parts = string.Split( Normalize( name ), "_" )
-	local monogram = ""
-	for i = 1, math.min( 2, #parts ) do monogram = monogram .. string.upper( string.sub( parts[ i ], 1, 1 ) ) end
-	if ( monogram == "" ) then monogram = "GM" end
-
-	return monogram
-
-end
-
-local function IsCustomURL( url )
-
-	if ( !url || url == "" ) then return false end
-	return string.sub( url, 1, 4 ) == "http" || string.sub( url, 1, 8 ) == "asset://"
-
-end
-
-local function CacheBust( url )
-
-	if ( string.sub( url, 1, 4 ) != "http" ) then return url end
-
-	local separator = "?"
-	if ( string.find( url, "?", 1, true ) ) then separator = "&" end
-
-	return url .. separator .. "reload=" .. os.time()
-
-end
-
-function CARD:Paint( w, h )
-
-	local panel = self:GetParent()
-
-	local t = GModMenu.Theme
-	local load = t.Loading
-	local pad = load.Pad
-	local icon = math.min( load.Icon, h - pad * 2 )
-	local textX = pad + icon + load.Gap
-	local textW = math.max( 0, w - textX - pad )
-	local font = t.Fonts.Control
-
-	surface.SetFont( font )
-	local _, fontH = surface.GetTextSize( "Wg" )
-
-	local rows = {
-		{ "Server:", panel.ServerName },
-		{ "Map:", panel.ServerMap },
-		{ "Gamemode:", panel.NiceGamemode }
-	}
-	local band = fontH + t.Spacing.M * 3
-	local blockH = ( #rows - 1 ) * band + fontH
-	local textY = pad + math.max( 0, ( icon - blockH ) / 2 )
-
-	draw.RoundedBox( t.Radius, 0, 0, w, h, load.Fill )
-
-	draw.RoundedBox( t.NewGame.MapThumbRadius, pad, pad, icon, icon, t.NewGame.Category )
-	if ( GModMenu.Assets.IsMaterialReady( panel.IconMaterial ) ) then
-		surface.SetMaterial( panel.IconMaterial )
-		surface.SetDrawColor( 255, 255, 255, 255 )
-		surface.DrawTexturedRect( pad, pad, icon, icon )
-	else
-		draw.SimpleText( BuildMonogram( panel.MapName ), font, pad + icon / 2, pad + icon / 2, load.Placeholder, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-	end
-
-	for i, row in ipairs( rows ) do
-
-		local y = textY + ( i - 1 ) * band
-		local label = GModMenu.Layout.TruncateText( row[ 1 ], font, textW )
-		local labelW = GModMenu.Layout.MeasureTextWidth( label, font )
-		local value = GModMenu.Layout.TruncateText( row[ 2 ], font, math.max( 0, textW - labelW - t.Spacing.S ) )
-
-		draw.SimpleText( label, font, textX, y, load.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
-		draw.SimpleText( value, font, textX + labelW + t.Spacing.S, y, load.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_TOP )
-
-	end
-
-end
-
-vgui.Register( "GModMenuLoadingCard", CARD, "Panel" )
-
-function PANEL:Init()
-
-	self:SetSize( ScrW(), ScrH() )
-	self:SetZPos( 2000 )
-	self:SetMouseInputEnabled( false )
-	self:SetKeyboardInputEnabled( false )
-
-	self.MapName = ""
-	self.IconMaterial = nil
-	self.ServerName = ""
-	self.ServerURL = ""
-	self.ServerMap = ""
-	self.Gamemode = ""
-	self.NiceGamemode = ""
-	self.Active = false
-	self.CheckedSingleplayer = false
-	self.Web = nil
-	self.WebURL = nil
-	self.LastScreenW = ScrW()
-	self.LastScreenH = ScrH()
-
-	self.Card = vgui.Create( "GModMenuLoadingCard", self )
-	self.Card:SetZPos( 10 )
-	self.Card:SetMouseInputEnabled( false )
-	self.Card:SetKeyboardInputEnabled( false )
-
-end
-
-function PANEL:PerformLayout()
-
-	self:SetSize( ScrW(), ScrH() )
-
-	if ( IsValid( self.Web ) ) then
-		self.Web:SetPos( 0, 0 )
-		self.Web:SetSize( ScrW(), ScrH() )
-	end
-
-	local load = GModMenu.Theme.Loading
-	local edge = math.min( load.Edge, math.floor( ScrW() / 4 ) )
-	local width = math.min( load.Width, ScrW() - edge * 2 )
-	local height = math.min( load.Height, ScrH() - edge * 2 )
-
-	self.Card:SetPos( edge, edge )
-	self.Card:SetSize( math.max( 320, width ), math.max( 180, height ) )
-
-end
-
-function PANEL:SetMap( name )
-
-	self.MapName = Normalize( name )
-	self.IconMaterial = nil
-
-	if ( self.MapName != "" ) then
-		local mat = GModMenu.Assets.GetMaterial( "maps/thumb/" .. self.MapName .. ".png" )
-		if ( GModMenu.Assets.IsMaterialReady( mat ) ) then self.IconMaterial = mat end
-	end
-end
-
-function PANEL:Paint( w, h )
-
-	surface.SetDrawColor( GModMenu.Theme.Colors.Paper )
-	surface.DrawRect( 0, 0, w, h )
-
-end
-
-function PANEL:ClearURL()
-
-	if ( IsValid( self.Web ) ) then self.Web:Remove() end
-	self.Web = nil
-	self.WebURL = nil
-	self.WebReady = false
-	self.OldStatus = nil
-	self.NumDownloadables = 0
-	self.Card:SetVisible( true )
-
-end
-
-function PANEL:ShowURL( url, force )
-
-	url = Normalize( url )
-	if ( string.len( url ) < 6 ) then return end
-
-	if ( IsValid( self.Web ) && !force && self.WebURL == url && self.Web:IsVisible() ) then return end
-
-	self:ClearURL()
-	self.ServerURL = url
-	self.WebURL = url
-
-	self.Web = vgui.Create( "HTML", self )
-	self.Web:SetZPos( 20 )
-	self.Web:SetMouseInputEnabled( false )
-	self.Web:SetKeyboardInputEnabled( false )
-	self.Web.OnDocumentReady = function( web )
-
-		if ( self.Web != web ) then return end
-		self.WebReady = true
-		self.DetailsSent = false
-		self.OldStatus = nil
-		self.NumDownloadables = 0
-
-	end
-
-	self:PerformLayout()
-	self.Web:OpenURL( CacheBust( url ) )
-	self.Web:SetVisible( true )
-
-	self.Card:SetVisible( false )
-
-	self:SetVisible( true )
-	self:MoveToFront()
-
-end
-
-function PANEL:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers, steamID, gamemode )
-
-	self.ServerName = Normalize( serverName )
-	self.ServerURL = Normalize( serverURL )
-	self.VisiblePlayers = tonumber( visiblePlayers ) or maxPlayers
-	self.SteamID = Normalize( steamID )
-	self.DetailsSent = false
-	self.ServerMap = Normalize( mapName )
-	if ( self.ServerMap == "" ) then self.ServerMap = self.MapName end
-
-	if ( self.ServerMap != "" ) then self:SetMap( self.ServerMap ) end
-
-	self.Gamemode = Normalize( gamemode )
-	self.NiceGamemode = self.Gamemode
-
-	for _, entry in pairs( engine.GetGamemodes() ) do
-		if ( self.Gamemode == entry.name ) then
-			self.NiceGamemode = entry.title or entry.name
-			break
-		end
-	end
+	return ( value:gsub( "\\", "/" ):gsub( "%.bz2", "" ):gsub( "%.ztmp", "" ) )
 
 end
 
@@ -239,28 +14,133 @@ local function CallLoadingPage( web, method, ... )
 
 end
 
-local function NormalizeDownload( value )
+function PANEL:Init()
 
-	return ( value:gsub( "\\", "/" ):gsub( "%.bz2", "" ):gsub( "%.ztmp", "" ) )
+	self:SetSize( ScrW(), ScrH() )
+	self:SetZPos( 2000 )
+	self:SetMouseInputEnabled( false )
+	self:SetKeyboardInputEnabled( false )
+	self:SetVisible( false )
 
 end
 
-function PANEL:CheckForStatusChanges()
+function PANEL:OnScreenSizeChanged()
 
-	local status = GetLoadStatus()
-	if ( !status || self.OldStatus == status ) then return end
-	self.OldStatus = status
+	self:SetSize( ScrW(), ScrH() )
 
-	status = NormalizeDownload( string.Trim( status ) )
-	local filename = status:match( "%w+/%w+ %- (.+) is downloading" )
-		or status:match( "Downloading '(.+)' via Workshop$" )
-		or status:match( "Downloading (.+)" )
+end
 
-	if ( filename ) then
-		CallLoadingPage( self.Web, "DownloadingFile", filename )
-	else
-		CallLoadingPage( self.Web, "SetStatusChanged", status )
+function PANEL:OnActivate()
+
+	self.CheckedSingleplayer = false
+	self:OnScreenSizeChanged()
+	self:SetVisible( true )
+	self:MoveToFront()
+
+end
+
+function PANEL:OnDeactivate()
+
+	self:ClearURL()
+	self.Details = nil
+	self:SetVisible( false )
+	if ( GModMenu.Pages.GetActiveName() == "newgame" ) then GModMenu.Pages.Show( "main" ) end
+	system.FlashWindow()
+
+end
+
+local function LayoutDetails( details, w, h )
+
+	local t = GModMenu.Theme
+	local pad = t.Loading.Pad
+	local size = math.Clamp( math.floor( h / 6 ), 84, t.Loading.Preview )
+	local x = pad + size + t.NewGame.Pad
+	local width = math.Clamp( w - x - pad, 0, 720 )
+	local font = size < 110 && t.Fonts.Title || t.Fonts.Tab
+
+	details.width, details.height = w, h
+	details.size, details.x, details.font = size, x, font
+	surface.SetFont( font )
+	local _, textH = surface.GetTextSize( "Wg" )
+	local server = details.server != "" && details.server || "Garry's Mod"
+	details.lines = {}
+	for i, text in ipairs( { server, details.map, details.modeTitle } ) do
+		details.lines[ i ] = {
+			y = math.floor( pad + ( i - 0.5 ) * size / 3 - textH / 2 ),
+			text = GModMenu.Layout.TruncateText( text, font, width )
+		}
 	end
+
+end
+
+local function DrawDetails( details, w, h )
+
+	if ( details.width != w || details.height != h ) then LayoutDetails( details, w, h ) end
+	local pad = GModMenu.Theme.Loading.Pad
+	GModMenu.Assets.DrawPreview( details.preview, pad, pad, details.size )
+
+	surface.SetFont( details.font )
+	surface.SetTextColor( 255, 255, 255, 255 )
+	for _, line in ipairs( details.lines ) do
+		surface.SetTextPos( details.x, line.y )
+		surface.DrawText( line.text )
+	end
+
+end
+
+function PANEL:Paint( w, h )
+
+	local t = GModMenu.Theme
+	local root = GModMenu.Context.Root
+	if ( !self.WebReady && IsValid( root ) && IsValid( root.Background ) ) then
+		root.Background:DrawBackground( w, h, true )
+	else
+		surface.SetDrawColor( t.Colors.Ink )
+		surface.DrawRect( 0, 0, w, h )
+	end
+	if ( self.WebReady ) then return end
+	if ( self.Details ) then DrawDetails( self.Details, w, h ) end
+
+end
+
+function PANEL:ClearURL()
+
+	if ( IsValid( self.Web ) ) then self.Web:Remove() end
+	self.Web = nil
+	self.WebReady = false
+	self.DetailsSent = false
+	self.LastStatus = nil
+	self.NumDownloadables = 0
+
+end
+
+function PANEL:ShowURL( url, force )
+
+	if ( !url || #url < 6 ) then return end
+	if ( IsValid( self.Web ) && !force ) then return end
+	self:ClearURL()
+	if ( url:match( "^https?://" ) ) then
+		local separator = string.find( url, "?", 1, true ) && "&" || "?"
+		url = url .. separator .. "reload=" .. os.time()
+	end
+
+	local web = vgui.Create( "HTML", self )
+	self.Web = web
+	web:Dock( FILL )
+	web:SetMouseInputEnabled( false )
+	web:SetKeyboardInputEnabled( false )
+	web:SetAlpha( 0 )
+	web.OnDocumentReady = function( panel )
+
+		if ( self.Web != panel ) then return end
+		panel:SetAlpha( 255 )
+		self.WebReady = true
+		self.DetailsSent = false
+		self.LastStatus = nil
+		self.NumDownloadables = 0
+
+	end
+	web:OpenURL( url )
 
 end
 
@@ -268,7 +148,6 @@ function PANEL:CheckDownloadTables()
 
 	local count = NumDownloadables()
 	if ( !count || count == self.NumDownloadables ) then return end
-
 	local files = GetDownloadables()
 	if ( !files ) then return end
 	self.NumDownloadables = count
@@ -287,78 +166,41 @@ end
 
 function PANEL:UpdateLoadingPage()
 
-	if ( !self.WebReady || self.Web:IsLoading() ) then return end
+	local web, details = self.Web, self.Details
+	if ( !details || !self.WebReady || !IsValid( web ) || web:IsLoading() ) then return end
 
 	if ( !self.DetailsSent ) then
-		CallLoadingPage( self.Web, "GameDetails", self.ServerName, self.ServerURL, self.ServerMap,
-			self.VisiblePlayers, self.SteamID, self.Gamemode, GetConVarNumber( "snd_musicvolume" ),
-			GetConVarString( "gmod_language" ), self.NiceGamemode )
+		CallLoadingPage( web, "GameDetails", details.server, details.url, details.map, details.players,
+			details.steamID, details.mode, GetConVarNumber( "snd_musicvolume" ), GetConVarString( "gmod_language" ), details.modeTitle )
 		self.DetailsSent = true
 	end
 
-	self:CheckForStatusChanges()
+	local status = GetLoadStatus()
+	if ( status && status != self.LastStatus ) then
+		self.LastStatus = status
+		status = NormalizeDownload( string.Trim( status ) )
+		local filename = status:match( "%w+/%w+ %- (.+) is downloading" )
+			or status:match( "Downloading '(.+)' via Workshop$" )
+			or status:match( "Downloading (.+)" )
+		if ( filename ) then
+			CallLoadingPage( web, "DownloadingFile", filename )
+		else
+			CallLoadingPage( web, "SetStatusChanged", status )
+		end
+	end
 	self:CheckDownloadTables()
-
-end
-
-function PANEL:OnActivate()
-
-	self.Active = true
-	self.CheckedSingleplayer = false
-	self:SetSize( ScrW(), ScrH() )
-
-	if ( !IsValid( self.Web ) || !self.Web:IsVisible() ) then
-		self.Card:SetVisible( true )
-	end
-
-	self:SetVisible( true )
-	self:MoveToFront()
-
-end
-
-function PANEL:OnDeactivate()
-
-	self.Active = false
-
-	self:ClearURL()
-
-	if ( GModMenu.Pages.GetActiveName() == "newgame" ) then
-		GModMenu.Pages.Show( "main" )
-	end
-
-	self:SetVisible( false )
-	system.FlashWindow()
-
-end
-
-function PANEL:OnScreenSizeChanged()
-
-	self:SetSize( ScrW(), ScrH() )
-	self:InvalidateLayout( true )
 
 end
 
 function PANEL:Think()
 
-	if ( !self.Active && !self:IsVisible() ) then return end
-
-	local sw, sh = ScrW(), ScrH()
-	if ( sw != self.LastScreenW || sh != self.LastScreenH ) then
-		self.LastScreenW = sw
-		self.LastScreenH = sh
-		self:OnScreenSizeChanged()
+	if ( !self.CheckedSingleplayer && IsHostingGame() ) then
+		local map = string.StripExtension( GetConVarString( "host_map" ) )
+		GameDetails( GetConVarString( "hostname" ), "", map, 1, 1, "", GetConVarString( "gamemode" ) )
+		self.CheckedSingleplayer = true
 	end
 
-	if ( IsValid( self.Web ) && self.Web:IsVisible() ) then
-		self:UpdateLoadingPage()
-	end
-
-	if ( self.CheckedSingleplayer || !IsHostingGame() ) then return end
-
-	local map = GetConVarString( "host_map" )
-	map = string.StripExtension( map )
-	GameDetails( GetConVarString( "hostname" ), "", map, 1, 1, "", GetConVarString( "gamemode" ) )
-	self.CheckedSingleplayer = true
+	if ( self.WebReady ) then self:UpdateLoadingPage() end
 
 end
 
@@ -386,51 +228,49 @@ end
 function GameDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers, steamID, gamemode )
 
 	if ( engine.IsPlayingDemo && engine.IsPlayingDemo() ) then return end
-
 	if ( !gamemode || gamemode == "" ) then gamemode = engine.ActiveGamemode() end
 
-	serverURL = Normalize( serverURL )
-	serverURL = serverURL:Replace( "%s", Normalize( steamID ) )
-	serverURL = serverURL:Replace( "%m", Normalize( mapName ) )
-
 	local panel = GetPanel()
+	local map = tostring( mapName or "" )
+	if ( map == "" && panel.Details ) then map = panel.Details.map end
+	local server = tostring( serverName or "" )
+	local id = tostring( steamID or "" )
+	local url = tostring( serverURL or "" ):Replace( "%s", id ):Replace( "%m", map )
+	local modeTitle = gamemode
+	for _, entry in pairs( engine.GetGamemodes() ) do
+		if ( entry.name != gamemode ) then continue end
+		modeTitle = entry.title or gamemode
+		break
+	end
+
+	local multiplayer = ( tonumber( maxPlayers ) or 1 ) > 1
+	local preview = map != "" && GModMenu.Assets.GetMaterial( "maps/thumb/" .. map .. ".png" )
+	if ( !GModMenu.Assets.IsMaterialReady( preview ) ) then preview = GModMenu.Assets.GetGamemodeIcon( gamemode ) end
+	panel.Details = {
+		server = server,
+		map = map,
+		url = url,
+		players = tonumber( visiblePlayers ) or maxPlayers or 1,
+		steamID = id,
+		mode = gamemode,
+		modeTitle = modeTitle,
+		preview = preview
+	}
+
 	local cvar = GetConVar( "cl_enable_loadingurl" )
-	if ( maxPlayers > 1 && IsCustomURL( serverURL ) && ( !cvar || cvar:GetBool() ) ) then
-		panel:ShowURL( serverURL, true )
+	if ( multiplayer && ( url:match( "^https?://" ) || url:match( "^asset://" ) ) && ( !cvar || cvar:GetBool() ) ) then
+		panel:ShowURL( url, true )
 	else
 		panel:ClearURL()
 	end
-
-	panel:ApplyDetails( serverName, serverURL, mapName, maxPlayers, visiblePlayers, steamID, gamemode )
 	panel:SetVisible( true )
 	panel:MoveToFront()
-
-end
-
-function Loading.Prepare( mapName, maxPlayers )
-
-	local hostname = NewGame.Settings.hostname
-	if ( hostname == "" ) then hostname = "Garry's Mod" end
-
-	local players = maxPlayers or NewGame.MaxPlayers
-	local panel = GetPanel()
-	panel:ClearURL()
-
-	panel:SetMap( mapName )
-	panel:ApplyDetails( hostname, "", panel.MapName, players, 1, "", engine.ActiveGamemode() )
-	panel.Active = true
-	panel:SetSize( ScrW(), ScrH() )
-	panel:SetVisible( true )
-	panel:MoveToFront()
-
-	return panel
 
 end
 
 hook.Add( "StartGame", "GModMenuLoadingPrepare", function()
 
-	Loading.Prepare( NewGame.Map, NewGame.MaxPlayers )
+	local game = GModMenu.Store.NewGame
+	GameDetails( game.Settings.hostname, "", game.Map, game.MaxPlayers, 1, "", engine.ActiveGamemode() )
 
 end )
-
-GModMenu.Loading = Loading

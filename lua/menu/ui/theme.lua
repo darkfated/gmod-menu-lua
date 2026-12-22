@@ -232,19 +232,9 @@ Theme.News = {
 	ActionsGap = Theme.Spacing.M
 }
 
-local LOADING_ICON = math.floor( ( Theme.Icons.Gamemode * 4 + Theme.Spacing.M * 4 ) * 1.25 )
-
 Theme.Loading = {
-	Fill = Theme.NewGame.MapRowFill,
-	Text = Theme.NewGame.Text,
-	Label = Theme.NewGame.Label,
-	Placeholder = Theme.NewGame.Placeholder,
-	Edge = Theme.Nav.Edge * 2,
-	Pad = Theme.Nav.Edge * 2,
-	Gap = Theme.Nav.Edge * 2,
-	Icon = LOADING_ICON,
-	Width = Theme.News.WidthMax,
-	Height = LOADING_ICON + Theme.Nav.Edge * 4
+	Pad = 20,
+	Preview = 128
 }
 
 Theme.Version = {
