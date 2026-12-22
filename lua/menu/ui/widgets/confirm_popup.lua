@@ -7,7 +7,7 @@ function POPUP:Init()
 	local ng = t.NewGame
 
 	self.ContentPadding = t.Spacing.M * 2
-	self:SetWide( t.Addons.ConfirmWidth )
+	self:SetWide( t.Popups.ConfirmWidth )
 	self:SetZPos( 1000 )
 	self.OnConfirm = nil
 
@@ -27,11 +27,9 @@ function POPUP:Init()
 	self.Confirm = vgui.Create( "GModMenuButton", self )
 	self.Confirm:UsePrimaryStyle( true )
 	self.Confirm:SetFont( ng.ControlFont )
-	self.Confirm:BindLocalizationKey( "addons.confirm" )
 	self.Confirm.Action = function()
 
 		local callback = self.OnConfirm
-		self.OnConfirm = nil
 		self:Close()
 		if ( callback ) then callback() end
 
@@ -43,22 +41,27 @@ function POPUP:Init()
 	self.Cancel:BindLocalizationKey( "addons.cancel" )
 	self.Cancel.Action = function()
 
-		self.OnConfirm = nil
 		self:Close()
 
 	end
 
-	self:RefreshContent()
-
 end
 
-function POPUP:SetRequest( title, message, confirmText, callback )
+function POPUP:Open( title, message, confirmText, callback )
 
 	self.Title:SetText( title or "" )
 	self.Message:SetText( message or "" )
 	self.Confirm:SetButtonText( confirmText or language.GetPhrase( "addons.confirm" ) )
 	self.OnConfirm = callback
-	self:RefreshContent()
+	self.BaseClass.Open( self )
+	self:RequestFocus()
+
+end
+
+function POPUP:Close()
+
+	self.OnConfirm = nil
+	self.BaseClass.Close( self )
 
 end
 
@@ -100,10 +103,7 @@ end
 
 function POPUP:OnKeyCodePressed( key )
 
-	if ( key == KEY_ESCAPE ) then
-		self.OnConfirm = nil
-		self:Close()
-	end
+	if ( key == KEY_ESCAPE ) then self:Close() end
 
 end
 

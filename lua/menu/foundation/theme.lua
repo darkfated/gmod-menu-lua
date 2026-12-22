@@ -47,6 +47,7 @@ Theme.Rail = {
 
 Theme.Popups = {
 	Width = 272,
+	ConfirmWidth = 360,
 	GamesWidth = 320,
 	KinectWidth = 272,
 	AnchorGap = 12,
@@ -193,8 +194,7 @@ Theme.Addons = {
 	StatusOff = Color( 208, 64, 64, 210 ),
 	StatusNeutral = Color( 104, 112, 122, 210 ),
 	DetailsPreview = 168,
-	DetailsPad = Theme.Spacing.M * 2,
-	ConfirmWidth = 360
+	DetailsPad = Theme.Spacing.M * 2
 }
 
 function Theme.GetTileGeometry( w, h )

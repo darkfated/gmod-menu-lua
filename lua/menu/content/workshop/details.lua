@@ -115,10 +115,7 @@ function GModMenuCreateWorkshopDetails( config )
 		local record = self.Record
 		if ( !record || !record.localFile ) then return end
 
-		local popup = GModMenuContext.GetPopup( config.confirmPopup )
-		if ( !IsValid( popup ) ) then return end
-
-		popup:SetRequest(
+		GModMenuContext.Confirm(
 			record.title,
 			language.GetPhrase( "addons.cannotundo" ),
 			config.deleteText,
@@ -128,7 +125,6 @@ function GModMenuCreateWorkshopDetails( config )
 
 			end
 		)
-		popup:Open()
 
 	end
 

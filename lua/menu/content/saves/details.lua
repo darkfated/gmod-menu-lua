@@ -13,7 +13,6 @@ GModMenuCreateWorkshopDetails( {
 	setMethod = "SetSave",
 	kind = "saves",
 	browser = GModMenuSavesBrowser,
-	confirmPopup = "saveConfirm",
 	primaryText = "Load save",
 	primaryPrimary = true,
 	deleteText = "Delete save",

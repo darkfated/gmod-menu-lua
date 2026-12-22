@@ -3,7 +3,6 @@ GModMenuCreateWorkshopDetails( {
 	setMethod = "SetDupe",
 	kind = "dupes",
 	browser = GModMenuDupesBrowser,
-	confirmPopup = "dupeConfirm",
 	primaryText = "Deploy dupe",
 	deleteText = "Delete dupe",
 	publishText = "Publish dupe",

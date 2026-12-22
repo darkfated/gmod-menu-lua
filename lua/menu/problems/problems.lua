@@ -151,10 +151,9 @@ local pendingUnsubscribes = {}
 
 local function ConfirmUnsubscribe( problemID, title, wsid )
 
-	local popup = GModMenuContext.GetPopup( "addonsconfirm" )
-	if ( !IsValid( popup ) || IsInGame() ) then return end
+	if ( IsInGame() ) then return end
 
-	popup:SetRequest( title, language.GetPhrase( "addons.cannotundo" ), "Unsubscribe", function()
+	GModMenuContext.Confirm( title, language.GetPhrase( "addons.cannotundo" ), "Unsubscribe", function()
 
 		if ( IsInGame() || !Problems[ problemID ] ) then return end
 
@@ -164,7 +163,6 @@ local function ConfirmUnsubscribe( problemID, title, wsid )
 		steamworks.ApplyAddons()
 
 	end )
-	popup:Open()
 
 end
 

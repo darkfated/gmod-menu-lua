@@ -34,9 +34,7 @@ function PANEL:Init()
 		kinect = vgui.Create( "GModMenuKinectPopup", self ),
 		filters = vgui.Create( "GModMenuServerFiltersPopup", self ),
 		regions = vgui.Create( "GModMenuServerRegionsPopup", self ),
-		addonsconfirm = vgui.Create( "GModMenuConfirmPopup", self ),
-		dupeConfirm = vgui.Create( "GModMenuConfirmPopup", self ),
-		saveConfirm = vgui.Create( "GModMenuConfirmPopup", self )
+		confirm = vgui.Create( "GModMenuConfirmPopup", self )
 	}
 
 	GModMenuEvents.Listen( "ScreenResized", self, self.ApplyScreenSize )

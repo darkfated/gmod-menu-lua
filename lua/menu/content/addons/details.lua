@@ -144,10 +144,7 @@ function PANEL:ConfirmRemove()
 	local addon = self.Record
 	if ( !addon || addon.localFile ) then return end
 
-	local popup = GModMenuContext.GetPopup( "addonsconfirm" )
-	if ( !IsValid( popup ) ) then return end
-
-	popup:SetRequest(
+	GModMenuContext.Confirm(
 		addon.title,
 		language.GetPhrase( "addons.cannotundo" ),
 		RemoveLabel( addon ),
@@ -157,7 +154,6 @@ function PANEL:ConfirmRemove()
 
 		end
 	)
-	popup:Open()
 
 end
 

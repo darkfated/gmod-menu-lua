@@ -8,6 +8,13 @@ function Context.GetPopup( name )
 
 end
 
+function Context.Confirm( title, message, confirmText, callback )
+
+	local popup = Context.GetPopup( "confirm" )
+	if ( IsValid( popup ) ) then popup:Open( title, message, confirmText, callback ) end
+
+end
+
 function Context.SetActivePopup( popup )
 
 	local previous = Context.ActivePopup

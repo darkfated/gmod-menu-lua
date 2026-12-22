@@ -20,17 +20,13 @@ local function RequestLoad( path, map )
 	if ( map != "" && !string.StartsWith( path, "content/4000" ) ) then
 		local current = game.GetMap()
 		if ( current != "" && map != current ) then
-			local popup = GModMenuContext.GetPopup( "saveConfirm" )
-			if ( IsValid( popup ) ) then
-				popup:SetRequest(
-					language.GetPhrase( "saves.confirm_load_title" ),
-					string.format( language.GetPhrase( "saves.mapchange_message" ), map ),
-					language.GetPhrase( "saves.dialog_load" ),
-					function() ws_save:Load( path ) end
-				)
-				popup:Open()
-				return
-			end
+			GModMenuContext.Confirm(
+				language.GetPhrase( "saves.confirm_load_title" ),
+				string.format( language.GetPhrase( "saves.mapchange_message" ), map ),
+				language.GetPhrase( "saves.dialog_load" ),
+				function() ws_save:Load( path ) end
+			)
+			return
 		end
 	end
 
