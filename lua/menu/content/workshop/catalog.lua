@@ -1,5 +1,6 @@
 local function RegisterWorkshopCatalog( config )
 
+	local State = config.browser.State
 	local TILE = {}
 
 	function TILE:Init()
@@ -169,19 +170,19 @@ local function RegisterWorkshopCatalog( config )
 		config.browser.SetPageSize( capacity )
 
 		local list = config.browser.GetVisible()
-		local total = GModMenuStore[ config.totalKey ]
-		self:SetHeaderText( language.GetPhrase( config.langPrefix .. "." .. GModMenuStore[ config.categoryKey ] ) )
+		local total = State.Total
+		self:SetHeaderText( language.GetPhrase( config.langPrefix .. "." .. State.Category ) )
 		self:SetHeaderBadge( total .. " " .. language.GetPhrase( config.langPrefix ) )
 
 		if ( #list == 0 ) then
-			local disabled = config.browser.WorkshopDisabled() && GModMenuStore[ config.categoryKey ] != "local"
+			local disabled = config.browser.WorkshopDisabled() && State.Category != "local"
 			local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
 			empty:SetSize( available, math.min( ng.MapRowHeight, availableH ) )
 			empty:SetPos( pad, 0 )
 			empty.Paint = function( _, w, h )
 
 				local key = config.langPrefix .. ".none"
-				if ( GModMenuStore[ config.loadingKey ] ) then
+				if ( State.Loading ) then
 					key = config.langPrefix .. ".loading"
 				elseif ( disabled ) then
 					key = "ugc.disabled"
@@ -207,7 +208,7 @@ local function RegisterWorkshopCatalog( config )
 			local tile = vgui.Create( config.tileClass, self.Scroll:GetCanvas() )
 			tile:SetSize( tileW, tileH )
 			tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
-			tile:SetItem( item, item.id == GModMenuStore[ config.selectedKey ] )
+			tile:SetItem( item, item.id == State.Selected )
 			tile.OnSelect = function( selectedId )
 
 				self.OnSelect( selectedId )
@@ -241,7 +242,7 @@ local function RegisterWorkshopCatalog( config )
 	function PANEL:RefreshSelection()
 
 		for id, tile in ipairs( self.Tiles ) do
-			if ( IsValid( tile ) && tile.Item ) then tile.Selected = tile.Item.id == GModMenuStore[ config.selectedKey ] end
+			if ( IsValid( tile ) && tile.Item ) then tile.Selected = tile.Item.id == State.Selected end
 		end
 
 	end
@@ -270,10 +271,6 @@ RegisterWorkshopCatalog( {
 	tileClass = "GModMenuDupesTile",
 	catalogClass = "GModMenuDupesCatalog",
 	browser = GModMenuDupesBrowser,
-	selectedKey = "DupeSelected",
-	categoryKey = "DupeCategory",
-	totalKey = "DupeTotal",
-	loadingKey = "DupeLoading",
 	langPrefix = "dupes"
 } )
 
@@ -283,9 +280,5 @@ RegisterWorkshopCatalog( {
 	tileClass = "GModMenuSavesTile",
 	catalogClass = "GModMenuSavesCatalog",
 	browser = GModMenuSavesBrowser,
-	selectedKey = "SaveSelected",
-	categoryKey = "SaveCategory",
-	totalKey = "SaveTotal",
-	loadingKey = "SaveLoading",
 	langPrefix = "saves"
 } )

@@ -8,7 +8,6 @@ local subCategories = {
 }
 
 local PANEL = GModMenuCreateListPage( {
-	eventPrefix = "Save",
 	navItems = {
 		{ key = "saves.local", value = "local" },
 		{ key = "saves.subscribed_ugc", value = "subscribed_ugc", subItems = subCategories },
@@ -26,20 +25,6 @@ local PANEL = GModMenuCreateListPage( {
 	catalogRole = "SaveCatalog",
 	detailsRole = "SaveDetails",
 	browser = GModMenuSavesBrowser,
-	getVisible = GModMenuSavesBrowser.GetVisible,
-	getCategory = function() return GModMenuStore.SaveCategory end,
-	setCategory = GModMenuSavesBrowser.SetCategory,
-	getTag = function() return GModMenuStore.SaveTag end,
-	setTag = GModMenuSavesBrowser.SetTag,
-	getSelected = function() return GModMenuStore.SaveSelected end,
-	setSelected = GModMenuStore.SetSelectedSave,
-	onSelectSubNav = function( item, sub )
-
-		GModMenuStore.SetSaveCategoryAndTag( item.value, sub.value )
-		GModMenuStore.SetSelectedSave( nil )
-		GModMenuSavesBrowser.Refresh()
-
-	end,
 	setDetails = function( panel, save ) panel:SetSave( save ) end,
 	onStart = function( id ) GModMenuSavesBrowser.Load( id ) end,
 	onChanged = true,

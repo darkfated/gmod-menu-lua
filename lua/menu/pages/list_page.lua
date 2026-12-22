@@ -1,6 +1,7 @@
 
 local function CreateListPage( config )
 
+	local State = config.browser.State
 	local PANEL = {}
 
 	function PANEL:Init()
@@ -8,7 +9,6 @@ local function CreateListPage( config )
 		self:SetMouseInputEnabled( true )
 		self.DetailOpen = false
 		self.LastCategory = ""
-		self.LastSelected = ""
 		self.LastTag = ""
 
 		self.Rail = vgui.Create( "GModMenuNavRail", self )
@@ -22,7 +22,7 @@ local function CreateListPage( config )
 
 		self.Catalog.OnSelect = function( id )
 
-			config.setSelected( id )
+			State.SetSelected( id )
 			self:OpenDetails()
 
 		end
@@ -39,13 +39,11 @@ local function CreateListPage( config )
 			end
 		end
 
-		self:BuildNav()
-
 		if ( config.refreshOnInit ) then
 			config.browser.Refresh()
 		end
 
-		local prefix = config.eventPrefix
+		local prefix = State.EventPrefix
 		GModMenuEvents.Listen( prefix .. "sChanged", self, self.RefreshFromStore )
 		GModMenuEvents.Listen( prefix .. "ViewChanged", self, self.RefreshFromStore )
 		GModMenuEvents.Listen( prefix .. "SelectionChanged", self, self.RefreshSelection )
@@ -58,8 +56,8 @@ local function CreateListPage( config )
 
 	function PANEL:GetNavActiveValue()
 
-		if ( config.getActiveNavValue ) then return config.getActiveNavValue() end
-		return config.getCategory()
+		if ( State.Tag && State.Tag != "" ) then return State.Category .. "::" .. State.Tag end
+		return State.Category
 
 	end
 
@@ -68,17 +66,13 @@ local function CreateListPage( config )
 		self.Rail:ClearItems()
 
 		local active = self:GetNavActiveValue()
-		local activeCategory = config.getCategory()
+		local activeCategory = State.Category
 
 		for id, item in ipairs( config.navItems ) do
 			local value = item.value
 			local navItem = self.Rail:AddItem( item.key, value, function()
 
-				if ( config.onSelectNav ) then
-					config.onSelectNav( item )
-				else
-					config.setCategory( item.value )
-				end
+				config.browser.SetCategory( item.value )
 
 			end )
 			navItem.Active = value == active || value == activeCategory
@@ -88,12 +82,7 @@ local function CreateListPage( config )
 					local subValue = item.value .. "::" .. sub.value
 					local subItem = self.Rail:AddItem( sub.key, subValue, function()
 
-						if ( config.onSelectSubNav ) then
-							config.onSelectSubNav( item, sub )
-						elseif ( config.setTag ) then
-							if ( config.getCategory() != item.value ) then config.setCategory( item.value ) end
-							config.setTag( sub.value )
-						end
+						config.browser.SetCategory( item.value, sub.value )
 
 					end, GModMenuTheme.Spacing.M * 2 )
 					subItem.Active = subValue == active
@@ -137,26 +126,22 @@ local function CreateListPage( config )
 
 	function PANEL:RefreshFromStore()
 
-		local category = config.getCategory()
-		local selected = config.getSelected()
-		local tag = config.getTag and config.getTag() or ""
+		local category = State.Category
+		local selected = State.Selected
+		local tag = State.Tag or ""
 		if ( category != self.LastCategory ) then self.DetailOpen = false end
 		if ( category != self.LastCategory || tag != self.LastTag ) then
 			self.LastCategory = category
 			self.LastTag = tag
 			self:BuildNav()
-		else
-			self.LastCategory = category
-			self.LastTag = tag
 		end
-		self.LastSelected = selected
-		self.Rail:SetActive( ( tag != "" ) && ( category .. "::" .. tag ) || category )
+		self.Rail:SetActive( self:GetNavActiveValue() )
 		for _, item in ipairs( self.Rail.Items ) do
 			if ( item.Value == category ) then item.Active = true end
 		end
 		self:RefreshBackButton()
 
-		local visible = config.getVisible()
+		local visible = config.browser.GetVisible()
 		local selectedItem = config.browser.Find( selected )
 		local inView = false
 
@@ -170,7 +155,7 @@ local function CreateListPage( config )
 		if ( !inView ) then
 			selectedItem = visible[ 1 ]
 			if ( ( selectedItem && selectedItem.id ) != selected ) then
-				config.setSelected( selectedItem && selectedItem.id )
+				State.SetSelected( selectedItem && selectedItem.id )
 			end
 		end
 
@@ -183,7 +168,7 @@ local function CreateListPage( config )
 	function PANEL:RefreshSelection()
 
 		self.Catalog:RefreshSelection()
-		config.setDetails( self.Details, config.browser.Find( config.getSelected() ) )
+		config.setDetails( self.Details, config.browser.Find( State.Selected ) )
 
 	end
 
@@ -197,9 +182,8 @@ local function CreateListPage( config )
 	function PANEL:RefreshLocalization()
 
 		self:BuildNav()
-		local category = config.getCategory()
-		local tag = config.getTag and config.getTag() or ""
-		self.Rail:SetActive( ( tag != "" ) && ( category .. "::" .. tag ) || category )
+		local category = State.Category
+		self.Rail:SetActive( self:GetNavActiveValue() )
 		for _, item in ipairs( self.Rail.Items ) do
 			if ( item.Value == category ) then item.Active = true end
 		end

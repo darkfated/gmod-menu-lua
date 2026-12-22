@@ -11,9 +11,8 @@ local CATEGORY_INFO = {
 
 local function CreateBrowser( config )
 
-	local Browser = {}
-	local prefix = config.prefix
-	local listField = config.listField
+	local State = config.state
+	local Browser = { State = State }
 
 	local localItems = {}
 	local subscribedItems = {}
@@ -32,24 +31,6 @@ local function CreateBrowser( config )
 
 	local BuildList
 	local QueueBuildList
-
-	local function Get( name )
-
-		return GModMenuStore[ prefix .. name ]
-
-	end
-
-	local function Set( name, ... )
-
-		GModMenuStore[ "Set" .. prefix .. name ]( ... )
-
-	end
-
-	local function SetSelected( value )
-
-		GModMenuStore[ "SetSelected" .. prefix ]( value )
-
-	end
 
 	local function NormalizeId( value )
 
@@ -89,7 +70,7 @@ local function CreateBrowser( config )
 
 	local function StopLoading()
 
-		if ( Get( "Loading" ) ) then Set( "Loading", false ) end
+		if ( State.Loading ) then State.SetLoading( false ) end
 
 	end
 
@@ -98,7 +79,7 @@ local function CreateBrowser( config )
 		if ( buildQueued ) then return end
 		buildQueued = true
 
-		timer.Create( "GModMenuWorkshopBuild_" .. prefix, 0.1, 1, function()
+		timer.Create( "GModMenuWorkshopBuild_" .. State.EventPrefix, 0.1, 1, function()
 
 			buildQueued = false
 			BuildList()
@@ -147,7 +128,7 @@ local function CreateBrowser( config )
 				end
 
 				icons[ wsid ] = mat
-				GModMenuEvents.Broadcast( config.iconEvent, wsid )
+				GModMenuEvents.Broadcast( State.EventPrefix .. "IconChanged", wsid )
 				FinishPreviewLoad( wsid, "ready" )
 
 			end )
@@ -350,10 +331,10 @@ local function CreateBrowser( config )
 
 	BuildList = function()
 
-		local category = Get( "Category" )
-		local tag = Get( "Tag" ) or ""
-		local page = Get( "Page" )
-		local size = Get( "PageSize" )
+		local category = State.Category
+		local tag = State.Tag
+		local page = State.Page
+		local size = State.PageSize
 		local source
 		local total
 		local items = {}
@@ -389,9 +370,9 @@ local function CreateBrowser( config )
 			end
 		end
 
-		GModMenuStore[ "Set" .. listField ]( items, total )
+		State.SetList( items, total )
 
-		local selected = Get( "Selected" )
+		local selected = State.Selected
 		if ( selected ) then
 			local found = false
 			for _, item in ipairs( items ) do
@@ -400,7 +381,7 @@ local function CreateBrowser( config )
 					break
 				end
 			end
-			if ( !found ) then SetSelected( nil ) end
+			if ( !found ) then State.SetSelected( nil ) end
 		end
 
 	end
@@ -414,9 +395,9 @@ local function CreateBrowser( config )
 			return
 		end
 
-		local tag = Get( "Tag" ) or ""
-		local page = Get( "Page" )
-		local size = Get( "PageSize" )
+		local tag = State.Tag
+		local page = State.Page
+		local size = State.PageSize
 		local key = ListKey( category, tag, page, size )
 		local totalKey = ListKey( category, tag, "", "" )
 		if ( workshopLists[ key ] ) then
@@ -433,14 +414,14 @@ local function CreateBrowser( config )
 			return
 		end
 
-		Set( "Loading", true )
+		State.SetLoading( true )
 
 		local tags = { config.tag }
 		if ( tag != "" ) then table.insert( tags, tag ) end
 
 		steamworks.GetList( info.type, tags, ( page - 1 ) * size, size, 0, info.userid, function( data )
 
-			local current = Get( "Category" ) == category && Get( "Tag" ) == tag && Get( "Page" ) == page && Get( "PageSize" ) == size
+			local current = State.Category == category && State.Tag == tag && State.Page == page && State.PageSize == size
 			local results = data && data.results || data || {}
 			local keys = ResultKeys( results )
 			local items = {}
@@ -471,7 +452,7 @@ local function CreateBrowser( config )
 		workshopTotals = {}
 		LoadLocal()
 		LoadSubscribed()
-		FetchWorkshopCategory( Get( "Category" ) )
+		FetchWorkshopCategory( State.Category )
 		BuildList()
 
 	end
@@ -479,7 +460,7 @@ local function CreateBrowser( config )
 	function Browser.Find( id )
 
 		if ( !id ) then return end
-		for _, item in ipairs( GModMenuStore[ listField ] ) do
+		for _, item in ipairs( State.List ) do
 			if ( item.id == id ) then return item end
 		end
 
@@ -487,19 +468,19 @@ local function CreateBrowser( config )
 
 	function Browser.GetVisible()
 
-		return GModMenuStore[ listField ]
+		return State.List
 
 	end
 
 	function Browser.GetPage()
 
-		return Get( "Page" )
+		return State.Page
 
 	end
 
 	function Browser.GetTotalPages()
 
-		return PageCount( Get( "Total" ), Get( "PageSize" ) )
+		return PageCount( State.Total, State.PageSize )
 
 	end
 
@@ -508,10 +489,10 @@ local function CreateBrowser( config )
 		local page = math.max( 1, math.floor( tonumber( value ) or 1 ) )
 		local totalPages = Browser.GetTotalPages()
 		if ( totalPages > 0 ) then page = math.min( page, totalPages ) end
-		if ( page == Get( "Page" ) ) then return end
+		if ( page == State.Page ) then return end
 
-		Set( "Page", page )
-		FetchWorkshopCategory( Get( "Category" ) )
+		State.SetPage( page )
+		FetchWorkshopCategory( State.Category )
 		BuildList()
 
 	end
@@ -519,15 +500,15 @@ local function CreateBrowser( config )
 	function Browser.SetPageSize( value )
 
 		local size = math.max( 1, math.floor( tonumber( value ) or 1 ) )
-		if ( size == Get( "PageSize" ) ) then return end
+		if ( size == State.PageSize ) then return end
 
-		Set( "PageSize", size )
+		State.SetPageSize( size )
 		local totalPages = Browser.GetTotalPages()
-		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then
-			Set( "Page", totalPages )
+		if ( totalPages > 0 && State.Page > totalPages ) then
+			State.SetPage( totalPages )
 		end
 
-		FetchWorkshopCategory( Get( "Category" ) )
+		FetchWorkshopCategory( State.Category )
 		BuildList()
 
 	end
@@ -542,23 +523,11 @@ local function CreateBrowser( config )
 
 	end
 
-	function Browser.SetCategory( value )
+	function Browser.SetCategory( category, tag )
 
-		local category = Get( "Category" )
-		local tag = Get( "Tag" ) or ""
-		if ( value == category && tag == "" ) then return end
-		Set( "Category", value )
-		SetSelected( nil )
-		Browser.Refresh()
-
-	end
-
-	function Browser.SetTag( value )
-
-		local tag = value or ""
-		if ( tag == ( Get( "Tag" ) or "" ) ) then return end
-		Set( "Tag", tag )
-		SetSelected( nil )
+		if ( category == State.Category && ( tag or "" ) == State.Tag ) then return end
+		State.SetCategory( category, tag )
+		State.SetSelected( nil )
 		Browser.Refresh()
 
 	end
@@ -573,7 +542,7 @@ local function CreateBrowser( config )
 		Browser.Refresh()
 
 		local totalPages = Browser.GetTotalPages()
-		if ( totalPages > 0 && Get( "Page" ) > totalPages ) then Browser.SetPage( totalPages ) end
+		if ( totalPages > 0 && State.Page > totalPages ) then Browser.SetPage( totalPages ) end
 		return true
 
 	end

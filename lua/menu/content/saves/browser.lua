@@ -39,10 +39,8 @@ local function RequestLoad( path, map )
 end
 
 GModMenuSavesBrowser = GModMenuCreateWorkshopBrowser( {
-	prefix = "Save",
-	listField = "Saves",
+	state = GModMenuStore.Saves,
 	tag = "save",
-	iconEvent = "SaveIconChanged",
 	workshop = ws_save,
 	publishCommand = "save_publish",
 	actionName = "Load",

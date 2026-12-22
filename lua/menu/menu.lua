@@ -8,6 +8,7 @@ include( "foundation/store.lua" )
 include( "content/servers/state.lua" )
 include( "content/addons/state.lua" )
 include( "content/newgame/state.lua" )
+include( "content/workshop/state.lua" )
 
 include( "foundation/theme.lua" )
 include( "foundation/layout.lua" )

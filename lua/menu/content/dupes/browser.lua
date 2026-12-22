@@ -1,9 +1,7 @@
 
 GModMenuDupesBrowser = GModMenuCreateWorkshopBrowser( {
-	prefix = "Dupe",
-	listField = "Dupes",
+	state = GModMenuStore.Dupes,
 	tag = "dupe",
-	iconEvent = "DupeIconChanged",
 	workshop = ws_dupe,
 	publishCommand = "dupe_publish",
 	actionName = "Deploy",

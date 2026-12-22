@@ -1,5 +1,6 @@
 
 local State = {
+	EventPrefix = "Addon",
 	List = {},
 	Category = "subscribed",
 	Search = "",

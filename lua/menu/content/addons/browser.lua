@@ -1,7 +1,7 @@
 
 local Addons = GModMenuStore.Addons
 
-local Browser = {}
+local Browser = { State = Addons }
 
 Browser.Pending = {}
 

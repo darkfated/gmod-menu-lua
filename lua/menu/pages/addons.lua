@@ -1,8 +1,5 @@
 
-local Addons = GModMenuStore.Addons
-
 local PANEL = GModMenuCreateListPage( {
-	eventPrefix = "Addon",
 	navItems = {
 		{ key = "addons.subscribed", value = "subscribed" },
 		{ key = "addons.enabled_only", value = "enabled" },
@@ -15,11 +12,6 @@ local PANEL = GModMenuCreateListPage( {
 	catalogRole = "AddonCatalog",
 	detailsRole = "AddonDetails",
 	browser = GModMenuAddonsBrowser,
-	getVisible = GModMenuAddonsBrowser.GetVisible,
-	getCategory = function() return Addons.Category end,
-	setCategory = GModMenuAddonsBrowser.SetCategory,
-	getSelected = function() return Addons.Selected end,
-	setSelected = Addons.SetSelected,
 	setDetails = function( panel, addon ) panel:SetAddon( addon ) end
 } )
 

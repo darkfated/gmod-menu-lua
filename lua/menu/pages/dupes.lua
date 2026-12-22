@@ -9,7 +9,6 @@ local subCategories = {
 }
 
 local PANEL = GModMenuCreateListPage( {
-	eventPrefix = "Dupe",
 	refreshInGame = true,
 	navItems = {
 		{ key = "dupes.local", value = "local" },
@@ -28,20 +27,6 @@ local PANEL = GModMenuCreateListPage( {
 	catalogRole = "DupeCatalog",
 	detailsRole = "DupeDetails",
 	browser = GModMenuDupesBrowser,
-	getVisible = GModMenuDupesBrowser.GetVisible,
-	getCategory = function() return GModMenuStore.DupeCategory end,
-	setCategory = GModMenuDupesBrowser.SetCategory,
-	getTag = function() return GModMenuStore.DupeTag end,
-	setTag = GModMenuDupesBrowser.SetTag,
-	getSelected = function() return GModMenuStore.DupeSelected end,
-	setSelected = GModMenuStore.SetSelectedDupe,
-	onSelectSubNav = function( item, sub )
-
-		GModMenuStore.SetDupeCategoryAndTag( item.value, sub.value )
-		GModMenuStore.SetSelectedDupe( nil )
-		GModMenuDupesBrowser.Refresh()
-
-	end,
 	setDetails = function( panel, dupe ) panel:SetDupe( dupe ) end,
 	onStart = function( id ) GModMenuDupesBrowser.Deploy( id ) end,
 	onChanged = true,
