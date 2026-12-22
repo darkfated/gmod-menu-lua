@@ -256,8 +256,7 @@ function Layout.GetTileGrid( scroll )
 	local cfg = t.Addons
 	local pad = t.NewGame.Pad
 	local gap = cfg.TileGap
-	local bar = scroll:GetVBar()
-	local available = math.max( 1, scroll:GetWide() - bar:GetWide() - t.ScrollGap - pad * 2 )
+	local available = math.max( 1, scroll:GetListWidth( 0, pad ) )
 	local availableH = math.max( 1, scroll:GetTall() - pad * 2 )
 	local columns = math.max( 1, math.floor( ( available + gap ) / ( cfg.TileMinWidth + gap ) ) )
 	columns = math.min( columns, 16 )
@@ -265,20 +264,26 @@ function Layout.GetTileGrid( scroll )
 	local rows = math.max( 1, math.floor( ( availableH + gap ) / ( tileW + gap ) + 0.5 ) )
 	rows = math.min( rows, 8 )
 	local tileH = math.max( 1, math.floor( ( availableH - gap * ( rows - 1 ) ) / rows ) )
-	local rowW = columns * tileW + gap * ( columns - 1 )
 
 	return {
 		w = tileW,
 		h = tileH,
-		x = pad + math.max( 0, math.floor( ( available - rowW ) / 2 ) ),
 		gap = gap,
-		stepX = tileW + gap,
 		stepY = tileH + gap,
 		available = available,
 		availableH = availableH,
 		columns = columns,
 		rows = rows
 	}
+
+end
+
+function Layout.GetTileColumn( grid, column )
+
+	local span = grid.available + grid.gap
+	local left = math.floor( column * span / grid.columns )
+	local right = math.floor( ( column + 1 ) * span / grid.columns ) - grid.gap
+	return GModMenu.Theme.NewGame.Pad + left, math.max( 1, right - left )
 
 end
 

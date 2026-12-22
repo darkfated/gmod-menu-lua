@@ -154,7 +154,6 @@ function PANEL:Refresh()
 	local grid = GModMenu.Layout.GetTileGrid( self.Scroll )
 	local gap = grid.gap
 	local available = grid.available
-	local tileW = grid.w
 	local tileH = grid.h
 	local columns = grid.columns
 	local emptyKey = GModMenu.AddonsBrowser.WorkshopDisabled() && "addons.disabled" || "addons.none"
@@ -175,14 +174,17 @@ function PANEL:Refresh()
 	end
 
 	local rowsNeeded = math.ceil( #list / columns )
-	self.Scroll:GetCanvas():SetTall( rowsNeeded * tileH + math.max( 0, rowsNeeded - 1 ) * gap + pad )
+	local contentH = rowsNeeded * grid.stepY - gap
+	grid.available = self.Scroll:GetListWidth( contentH, pad )
+	self.Scroll:GetCanvas():SetTall( contentH + pad )
 
 	for id, addon in ipairs( list ) do
 		local col = ( id - 1 ) % columns
 		local row = math.floor( ( id - 1 ) / columns )
 		local tile = vgui.Create( "GModMenuAddonTile", self.Scroll:GetCanvas() )
-		tile:SetSize( tileW, tileH )
-		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
+		local x, width = GModMenu.Layout.GetTileColumn( grid, col )
+		tile:SetSize( width, tileH )
+		tile:SetPos( x, row * grid.stepY )
 		tile:SetAddon( addon, addon.id == Addons.Selected )
 		tile.OnSelect = function( selectedId )
 

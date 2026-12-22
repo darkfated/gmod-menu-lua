@@ -25,6 +25,15 @@ function PANEL:Init()
 
 end
 
+function PANEL:GetListWidth( contentHeight, inset )
+
+	inset = inset or 0
+	local right = inset
+	if ( contentHeight > self:GetTall() ) then right = self:GetVBar():GetWide() + GModMenu.Theme.ScrollGap end
+	return math.max( 0, self:GetWide() - inset - right )
+
+end
+
 function PANEL:PerformLayoutInternal()
 
 	self.BaseClass.PerformLayoutInternal( self )

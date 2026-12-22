@@ -171,9 +171,8 @@ function PANEL:Refresh()
 
 	local step = ng.MapRowHeight + ng.MapRowGap
 
-	self.Scroll:InvalidateLayout( true )
-	self.Scroll:PerformLayoutInternal()
-	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
+	local contentH = math.max( 1, #filtered ) * step - ng.MapRowGap
+	local rowW = self.Scroll:GetListWidth( contentH, ng.Pad )
 
 	if ( #filtered == 0 ) then
 		local empty = self.Empty

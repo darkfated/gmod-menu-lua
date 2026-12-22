@@ -241,14 +241,17 @@ function PANEL:Refresh()
 	end
 
 	local rowsNeeded = math.ceil( #filtered / columns )
-	self.Scroll:GetCanvas():SetTall( pad * 2 + rowsNeeded * cardH + math.max( 0, rowsNeeded - 1 ) * gap )
+	local contentH = pad + rowsNeeded * stepY - gap
+	grid.available = self.Scroll:GetListWidth( contentH, pad )
+	self.Scroll:GetCanvas():SetTall( contentH + pad )
 
 	for id, name in ipairs( filtered ) do
 		local col = ( id - 1 ) % columns
 		local row = math.floor( ( id - 1 ) / columns )
 		local card = vgui.Create( "GModMenuMapCard", self.Scroll:GetCanvas() )
-		card:SetSize( cardW, cardH )
-		card:SetPos( grid.x + col * grid.stepX, pad + row * stepY )
+		local x, width = GModMenu.Layout.GetTileColumn( grid, col )
+		card:SetSize( width, cardH )
+		card:SetPos( x, pad + row * stepY )
 		card:SetMapName( name )
 		card.Favorite = favorites[ name ] == true
 		card.Selected = name == string.Trim( NewGame.Map )

@@ -328,9 +328,9 @@ function PANEL:Refresh()
 
 	if ( IsValid( self.Empty ) ) then self.Empty:SetVisible( #list == 0 ) end
 
-	self.Scroll:InvalidateLayout( true )
-	self.Scroll:PerformLayoutInternal()
-	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
+	local step = t.Servers.RowHeight + ng.MapRowGap
+	local contentH = #list > 0 && #list * step - ng.MapRowGap || ng.MapRowHeight
+	local rowW = self.Scroll:GetListWidth( contentH, ng.Pad )
 
 	if ( #list == 0 ) then
 		local empty = self.Empty
@@ -351,9 +351,7 @@ function PANEL:Refresh()
 		return
 	end
 
-	local step = t.Servers.RowHeight + ng.MapRowGap
-	local canvasTall = #list * t.Servers.RowHeight + math.max( 0, #list - 1 ) * ng.MapRowGap + ng.Pad
-	self.Scroll:GetCanvas():SetTall( canvasTall )
+	self.Scroll:GetCanvas():SetTall( contentH + ng.Pad )
 
 	for id, server in ipairs( list ) do
 		local row = self.Rows[ id ]

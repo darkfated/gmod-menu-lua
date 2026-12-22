@@ -182,10 +182,13 @@ function PANEL:LayoutItems()
 
 	local ng = GModMenu.Theme.NewGame
 
-	self.Scroll:InvalidateLayout( true )
-	self.Scroll:PerformLayoutInternal()
+	local count = 0
+	for _, item in ipairs( self.Items ) do
+		if ( item:IsVisible() ) then count = count + 1 end
+	end
 
-	local w = math.max( 0, self.Scroll:GetCanvas():GetWide() )
+	local height = math.max( 0, count * ( ng.Row + ng.CategoryGap ) - ng.CategoryGap )
+	local w = self.Scroll:GetListWidth( height )
 	local y = 0
 
 	for id, item in ipairs( self.Items ) do
@@ -196,7 +199,8 @@ function PANEL:LayoutItems()
 		end
 	end
 
-	self.Scroll:GetCanvas():SetTall( math.max( 0, y - ng.CategoryGap ) )
+	self.Scroll:GetCanvas():SetTall( height )
+	self.Scroll:InvalidateLayout( true )
 
 end
 

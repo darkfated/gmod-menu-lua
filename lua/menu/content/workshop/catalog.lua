@@ -161,7 +161,6 @@ local function RegisterWorkshopCatalog( config )
 		local gap = grid.gap
 		local available = grid.available
 		local availableH = grid.availableH
-		local tileW = grid.w
 		local tileH = grid.h
 		local columns = grid.columns
 		local rows = grid.rows
@@ -206,8 +205,9 @@ local function RegisterWorkshopCatalog( config )
 			local col = ( id - 1 ) % columns
 			local row = math.floor( ( id - 1 ) / columns )
 			local tile = vgui.Create( config.tileClass, self.Scroll:GetCanvas() )
-			tile:SetSize( tileW, tileH )
-			tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
+			local x, width = GModMenu.Layout.GetTileColumn( grid, col )
+			tile:SetSize( width, tileH )
+			tile:SetPos( x, row * grid.stepY )
 			tile:SetItem( item, item.id == State.Selected )
 			tile.OnSelect = function( selectedId )
 
