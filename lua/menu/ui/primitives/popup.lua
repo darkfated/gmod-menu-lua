@@ -104,11 +104,7 @@ end
 
 function POPUP:Open()
 
-	GModMenuContext.ForEachPopup( function( popup )
-
-		if ( popup != self ) then popup:Close() end
-
-	end )
+	GModMenuContext.SetActivePopup( self )
 
 	self:SetVisible( true )
 	self:RefreshContent()
@@ -119,7 +115,7 @@ end
 
 function POPUP:Close()
 
-	if ( !self:IsVisible() ) then return end
+	GModMenuContext.ReleasePopup( self )
 	self:SetVisible( false )
 
 end

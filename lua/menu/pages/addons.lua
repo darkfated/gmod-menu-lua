@@ -8,9 +8,6 @@ local PANEL = GModMenuCreateListPage( {
 	},
 	catalogClass = "GModMenuAddonsCatalog",
 	detailsClass = "GModMenuAddonsDetails",
-	railRole = "AddonRail",
-	catalogRole = "AddonCatalog",
-	detailsRole = "AddonDetails",
 	browser = GModMenuAddonsBrowser,
 	setDetails = function( panel, addon ) panel:SetAddon( addon ) end
 } )

@@ -10,7 +10,7 @@ end
 
 hook.Add( "GameContentChanged", "GModMenuRefreshContent", function()
 
-	if ( !IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
+	if ( !IsValid( GModMenuContext.Root ) ) then return end
 
 	GModMenuGamemodeCatalog.Load()
 	GModMenuGameCatalog.Load()
@@ -28,14 +28,14 @@ end )
 
 hook.Add( "OnScreenSizeChanged", "GModMenuResize", function()
 
-	local root = GModMenuContext.Panel( "Root" )
+	local root = GModMenuContext.Root
 	if ( IsValid( root ) ) then root:HandleScreenSize() end
 
 end )
 
 timer.Simple( 0, function()
 
-	if ( IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
+	if ( IsValid( GModMenuContext.Root ) ) then return end
 
 	GModMenuStore.SetVersion( VERSIONSTR )
 	GModMenuStore.SetBranch( BRANCH )

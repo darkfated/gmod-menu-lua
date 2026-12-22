@@ -10,7 +10,6 @@ function PANEL:Init()
 	self.LastMode = ""
 
 	self.Rail = vgui.Create( "GModMenuNavRail", self )
-	GModMenuContext.BindPanel( "ServerRail", self.Rail )
 
 	local sources = {
 		{ key = "servers_internet", source = "internet" },
@@ -40,16 +39,12 @@ function PANEL:Init()
 	end )
 
 	self.Catalog = vgui.Create( "GModMenuServerCatalog", self )
-	GModMenuContext.BindPanel( "ServerCatalog", self.Catalog )
 
 	self.List = vgui.Create( "GModMenuServerList", self )
-	GModMenuContext.BindPanel( "ServerList", self.List )
 
 	self.Details = vgui.Create( "GModMenuServerDetails", self )
-	GModMenuContext.BindPanel( "ServerDetails", self.Details )
 
 	self.Connect = vgui.Create( "GModMenuServerConnectPanel", self )
-	GModMenuContext.BindPanel( "ServerConnect", self.Connect )
 
 	self.Catalog.OnSelect = function( name )
 

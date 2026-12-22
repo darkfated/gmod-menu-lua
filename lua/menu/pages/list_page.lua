@@ -16,10 +16,6 @@ local function CreateListPage( config )
 		self.Catalog = vgui.Create( config.catalogClass, self )
 		self.Details = vgui.Create( config.detailsClass, self )
 
-		GModMenuContext.BindPanel( config.railRole, self.Rail )
-		GModMenuContext.BindPanel( config.catalogRole, self.Catalog )
-		GModMenuContext.BindPanel( config.detailsRole, self.Details )
-
 		self.Catalog.OnSelect = function( id )
 
 			State.SetSelected( id )

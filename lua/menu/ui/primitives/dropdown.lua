@@ -263,10 +263,8 @@ function PANEL:ToggleList()
 		return
 	end
 
-	local root = GModMenuContext.Panel( "Root" )
+	local root = GModMenuContext.Root
 	if ( !IsValid( root ) ) then return end
-
-	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
 
 	local list = vgui.Create( "GModMenuPopupPanel", root )
 	list:SetZPos( 500 )
@@ -279,17 +277,19 @@ function PANEL:ToggleList()
 	list.Scroll.Paint = function() end
 
 	self.List = list
-	GModMenuContext.BindPopup( "dropdown", list )
+	GModMenuContext.SetActivePopup( list )
 
 	list.Close = function()
 
-		if ( IsValid( self ) ) then
-			self:CloseList()
-			return
-		end
-
-		GModMenuContext.BindPopup( "dropdown", nil )
+		if ( IsValid( self ) && self.List == list ) then self.List = nil end
+		GModMenuContext.ReleasePopup( list )
 		if ( IsValid( list ) ) then list:Remove() end
+
+	end
+
+	list.UpdatePosition = function()
+
+		if ( IsValid( self ) ) then self:PositionList() end
 
 	end
 
@@ -298,20 +298,8 @@ function PANEL:ToggleList()
 
 	list.Think = function()
 
-		if ( !IsValid( self ) ) then
-			GModMenuContext.BindPopup( "dropdown", nil )
-			if ( IsValid( list ) ) then list:Remove() end
-			return
-		end
+		if ( !IsValid( self ) ) then list:Close() return end
 		if ( !list:IsVisible() ) then self:CloseList() return end
-
-		local otherPopup = false
-		GModMenuContext.ForEachPopup( function( popup )
-
-			if ( popup != list && popup:IsVisible() ) then otherPopup = true end
-
-		end )
-		if ( otherPopup ) then self:CloseList() return end
 
 		self:PositionList()
 
@@ -364,11 +352,7 @@ end
 
 function PANEL:CloseList()
 
-	local list = self.List
-	self.List = nil
-	GModMenuContext.BindPopup( "dropdown", nil )
-
-	if ( IsValid( list ) ) then list:Remove() end
+	if ( IsValid( self.List ) ) then self.List:Close() end
 
 end
 

@@ -169,7 +169,7 @@ end
 
 function PANEL:ToggleNews()
 
-	local news = GModMenuContext.Panel( "News" )
+	local news = self:GetParent().News
 	if ( !IsValid( news ) ) then return end
 
 	news:SetVisible( !news:IsVisible() )
@@ -179,7 +179,7 @@ end
 
 function PANEL:ToggleProblems()
 
-	local problems = GModMenuContext.Panel( "Problems" )
+	local problems = self:GetParent().Problems
 	if ( !IsValid( problems ) ) then return end
 
 	if ( problems:IsVisible() ) then problems:Hide() else problems:Open() end

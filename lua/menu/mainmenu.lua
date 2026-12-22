@@ -23,11 +23,9 @@ function PANEL:Init()
 
 	self.PageHost = vgui.Create( "EditablePanel", self )
 	self.PageHost:SetZPos( -10 )
-	GModMenuContext.BindPanel( "Root", self )
-	GModMenuContext.BindPanel( "PageHost", self.PageHost )
+	GModMenuContext.Root = self
 
 	self.VersionBadge = vgui.Create( "GModMenuVersionBadge", self )
-	GModMenuContext.BindPanel( "VersionBadge", self.VersionBadge )
 
 	self.Popups = {
 		gamemodes = vgui.Create( "GModMenuGamemodeCatalogPopup", self ),
@@ -40,10 +38,6 @@ function PANEL:Init()
 		dupeConfirm = vgui.Create( "GModMenuConfirmPopup", self ),
 		saveConfirm = vgui.Create( "GModMenuConfirmPopup", self )
 	}
-
-	for name, popup in pairs( self.Popups ) do
-		GModMenuContext.BindPopup( name, popup )
-	end
 
 	GModMenuEvents.Listen( "ScreenResized", self, self.ApplyScreenSize )
 	GModMenuEvents.Listen( "PageChanged", self, self.OnPageChanged )
@@ -70,8 +64,6 @@ function PANEL:RestoreInput()
 end
 
 function PANEL:OnPageChanged( name )
-
-	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
 
 	local branch = GModMenuStore.Branch
 	local version = GModMenuStore.Version
@@ -161,8 +153,8 @@ function PANEL:PollEngineState()
 		GModMenuStore.SetInGame( ingame )
 	end
 
-	local actions = GModMenuContext.Panel( "Actions" )
-	if ( ingame && IsValid( actions ) ) then actions:RefreshFavorite() end
+	local page = GModMenuPages.GetActive()
+	if ( ingame && IsValid( page ) && IsValid( page.Actions ) ) then page.Actions:RefreshFavorite() end
 
 end
 
@@ -170,7 +162,7 @@ function PANEL:OnMousePressed( mouse )
 
 	if ( mouse != MOUSE_LEFT ) then return end
 
-	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
+	GModMenuContext.SetActivePopup( nil )
 
 end
 
@@ -178,7 +170,8 @@ function PANEL:ApplyScreenSize()
 
 	self:SetSize( ScrW(), ScrH() )
 	self:LayoutRoot()
-	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )
+	local popup = GModMenuContext.ActivePopup
+	if ( IsValid( popup ) ) then popup:UpdatePosition() end
 
 end
 

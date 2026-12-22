@@ -272,10 +272,6 @@ function PANEL:Init()
 	self.Grid = vgui.Create( "GModMenuMapGrid", self )
 	self.Controls = vgui.Create( "GModMenuNewGameControls", self )
 
-	GModMenuContext.BindPanel( "MapCategories", self.Categories )
-	GModMenuContext.BindPanel( "MapGrid", self.Grid )
-	GModMenuContext.BindPanel( "NewGameControls", self.Controls )
-
 	self.Categories.Nav.Back.Action = function()
 
 		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then

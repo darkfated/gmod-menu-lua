@@ -18,6 +18,12 @@ function Pages.BindContainer( panel )
 
 end
 
+function Pages.GetActive()
+
+	return activePanel
+
+end
+
 function Pages.GetActiveName()
 
 	return activeName
@@ -39,9 +45,14 @@ function Pages.Show( name )
 	local focused = vgui.GetKeyboardFocus()
 	if ( IsValid( focused ) ) then focused:KillFocus() end
 
-	GModMenuContext.PrepareForNewPage()
+	GModMenuContext.SetActivePopup( nil )
 
 	if ( IsValid( activePanel ) ) then
+		GModMenuEvents.RemovePanel( activePanel )
+		for _, child in ipairs( activePanel:GetChildren() ) do
+			GModMenuEvents.RemovePanel( child )
+		end
+
 		if ( activePanel.OnPageClosed ) then activePanel:OnPageClosed() end
 		activePanel:Remove()
 	end
@@ -50,7 +61,6 @@ function Pages.Show( name )
 	activePanel = vgui.Create( class, container )
 	if ( !IsValid( activePanel ) ) then return end
 
-	GModMenuContext.BindPanel( "Page", activePanel )
 	GModMenuEvents.Listen( "LanguageChanged", activePanel, activePanel.RefreshLocalization )
 	GModMenuEvents.Listen( "ScreenResized", activePanel, activePanel.LayoutPage )
 

@@ -134,17 +134,16 @@ end )
 
 function OpenProblemsPanel()
 
-	if ( !IsValid( GModMenuContext.Panel( "Root" ) ) ) then return end
+	if ( !IsValid( GModMenuContext.Root ) ) then return end
 
 	gui.ActivateGameUI()
 	if ( GModMenuPages.GetActiveName() != "main" ) then GModMenuPages.Show( "main" ) end
 
-	local problems = GModMenuContext.Panel( "Problems" )
-	if ( !IsValid( problems ) ) then return end
+	local page = GModMenuPages.GetActive()
+	if ( !IsValid( page ) || !IsValid( page.Problems ) ) then return end
 
-	problems:Open( true )
-	local news = GModMenuContext.Panel( "News" )
-	if ( IsValid( news ) ) then news:SetVisible( false ) end
+	page.Problems:Open( true )
+	if ( IsValid( page.News ) ) then page.News:SetVisible( false ) end
 
 end
 

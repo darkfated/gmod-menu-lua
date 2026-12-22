@@ -8,24 +8,12 @@ function PANEL:Init()
 	self.Problems = vgui.Create( "GModMenuProblemsPanel", self )
 	self.Actions = vgui.Create( "GModMenuActionsPanel", self )
 
-	GModMenuContext.BindPanel( "SideMenu", self.Menu )
-	GModMenuContext.BindPanel( "News", self.News )
-	GModMenuContext.BindPanel( "Problems", self.Problems )
-	GModMenuContext.BindPanel( "Actions", self.Actions )
-
 	GModMenuEvents.Listen( "InGameChanged", self, self.RefreshFromStore )
 	GModMenuEvents.Listen( "GamemodeChanged", self.Menu, self.Menu.LayoutMenu )
 	GModMenuEvents.Listen( "NewsChanged", self.News, self.News.RefreshFromStore )
 	GModMenuEvents.Listen( "ProblemsChanged", self.Problems, self.Problems.Refresh )
 	GModMenuEvents.Listen( "LuaErrorRepeated", self.Problems, self.Problems.UpdateErrorCount )
 	GModMenuEvents.Listen( "LanguageChanged", self.Problems, self.Problems.Refresh )
-
-	GModMenuContext.ForEachPopup( function( popup, name )
-
-		local anchor = self.Actions:GetPopupAnchor( name )
-		popup:BindAnchorButton( anchor or self.Actions, self.Actions )
-
-	end )
 
 	self.Menu:AddMenuItem( "resume_game", function()
 
