@@ -18,10 +18,9 @@ local categories = {
 	none = true
 }
 
-local activeQuery = 0
-local stopped = false
-local indexByAddress = {}
-local pendingServers = nil
+local tabs = {}
+local active
+local favoriteChanges = {}
 local flushPending = false
 local mapHasBackground = {}
 local regionFlagCache = {}
@@ -35,34 +34,21 @@ local function CopyList( source )
 
 end
 
-local function Publish( list )
-
-	cache = {}
-	Servers.SetList( list )
-
-end
-
 local function FlushServers()
 
+	timer.Remove( "GModMenuServerFlush" )
 	flushPending = false
-	if ( !pendingServers ) then return end
-	Publish( CopyList( pendingServers ) )
+	if ( !active ) then return end
+	cache = {}
+	Servers.SetList( CopyList( active.list ) )
 
 end
 
 local function QueueFlush()
 
-	if ( flushPending || !pendingServers ) then return end
+	if ( flushPending || !active ) then return end
 	flushPending = true
-	timer.Create( "GModMenuServerFlush", 0.25, 1, function()
-
-		if ( stopped ) then
-			flushPending = false
-			return
-		end
-		FlushServers()
-
-	end )
+	timer.Create( "GModMenuServerFlush", 0.25, 1, FlushServers )
 
 end
 
@@ -172,51 +158,46 @@ function Browser.SetBlacklist( rules )
 	GModMenu.LoadServerBlacklist( rules )
 
 	-- The manifest can arrive after the server query has started.
-	local source = pendingServers or Servers.List
-	local list = {}
-	for _, server in ipairs( source ) do
-		if ( !IsBlocked( server ) ) then table.insert( list, server ) end
-	end
-	if ( #list == #source ) then return end
-
-	if ( pendingServers ) then
-		pendingServers = list
-		indexByAddress = {}
-		for id, server in ipairs( list ) do indexByAddress[ server.address ] = id end
-		timer.Remove( "GModMenuServerFlush" )
-		FlushServers()
-	else
-		Publish( list )
+	for _, tab in pairs( tabs ) do
+		local list = {}
+		for _, server in ipairs( tab.list ) do
+			if ( !IsBlocked( server ) ) then table.insert( list, server ) end
+		end
+		if ( #list == #tab.list ) then continue end
+		tab.list = list
+		tab.index = {}
+		for id, server in ipairs( list ) do tab.index[ server.address ] = id end
+		if ( tab == active ) then FlushServers() end
 	end
 
 end
 
-local function ApplyServer( server )
+local function ApplyServer( tab, server )
 
-	if ( !server || !pendingServers ) then return end
+	if ( !server ) then return end
+	local address = server.address
+	local id = tab.index[ address ]
+	if ( favoriteChanges[ address ] != nil ) then server.favorite = favoriteChanges[ address ] end
 
-	local id = indexByAddress[ server.address ]
-	if ( IsBlocked( server ) ) then
+	if ( ( tab == tabs.favorite && favoriteChanges[ address ] == false ) || IsBlocked( server ) ) then
 		if ( !id ) then return end
-		table.remove( pendingServers, id )
-		indexByAddress[ server.address ] = nil
-		for i = id, #pendingServers do indexByAddress[ pendingServers[ i ].address ] = i end
-		QueueFlush()
-		return
-	end
-	if ( id && pendingServers[ id ] ) then
-		pendingServers[ id ] = server
+		table.remove( tab.list, id )
+		tab.index[ address ] = nil
+		for i = id, #tab.list do tab.index[ tab.list[ i ].address ] = i end
+	elseif ( id ) then
+		tab.list[ id ] = server
 	else
-		table.insert( pendingServers, server )
-		indexByAddress[ server.address ] = #pendingServers
+		table.insert( tab.list, server )
+		tab.index[ address ] = #tab.list
 	end
-	QueueFlush()
+	if ( tab == active ) then QueueFlush() end
 
 end
 
-local function Poll( query )
+local function Poll()
 
-	if ( query != activeQuery || stopped ) then return end
+	local tab = active
+	if ( !tab ) then return end
 
 	local address = Servers.Selected
 	if ( Servers.Gamemode == "" || !address || address == "" ) then return end
@@ -224,11 +205,10 @@ local function Poll( query )
 	Browser.RequestPlayers( address )
 	serverlist.PingServer( address, function( ... )
 
-		if ( query != activeQuery || stopped ) then return end
-		if ( Servers.Selected != address || !indexByAddress[ address ] ) then return end
+		if ( tab != active || Servers.Selected != address || !tab.index[ address ] ) then return end
 		local server = BuildServer( ... )
 		if ( !server || server.address != address ) then return end
-		ApplyServer( server )
+		ApplyServer( tab, server )
 
 	end )
 
@@ -236,10 +216,17 @@ end
 
 function Browser.Stop()
 
-	activeQuery = activeQuery + 1
-	stopped = true
-	indexByAddress = {}
-	pendingServers = nil
+	if ( active ) then active.refreshing = false end
+	if ( flushPending ) then FlushServers() end
+	Servers.SetRefreshing( false )
+
+end
+
+function Browser.Close()
+
+	active = nil
+	tabs = {}
+	favoriteChanges = {}
 	cache = {}
 	mapHasBackground = {}
 	regionFlagCache = {}
@@ -250,40 +237,35 @@ function Browser.Stop()
 
 end
 
-function Browser.Refresh()
+local function Activate( source, tab )
 
-	Browser.Stop()
-
-	local source = sources[ Servers.Source ] or sources.internet
-	local query = activeQuery
-	stopped = false
-	indexByAddress = {}
-	pendingServers = {}
+	timer.Remove( "GModMenuServerFlush" )
 	flushPending = false
+	cache = {}
+	active = tab
+	tabs[ source ] = tab
+	Servers.SetSource( source, CopyList( tab.list ), tab.gamemode, tab.selected, tab.refreshing )
+	timer.Create( "GModMenuServerPoll", GModMenu.Theme.Servers.PollInterval, 0, Poll )
 
-	Publish( {} )
-	if ( Servers.Selected ) then Servers.SetSelected( nil ) end
-	Servers.SetPlayers( "", {} )
-	Servers.SetRefreshing( true )
+end
 
-	timer.Create( "GModMenuServerPoll", GModMenu.Theme.Servers.PollInterval, 0, function()
+local function StartQuery( source, gamemode )
 
-		Poll( query )
-
-	end )
+	local tab = { list = {}, index = {}, refreshing = true, gamemode = gamemode }
+	Activate( source, tab )
 
 	serverlist.Query( {
 		Callback = function( ... )
 
-			if ( query != activeQuery || stopped ) then return false end
-			ApplyServer( BuildServer( ... ) )
+			if ( tabs[ source ] != tab || !tab.refreshing ) then return false end
+			ApplyServer( tab, BuildServer( ... ) )
 			return true
 
 		end,
 		CallbackFailed = function( address )
 
-			if ( query != activeQuery || stopped ) then return false end
-			ApplyServer( {
+			if ( tabs[ source ] != tab || !tab.refreshing ) then return false end
+			ApplyServer( tab, {
 				address = tostring( address or "" ),
 				name = language.FormatPhrase( "server_noresponse", tostring( address or "" ) ),
 				desc = language.GetPhrase( "server_gamemode_unreachable" ),
@@ -310,36 +292,50 @@ function Browser.Refresh()
 		end,
 		Finished = function()
 
-			if ( query != activeQuery || stopped ) then return end
-			if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
+			if ( tabs[ source ] != tab || !tab.refreshing ) then return end
+			tab.refreshing = false
+			if ( tab != active ) then return end
 			if ( flushPending ) then FlushServers() end
 			Servers.SetRefreshing( false )
 
 		end,
-		Type = source,
+		Type = sources[ source ],
 		GameDir = "garrysmod",
 		AppID = 4000
 	} )
 
 end
 
+function Browser.Refresh()
+
+	StartQuery( Servers.Source, Servers.Gamemode )
+
+end
+
 function Browser.SetSource( source )
 
-	if ( !sources[ source ] ) then return end
+	if ( !sources[ source ] || source == Servers.Source ) then return end
+	if ( active ) then
+		active.gamemode = Servers.Gamemode
+		active.selected = Servers.Selected
+	end
 
-	Servers.SetGamemode( "" )
-	Servers.SetSource( source )
-	Browser.Refresh()
+	if ( tabs[ source ] ) then
+		Activate( source, tabs[ source ] )
+	else
+		StartQuery( source )
+	end
 
 end
 
 function Browser.RequestPlayers( address )
 
 	if ( !address || address == "" ) then return end
-	local query = activeQuery
+	local tab = active
+	if ( !tab ) then return end
 	serverlist.PlayerList( address, function( players )
 
-		if ( query != activeQuery || stopped ) then return end
+		if ( tab != active ) then return end
 		if ( Servers.Selected != address ) then return end
 
 		local rows = {}
@@ -374,34 +370,13 @@ function Browser.ToggleFavorite( address )
 		serverlist.RemoveServerFromFavorites( address )
 	end
 
-	local remove = Servers.Source == "favorite" && !favorite
-	local list = CopyList( Servers.List )
-	for id = #list, 1, -1 do
-		if ( list[ id ].address == address ) then
-			if ( remove ) then
-				table.remove( list, id )
-			else
-				local updated = table.Copy( list[ id ] )
-				updated.favorite = favorite
-				list[ id ] = updated
-			end
-		end
+	favoriteChanges[ address ] = favorite
+	for source, tab in pairs( tabs ) do
+		local current = tab.list[ tab.index[ address ] ]
+		if ( !current && source != "favorite" ) then continue end
+		ApplyServer( tab, table.Copy( current or server ) )
 	end
-	if ( pendingServers ) then
-		local pid = indexByAddress[ address ]
-		if ( pid && pendingServers[ pid ] ) then
-			if ( remove ) then
-				table.remove( pendingServers, pid )
-				indexByAddress = {}
-				for id, item in ipairs( pendingServers ) do indexByAddress[ item.address ] = id end
-			else
-				local updated = table.Copy( pendingServers[ pid ] )
-				updated.favorite = favorite
-				pendingServers[ pid ] = updated
-			end
-		end
-	end
-	Publish( list )
+	FlushServers()
 
 end
 

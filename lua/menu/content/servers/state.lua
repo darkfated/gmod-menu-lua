@@ -23,10 +23,17 @@ local State = {
 	}
 }
 
-function State.SetSource( value )
+function State.SetSource( source, list, gamemode, selected, refreshing )
 
-	State.Source = value or "internet"
-	GModMenu.Events.Broadcast( "ServerSourceChanged", State.Source )
+	local changed = State.Source != source
+	State.Source = source
+	State.Gamemode = gamemode or ""
+	State.Selected = selected
+	State.Refreshing = refreshing
+	State.PlayersAddress = ""
+	State.Players = {}
+	State.SetList( list )
+	if ( changed ) then GModMenu.Events.Broadcast( "ServerSourceChanged", source ) end
 
 end
 

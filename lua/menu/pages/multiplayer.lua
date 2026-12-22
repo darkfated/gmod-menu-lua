@@ -8,6 +8,7 @@ function PANEL:Init()
 	self:SetMouseInputEnabled( true )
 	self.DetailOpen = false
 	self.LastMode = ""
+	self.SourceScroll = {}
 
 	self.Rail = vgui.Create( "GModMenuNavRail", self )
 
@@ -21,7 +22,7 @@ function PANEL:Init()
 	for id, data in ipairs( sources ) do
 		self.Rail:AddItem( data.key, data.source, function()
 
-			GModMenu.ServerBrowser.SetSource( data.source )
+			self:ShowSource( data.source )
 
 		end )
 	end
@@ -77,12 +78,26 @@ function PANEL:Init()
 
 end
 
+function PANEL:ShowSource( source )
+
+	if ( source == Servers.Source ) then return end
+
+	local catalog = self.Catalog.Scroll:GetVBar()
+	local list = self.List.Scroll:GetVBar()
+	self.SourceScroll[ Servers.Source ] = { catalog = catalog:GetScroll(), list = list:GetScroll() }
+	GModMenu.ServerBrowser.SetSource( source )
+
+	local saved = self.SourceScroll[ source ]
+	catalog:SetScroll( saved && saved.catalog or 0 )
+	list:SetScroll( saved && saved.list or 0 )
+
+end
+
 function PANEL:OnPageOpened()
 
 	GModMenu.ServerBrowser.Refresh()
 
 	GModMenu.Events.Listen( "ServersChanged", self, self.RefreshFromStore )
-	GModMenu.Events.Listen( "ServerSourceChanged", self, self.RefreshFromStore )
 	GModMenu.Events.Listen( "ServerViewChanged", self, self.RefreshFromStore )
 	GModMenu.Events.Listen( "ServerSelectionChanged", self, self.RefreshSelection )
 	GModMenu.Events.Listen( "ServerPlayersChanged", self, self.RefreshPlayers )
@@ -93,7 +108,7 @@ end
 
 function PANEL:OnPageClosed()
 
-	GModMenu.ServerBrowser.Stop()
+	GModMenu.ServerBrowser.Close()
 	Servers.SetSelected( nil )
 	Servers.SetPlayers( "", {} )
 	Servers.SetList( {} )
