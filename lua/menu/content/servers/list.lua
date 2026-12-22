@@ -76,6 +76,7 @@ end
 
 function ROW:SetServer( server, selected )
 
+	if ( self.Server && self.Server.address != server.address ) then self.LastClick = 0 end
 	self.Server = server
 	self.Selected = selected == true
 
@@ -320,24 +321,33 @@ function PANEL:Refresh()
 	self:SetHeaderBadge( #list .. " " .. language.GetPhrase( "servers_server" .. ( #list == 1 && "" || "s" ) ) )
 
 	local scroll = self.Scroll:GetVBar():GetScroll()
-	self.Scroll:Clear()
-	self.Rows = {}
+	for id = #self.Rows, #list + 1, -1 do
+		self.Rows[ id ]:Remove()
+		self.Rows[ id ] = nil
+	end
+
+	if ( IsValid( self.Empty ) ) then self.Empty:SetVisible( #list == 0 ) end
 
 	self.Scroll:InvalidateLayout( true )
 	self.Scroll:PerformLayoutInternal()
 	local rowW = math.max( 0, self.Scroll:GetCanvas():GetWide() - ng.Pad * 2 )
 
 	if ( #list == 0 ) then
-		local empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
+		local empty = self.Empty
+		if ( !IsValid( empty ) ) then
+			empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
+			self.Empty = empty
+			empty.Paint = function( _, w, h )
+
+				draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
+
+			end
+		end
 		empty:SetSize( rowW, ng.MapRowHeight )
 		empty:SetPos( ng.Pad, 0 )
-		empty.Paint = function( _, w, h )
-
-			draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-		end
 		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
 		self.Scroll:GetVBar():SetScroll( 0 )
+		self.Toolbar:Refresh()
 		return
 	end
 
@@ -346,26 +356,17 @@ function PANEL:Refresh()
 	self.Scroll:GetCanvas():SetTall( canvasTall )
 
 	for id, server in ipairs( list ) do
-		local row = vgui.Create( "GModMenuServerRow", self.Scroll:GetCanvas() )
+		local row = self.Rows[ id ]
+		if ( !IsValid( row ) ) then
+			row = vgui.Create( "GModMenuServerRow", self.Scroll:GetCanvas() )
+			self.Rows[ id ] = row
+		end
+		row.OnSelect = self.OnSelect
+		row.OnFavorite = self.OnFavorite
+		row.OnJoin = self.OnJoin
 		row:SetSize( rowW, t.Servers.RowHeight )
 		row:SetPos( ng.Pad, ( id - 1 ) * step )
 		row:SetServer( server, server.address == Servers.Selected )
-		row.OnSelect = function( address )
-
-			if ( self.OnSelect ) then self.OnSelect( address ) end
-
-		end
-		row.OnFavorite = function( address )
-
-			if ( self.OnFavorite ) then self.OnFavorite( address ) end
-
-		end
-		row.OnJoin = function( address )
-
-			if ( self.OnJoin ) then self.OnJoin( address ) end
-
-		end
-		self.Rows[ id ] = row
 	end
 
 	self.Scroll:InvalidateLayout( true )

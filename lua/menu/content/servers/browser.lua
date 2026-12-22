@@ -24,12 +24,28 @@ local indexByAddress = {}
 local pendingServers = nil
 local flushPending = false
 local mapHasBackground = {}
+local cache = {}
+
+local function CopyList( source )
+
+	local list = {}
+	for id, server in ipairs( source ) do list[ id ] = server end
+	return list
+
+end
+
+local function Publish( list )
+
+	cache = {}
+	Servers.SetList( list )
+
+end
 
 local function FlushServers()
 
 	flushPending = false
 	if ( !pendingServers ) then return end
-	Servers.SetList( table.Copy( pendingServers ) )
+	Publish( CopyList( pendingServers ) )
 
 end
 
@@ -160,34 +176,13 @@ local function Poll( query )
 	if ( query != activeQuery || stopped ) then return end
 
 	local address = Servers.Selected
-	if ( !address || address == "" ) then return end
+	if ( Servers.Gamemode == "" || !address || address == "" ) then return end
 
-	serverlist.PlayerList( address, function( players )
-
-		if ( query != activeQuery || stopped ) then return end
-		if ( Servers.Selected != address ) then return end
-
-		local rows = {}
-		for key, player in pairs( players or {} ) do
-			table.insert( rows, {
-				name = tostring( player.name or key ),
-				score = Number( player.score ),
-				time = Number( player.time )
-			} )
-		end
-		table.sort( rows, function( a, b )
-
-			if ( a.score != b.score ) then return a.score > b.score end
-			return a.name < b.name
-
-		end )
-		Servers.SetPlayers( address, rows )
-
-	end )
-
+	Browser.RequestPlayers( address )
 	serverlist.PingServer( address, function( ... )
 
 		if ( query != activeQuery || stopped ) then return end
+		if ( Servers.Selected != address || !indexByAddress[ address ] ) then return end
 		local server = BuildServer( ... )
 		if ( !server || server.address != address ) then return end
 		ApplyServer( server )
@@ -202,6 +197,7 @@ function Browser.Stop()
 	stopped = true
 	indexByAddress = {}
 	pendingServers = nil
+	cache = {}
 	flushPending = false
 	if ( timer.Exists( "GModMenuServerPoll" ) ) then timer.Remove( "GModMenuServerPoll" ) end
 	if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
@@ -220,8 +216,8 @@ function Browser.Refresh()
 	pendingServers = {}
 	flushPending = false
 
-	Servers.SetList( {} )
-	Servers.SetSelected( nil )
+	Publish( {} )
+	if ( Servers.Selected ) then Servers.SetSelected( nil ) end
 	Servers.SetPlayers( "", {} )
 	Servers.SetRefreshing( true )
 
@@ -271,7 +267,7 @@ function Browser.Refresh()
 
 			if ( query != activeQuery || stopped ) then return end
 			if ( timer.Exists( "GModMenuServerFlush" ) ) then timer.Remove( "GModMenuServerFlush" ) end
-			FlushServers()
+			if ( flushPending ) then FlushServers() end
 			Servers.SetRefreshing( false )
 
 		end,
@@ -334,7 +330,7 @@ function Browser.ToggleFavorite( address )
 	end
 
 	local remove = Servers.Source == "favorite" && !favorite
-	local list = table.Copy( Servers.List )
+	local list = CopyList( Servers.List )
 	for id = #list, 1, -1 do
 		if ( list[ id ].address == address ) then
 			if ( remove ) then
@@ -360,7 +356,7 @@ function Browser.ToggleFavorite( address )
 			end
 		end
 	end
-	Servers.SetList( list )
+	Publish( list )
 
 end
 
@@ -373,10 +369,9 @@ function Browser.Join( address, password )
 
 end
 
-local function Matches( server )
+local function Matches( server, search )
 
 	local filters = Servers.Filters
-	local search = string.lower( Servers.Search or "" )
 
 	if ( Servers.Gamemode != "" ) then
 		if ( Servers.Gamemode == "__unknown__" ) then
@@ -421,9 +416,13 @@ end
 
 function Browser.GetVisibleServers()
 
+	local search = string.lower( Servers.Search )
+	if ( cache.visible && cache.search == search && cache.filters == Servers.Filters &&
+		cache.sort == Servers.Sort && cache.gamemode == Servers.Gamemode ) then return cache.visible end
+
 	local list = {}
 	for id, server in ipairs( Servers.List ) do
-		if ( Matches( server ) ) then table.insert( list, server ) end
+		if ( Matches( server, search ) ) then table.insert( list, server ) end
 	end
 
 	table.sort( list, function( a, b )
@@ -435,6 +434,11 @@ function Browser.GetVisibleServers()
 
 	end )
 
+	cache.visible = list
+	cache.search = search
+	cache.filters = Servers.Filters
+	cache.sort = Servers.Sort
+	cache.gamemode = Servers.Gamemode
 	return list
 
 end
@@ -525,27 +529,36 @@ function Browser.GetGamemodeTitle( name )
 	local raw = tostring( name or "" )
 	if ( raw == "" ) then return "" end
 
-	return ResolveGamemodeTitle( raw, GamemodeTitles(), GamemodeTitleWeights() )
+	if ( cache.gamemodes != GModMenuStore.Gamemodes ) then
+		cache.gamemodes = GModMenuStore.Gamemodes
+		cache.titles = GamemodeTitles()
+	end
+
+	if ( cache.titles[ raw ] ) then return cache.titles[ raw ] end
+	cache.weights = cache.weights or GamemodeTitleWeights()
+	cache.titles[ raw ] = ResolveGamemodeTitle( raw, cache.titles, cache.weights )
+	return cache.titles[ raw ]
 
 end
 
 function Browser.GamemodeStats()
 
-	local titles = GamemodeTitles()
-	local weightsByGamemode = GamemodeTitleWeights()
+	local sort = Servers.GamemodeSort
+	local unknown = language.GetPhrase( "server_gamemode_unreachable" )
+	if ( cache.stats && cache.statsSort == sort && cache.unknown == unknown &&
+		cache.statsGamemodes == GModMenuStore.Gamemodes ) then return cache.stats end
 
 	local found = {}
 	for id, server in ipairs( Servers.List ) do
 		local raw = tostring( server.gamemode or "" )
 		local key = raw != "" && raw || "__unreachable__"
-		local name = raw != "" && raw || language.GetPhrase( "server_gamemode_unreachable" )
 
 		local entry = found[ key ]
 		if ( !entry ) then
 			entry = {
 				name = raw != "" && raw || "__unknown__",
 				raw = raw,
-				title = raw != "" && ResolveGamemodeTitle( raw, titles, weightsByGamemode ) || name,
+				title = raw != "" && Browser.GetGamemodeTitle( raw ) || unknown,
 				count = 0,
 				players = 0,
 				icon = GModMenuAssets.GetGamemodeIcon( raw )
@@ -559,7 +572,6 @@ function Browser.GamemodeStats()
 
 	local list = {}
 	for key, entry in pairs( found ) do table.insert( list, entry ) end
-	local sort = Servers.GamemodeSort or "players"
 	table.sort( list, function( a, b )
 
 		if ( sort == "servers" ) then
@@ -574,6 +586,10 @@ function Browser.GamemodeStats()
 
 	end )
 
+	cache.stats = list
+	cache.statsSort = sort
+	cache.statsGamemodes = GModMenuStore.Gamemodes
+	cache.unknown = unknown
 	return list
 
 end

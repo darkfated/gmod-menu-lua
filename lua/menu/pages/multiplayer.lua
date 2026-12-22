@@ -156,14 +156,21 @@ function PANEL:RefreshFromStore()
 		return
 	end
 
-	local server = Servers.Find( Servers.Selected )
-	if ( !server ) then
-		local visible = GModMenuServerBrowser.GetVisibleServers()
-		server = visible[ 1 ]
-		if ( server ) then Servers.SetSelected( server.address ) end
+	local visible = GModMenuServerBrowser.GetVisibleServers()
+	local server = visible[ 1 ]
+	for _, entry in ipairs( visible ) do
+		if ( entry.address == Servers.Selected ) then
+			server = entry
+			break
+		end
 	end
 
-	self.Details:SetServer( server )
+	local address = server && server.address
+	if ( address != Servers.Selected ) then
+		Servers.SetSelected( address )
+	else
+		self.Details:SetServer( server )
+	end
 	self:InvalidateLayout( true )
 
 end

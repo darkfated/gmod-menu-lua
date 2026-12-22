@@ -96,6 +96,8 @@ end
 
 function PANEL:SetServer( server )
 
+	if ( self.Server == server && self.PlayerListAddress != nil ) then return end
+
 	local address = server && server.address or ""
 	local changed = !self.Server || self.Server.address != address
 	self.Server = server
@@ -107,7 +109,7 @@ function PANEL:SetServer( server )
 
 	if ( IsValid( self.Favorite ) ) then self.Favorite:SetVisible( server != nil ) end
 
-	self:RefreshPlayers( changed )
+	if ( changed ) then self:RefreshPlayers( true ) end
 	self:InvalidateLayout( true )
 
 end

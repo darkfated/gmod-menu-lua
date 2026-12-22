@@ -99,7 +99,9 @@ end
 
 function State.SetRefreshing( value )
 
-	State.Refreshing = value == true
+	value = value == true
+	if ( State.Refreshing == value ) then return end
+	State.Refreshing = value
 	GModMenuEvents.Broadcast( "ServerViewChanged" )
 
 end
