@@ -26,11 +26,36 @@ local mapHasBackground = {}
 local regionFlagCache = {}
 local cache = {}
 
-local function CopyList( source )
+local function TrackServer( tab, server, delta )
 
-	local list = {}
-	for id, server in ipairs( source ) do list[ id ] = server end
-	return list
+	local raw = server.gamemode
+	local group = tab.groups[ raw ]
+	if ( !group ) then
+		group = { servers = {}, count = 0, players = 0, weights = {} }
+		tab.groups[ raw ] = group
+	end
+
+	group.servers[ server.address ] = delta > 0 && server || nil
+	group.count = group.count + delta
+	group.players = group.players + delta * server.players
+	group.title = nil
+	if ( group.count == 0 ) then tab.groups[ raw ] = nil end
+
+	local desc = string.Trim( server.desc )
+	if ( desc != "" && desc != raw ) then
+		local weight = ( group.weights[ desc ] or 0 ) + delta * math.Clamp( server.players, 1, 10 )
+		group.weights[ desc ] = weight > 0 && weight || nil
+	end
+
+	local flag = server.flag
+	if ( flag != "" ) then
+		local count = ( tab.flags[ flag ] or 0 ) + delta
+		tab.flags[ flag ] = count > 0 && count || nil
+	end
+
+	if ( tab != active ) then return end
+	cache.stats = nil
+	if ( cache.group == group ) then cache.visible = nil end
 
 end
 
@@ -39,8 +64,7 @@ local function FlushServers()
 	timer.Remove( "GModMenuServerFlush" )
 	flushPending = false
 	if ( !active ) then return end
-	cache = {}
-	Servers.SetList( CopyList( active.list ) )
+	Servers.SetList( active.list )
 
 end
 
@@ -161,7 +185,11 @@ function Browser.SetBlacklist( rules )
 	for _, tab in pairs( tabs ) do
 		local list = {}
 		for _, server in ipairs( tab.list ) do
-			if ( !IsBlocked( server ) ) then table.insert( list, server ) end
+			if ( IsBlocked( server ) ) then
+				TrackServer( tab, server, -1 )
+			else
+				table.insert( list, server )
+			end
 		end
 		if ( #list == #tab.list ) then continue end
 		tab.list = list
@@ -177,6 +205,7 @@ local function ApplyServer( tab, server )
 	if ( !server ) then return end
 	local address = server.address
 	local id = tab.index[ address ]
+	if ( id ) then TrackServer( tab, tab.list[ id ], -1 ) end
 	if ( favoriteChanges[ address ] != nil ) then server.favorite = favoriteChanges[ address ] end
 
 	if ( ( tab == tabs.favorite && favoriteChanges[ address ] == false ) || IsBlocked( server ) ) then
@@ -184,11 +213,11 @@ local function ApplyServer( tab, server )
 		table.remove( tab.list, id )
 		tab.index[ address ] = nil
 		for i = id, #tab.list do tab.index[ tab.list[ i ].address ] = i end
-	elseif ( id ) then
-		tab.list[ id ] = server
 	else
-		table.insert( tab.list, server )
-		tab.index[ address ] = #tab.list
+		id = id or #tab.list + 1
+		tab.list[ id ] = server
+		tab.index[ address ] = id
+		TrackServer( tab, server, 1 )
 	end
 	if ( tab == active ) then QueueFlush() end
 
@@ -244,14 +273,14 @@ local function Activate( source, tab )
 	cache = {}
 	active = tab
 	tabs[ source ] = tab
-	Servers.SetSource( source, CopyList( tab.list ), tab.gamemode, tab.selected, tab.refreshing )
+	Servers.SetSource( source, tab.list, tab.gamemode, tab.selected, tab.refreshing )
 	timer.Create( "GModMenuServerPoll", GModMenu.Theme.Servers.PollInterval, 0, Poll )
 
 end
 
 local function StartQuery( source, gamemode )
 
-	local tab = { list = {}, index = {}, refreshing = true, gamemode = gamemode }
+	local tab = { list = {}, index = {}, groups = {}, flags = {}, refreshing = true, gamemode = gamemode }
 	Activate( source, tab )
 
 	serverlist.Query( {
@@ -393,14 +422,6 @@ local function Matches( server, search )
 
 	local filters = Servers.Filters
 
-	if ( Servers.Gamemode != "" ) then
-		if ( Servers.Gamemode == "__unknown__" ) then
-			if ( server.gamemode != "" ) then return false end
-		elseif ( server.gamemode != Servers.Gamemode ) then
-			return false
-		end
-	end
-
 	if ( search != "" ) then
 		local haystack = string.lower( server.name .. " " .. server.map .. " " .. server.address .. " " .. server.gamemode .. " " .. server.desc )
 		if ( !string.find( haystack, search, 1, true ) ) then return false end
@@ -436,12 +457,15 @@ end
 
 function Browser.GetVisibleServers()
 
+	local raw = Servers.Gamemode == "__unknown__" && "" || Servers.Gamemode
+	local group = active && active.groups[ raw ]
+	if ( !group ) then return {} end
 	local search = string.lower( Servers.Search )
 	if ( cache.visible && cache.search == search && cache.filters == Servers.Filters &&
-		cache.sort == Servers.Sort && cache.gamemode == Servers.Gamemode ) then return cache.visible end
+		cache.sort == Servers.Sort && cache.group == group ) then return cache.visible end
 
 	local list = {}
-	for id, server in ipairs( Servers.List ) do
+	for address, server in pairs( group.servers ) do
 		if ( Matches( server, search ) ) then table.insert( list, server ) end
 	end
 
@@ -458,7 +482,7 @@ function Browser.GetVisibleServers()
 	cache.search = search
 	cache.filters = Servers.Filters
 	cache.sort = Servers.Sort
-	cache.gamemode = Servers.Gamemode
+	cache.group = group
 	return list
 
 end
@@ -485,79 +509,30 @@ local function GamemodeTitles()
 
 end
 
-local function GamemodeTitleWeights()
-
-	local weights = {}
-
-	for id, server in ipairs( Servers.List ) do
-		local raw = tostring( server.gamemode or "" )
-		if ( raw == "" ) then continue end
-
-		local desc = string.Trim( tostring( server.desc or "" ) )
-		if ( desc == "" ) then continue end
-
-		local bucket = weights[ raw ]
-		if ( !bucket ) then
-			bucket = {}
-			weights[ raw ] = bucket
-		end
-
-		local weight = math.min( math.max( tonumber( server.players ) or 0, 0 ), 10 )
-		if ( desc == raw ) then
-			weight = 0
-		elseif ( weight < 1 ) then
-			weight = 1
-		end
-
-		bucket[ desc ] = ( bucket[ desc ] or 0 ) + weight
-	end
-
-	return weights
-
-end
-
-local function ResolveGamemodeTitle( raw, titles, weightsByGamemode )
-
-	local engineTitle = titles[ raw ]
-	if ( isstring( engineTitle ) && engineTitle != "" ) then return engineTitle end
-
-	local weights = weightsByGamemode[ raw ]
-	if ( weights ) then
-		local best, bestWeight = raw, 0
-		for title, weight in pairs( weights ) do
-			if ( weight > bestWeight || ( weight == bestWeight && title < best ) ) then
-				best = title
-				bestWeight = weight
-			end
-		end
-
-		if ( bestWeight > 0 ) then return best end
-
-		for title, weight in pairs( weights ) do
-			if ( string.lower( title ) == string.lower( raw ) && title != raw ) then
-				return title
-			end
-		end
-	end
-
-	return raw
-
-end
-
 function Browser.GetGamemodeTitle( name )
 
 	local raw = tostring( name or "" )
 	if ( raw == "" ) then return "" end
 
-	if ( cache.gamemodes != GModMenu.Store.Gamemodes ) then
+	if ( !cache.titles || cache.gamemodes != GModMenu.Store.Gamemodes ) then
 		cache.gamemodes = GModMenu.Store.Gamemodes
 		cache.titles = GamemodeTitles()
 	end
 
 	if ( cache.titles[ raw ] ) then return cache.titles[ raw ] end
-	cache.weights = cache.weights or GamemodeTitleWeights()
-	cache.titles[ raw ] = ResolveGamemodeTitle( raw, cache.titles, cache.weights )
-	return cache.titles[ raw ]
+	local group = active && active.groups[ raw ]
+	if ( !group ) then return raw end
+	if ( group.title ) then return group.title end
+
+	local best, bestWeight = raw, 0
+	for title, weight in pairs( group.weights ) do
+		if ( weight > bestWeight || ( weight == bestWeight && title < best ) ) then
+			best = title
+			bestWeight = weight
+		end
+	end
+	group.title = best
+	return best
 
 end
 
@@ -568,30 +543,17 @@ function Browser.GamemodeStats()
 	if ( cache.stats && cache.statsSort == sort && cache.unknown == unknown &&
 		cache.statsGamemodes == GModMenu.Store.Gamemodes ) then return cache.stats end
 
-	local found = {}
-	for id, server in ipairs( Servers.List ) do
-		local raw = tostring( server.gamemode or "" )
-		local key = raw != "" && raw || "__unreachable__"
-
-		local entry = found[ key ]
-		if ( !entry ) then
-			entry = {
-				name = raw != "" && raw || "__unknown__",
-				raw = raw,
-				title = raw != "" && Browser.GetGamemodeTitle( raw ) || unknown,
-				count = 0,
-				players = 0,
-				icon = GModMenu.Assets.GetGamemodeIcon( raw )
-			}
-			found[ key ] = entry
-		end
-
-		entry.count = entry.count + 1
-		entry.players = entry.players + ( tonumber( server.players ) or 0 )
-	end
-
 	local list = {}
-	for key, entry in pairs( found ) do table.insert( list, entry ) end
+	if ( !active ) then return list end
+	for raw, group in pairs( active.groups ) do
+		table.insert( list, {
+			name = raw != "" && raw || "__unknown__",
+			raw = raw,
+			title = raw != "" && Browser.GetGamemodeTitle( raw ) || unknown,
+			count = group.count,
+			players = group.players
+		} )
+	end
 	table.sort( list, function( a, b )
 
 		if ( sort == "servers" ) then
@@ -631,14 +593,9 @@ end
 function Browser.GetRegionCodes()
 
 	local codes = {}
-	local seen = {}
-
-	for id, server in ipairs( Servers.List ) do
-		local flag = string.lower( server.flag or "" )
-		if ( flag != "" && !seen[ flag ] && Browser.HasRegionFlag( flag ) ) then
-			seen[ flag ] = true
-			table.insert( codes, flag )
-		end
+	if ( !active ) then return codes end
+	for flag in pairs( active.flags ) do
+		if ( Browser.HasRegionFlag( flag ) ) then table.insert( codes, flag ) end
 	end
 
 	table.sort( codes )

@@ -102,7 +102,6 @@ function PANEL:OnPageOpened()
 	GModMenu.Events.Listen( "ServerSelectionChanged", self, self.RefreshSelection )
 	GModMenu.Events.Listen( "ServerPlayersChanged", self, self.RefreshPlayers )
 	GModMenu.Events.Listen( "ServersChanged", self.Connect, self.Connect.Refresh )
-	GModMenu.Events.Listen( "ServerViewChanged", self.Connect, self.Connect.Refresh )
 
 end
 
@@ -153,28 +152,31 @@ function PANEL:RefreshFromStore()
 	local gamemode = Servers.Gamemode
 	local inCatalog = gamemode == ""
 	local mode = inCatalog && ( "catalog:" .. tostring( Servers.Source ) ) || ( "list:" .. tostring( Servers.Source ) .. ":" .. tostring( gamemode ) )
-	if ( mode != self.LastMode ) then
+	local changed = mode != self.LastMode
+	if ( changed ) then
+		self.LastMode = mode
 		self.DetailOpen = false
 		self.Catalog:CloseMenus()
 		self.List:CloseMenus()
+		self.Rail:SetActive( Servers.Source )
+		self:RefreshBackButton()
 	end
-	self.LastMode = mode
-
-	self.Rail:SetActive( Servers.Source )
-	self:RefreshBackButton()
-
-	self.Catalog:SetVisible( inCatalog )
-	self.Connect:SetVisible( inCatalog )
-	self.List:SetVisible( !inCatalog )
-	self.Details:SetVisible( !inCatalog )
 
 	if ( inCatalog ) then
-		self.Details:SetServer( nil )
-		self:InvalidateLayout( true )
+		if ( changed ) then
+			self.Details:SetServer( nil )
+			self:InvalidateLayout( true )
+		else
+			self.Catalog:Refresh()
+		end
 		return
 	end
 
 	local visible = GModMenu.ServerBrowser.GetVisibleServers()
+	if ( !changed && visible == self.List.Scroll.Items ) then
+		self.List.Toolbar:Refresh()
+		return
+	end
 	local server = visible[ 1 ]
 	for _, entry in ipairs( visible ) do
 		if ( entry.address == Servers.Selected ) then
@@ -189,7 +191,11 @@ function PANEL:RefreshFromStore()
 	else
 		self.Details:SetServer( server )
 	end
-	self:InvalidateLayout( true )
+	if ( changed ) then
+		self:InvalidateLayout( true )
+	else
+		self.List:Refresh()
+	end
 
 end
 

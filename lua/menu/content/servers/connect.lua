@@ -112,6 +112,7 @@ end
 
 function PANEL:Refresh()
 
+	if ( self.Regions:IsVisible() == self:HasRegions() ) then return end
 	self:InvalidateLayout( true )
 
 end

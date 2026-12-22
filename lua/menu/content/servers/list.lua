@@ -13,28 +13,30 @@ local function RankLevel( rank )
 
 end
 
-local function RankColor( level, selected )
+local function RankColors( alpha )
 
-	local colors = {
-		Color( 214, 92, 92, selected && 235 || 215 ),
-		Color( 228, 156, 86, selected && 235 || 215 ),
-		Color( 228, 200, 92, selected && 235 || 215 ),
-		Color( 160, 204, 104, selected && 235 || 215 ),
-		Color( 108, 192, 124, selected && 235 || 215 )
+	return {
+		Color( 214, 92, 92, alpha ),
+		Color( 228, 156, 86, alpha ),
+		Color( 228, 200, 92, alpha ),
+		Color( 160, 204, 104, alpha ),
+		Color( 108, 192, 124, alpha )
 	}
 
-	return colors[ math.Clamp( level, 1, 5 ) ]
-
 end
+
+local ranks, selectedRanks = RankColors( 215 ), RankColors( 235 )
+local rankBackground, selectedBackground = Color( 255, 255, 255, 24 ), Color( 255, 255, 255, 40 )
 
 local function DrawRank( x, y, w, h, rank, selected )
 
 	local level = RankLevel( rank )
 	local fillW = math.Clamp( math.floor( w * ( level / 5 ) ), 4, w )
-	local bg = selected && Color( 255, 255, 255, 40 ) || Color( 255, 255, 255, 24 )
+	local bg = selected && selectedBackground || rankBackground
+	local colors = selected && selectedRanks || ranks
 
 	draw.RoundedBox( math.floor( h / 2 ), x, y, w, h, bg )
-	draw.RoundedBox( math.floor( h / 2 ), x, y, fillW, h, RankColor( level, selected ) )
+	draw.RoundedBox( math.floor( h / 2 ), x, y, fillW, h, colors[ level ] )
 
 end
 
@@ -76,9 +78,14 @@ end
 
 function ROW:SetServer( server, selected )
 
+	self.Selected = selected == true
+	if ( self.Server == server ) then return end
 	if ( self.Server && self.Server.address != server.address ) then self.LastClick = 0 end
 	self.Server = server
-	self.Selected = selected == true
+	self.PlayersText = server.players .. " / " .. server.maxplayers
+	self.PingText = math.floor( server.ping ) .. " ms"
+	local fonts = GModMenu.Theme.Fonts
+	self.InfoWidth = math.max( 56, GModMenu.Layout.MeasureTextWidth( self.PlayersText, fonts.Control ), GModMenu.Layout.MeasureTextWidth( self.PingText, fonts.Body ) )
 
 end
 
@@ -130,9 +137,7 @@ function ROW:Paint( w, h )
 	local lockW = 14
 	local hasLock = server.pass == true
 
-	local playersText = server.players .. " / " .. server.maxplayers
-	local pingText = math.floor( server.ping ) .. " ms"
-	local infoW = math.max( 56, GModMenu.Layout.MeasureTextWidth( playersText, t.Fonts.Control ), GModMenu.Layout.MeasureTextWidth( pingText, t.Fonts.Body ) )
+	local playersText, pingText, infoW = self.PlayersText, self.PingText, self.InfoWidth
 
 	local function GetLayout( showBadges, showInfo, showMap )
 
@@ -264,10 +269,18 @@ function PANEL:Init()
 
 	self.Toolbar = vgui.Create( "GModMenuServerToolbar", self )
 	self.Toolbar:SetMode( "servers" )
-	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
-	self.Scroll.Paint = function() end
+	self.Scroll = vgui.Create( "GModMenuServerRows", self )
+	self.Scroll.RowClass = "GModMenuServerRow"
+	self.Scroll.EmptyPhrase = "join_a_server"
+	self.Scroll.BindRow = function( _, row, server )
 
-	self.Rows = {}
+		row.OnSelect = self.OnSelect
+		row.OnFavorite = self.OnFavorite
+		row.OnJoin = self.OnJoin
+		row:SetServer( server, server.address == Servers.Selected )
+
+	end
+
 	self.OnSelect = nil
 	self.OnFavorite = nil
 	self.OnJoin = nil
@@ -296,8 +309,6 @@ end
 
 function PANEL:Refresh()
 
-	local t = GModMenu.Theme
-	local ng = t.NewGame
 	local list = GModMenu.ServerBrowser.GetVisibleServers()
 
 	local gm = Servers.Gamemode or ""
@@ -320,58 +331,7 @@ function PANEL:Refresh()
 	end
 	self:SetHeaderBadge( #list .. " " .. language.GetPhrase( "servers_server" .. ( #list == 1 && "" || "s" ) ) )
 
-	local scroll = self.Scroll:GetVBar():GetScroll()
-	for id = #self.Rows, #list + 1, -1 do
-		self.Rows[ id ]:Remove()
-		self.Rows[ id ] = nil
-	end
-
-	if ( IsValid( self.Empty ) ) then self.Empty:SetVisible( #list == 0 ) end
-
-	local step = t.Servers.RowHeight + ng.MapRowGap
-	local contentH = #list > 0 && #list * step - ng.MapRowGap || ng.MapRowHeight
-	local rowW = self.Scroll:GetListWidth( contentH, ng.Pad )
-
-	if ( #list == 0 ) then
-		local empty = self.Empty
-		if ( !IsValid( empty ) ) then
-			empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
-			self.Empty = empty
-			empty.Paint = function( _, w, h )
-
-				draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-			end
-		end
-		empty:SetSize( rowW, ng.MapRowHeight )
-		empty:SetPos( ng.Pad, 0 )
-		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
-		self.Scroll:GetVBar():SetScroll( 0 )
-		self.Toolbar:Refresh()
-		return
-	end
-
-	self.Scroll:GetCanvas():SetTall( contentH + ng.Pad )
-
-	for id, server in ipairs( list ) do
-		local row = self.Rows[ id ]
-		if ( !IsValid( row ) ) then
-			row = vgui.Create( "GModMenuServerRow", self.Scroll:GetCanvas() )
-			self.Rows[ id ] = row
-		end
-		row.OnSelect = self.OnSelect
-		row.OnFavorite = self.OnFavorite
-		row.OnJoin = self.OnJoin
-		row:SetSize( rowW, t.Servers.RowHeight )
-		row:SetPos( ng.Pad, ( id - 1 ) * step )
-		row:SetServer( server, server.address == Servers.Selected )
-	end
-
-	self.Scroll:InvalidateLayout( true )
-	self.Scroll:PerformLayoutInternal()
-	local bar = self.Scroll:GetVBar()
-	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
-	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
+	self.Scroll:SetItems( list, GModMenu.Theme.Servers.RowHeight )
 	self.Toolbar:Refresh()
 
 end
@@ -379,7 +339,7 @@ end
 function PANEL:RefreshSelection()
 
 	local address = Servers.Selected
-	for id, row in ipairs( self.Rows ) do
+	for id, row in ipairs( self.Scroll.Rows ) do
 		if ( IsValid( row ) && row.Server ) then row.Selected = row.Server.address == address end
 	end
 

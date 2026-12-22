@@ -23,7 +23,10 @@ function ROW:SetData( entry, active )
 	self.Title = tostring( entry && ( entry.title or entry.name ) || self.Name )
 	self.Count = entry && entry.count or 0
 	self.Players = entry && entry.players or 0
-	self.Icon = entry && entry.icon
+	if ( self.Raw != entry.raw ) then
+		self.Raw = entry.raw
+		self.Icon = GModMenu.Assets.GetGamemodeIcon( entry.raw )
+	end
 
 end
 
@@ -114,10 +117,16 @@ function PANEL:Init()
 
 	end
 
-	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
-	self.Scroll.Paint = function() end
+	self.Scroll = vgui.Create( "GModMenuServerRows", self )
+	self.Scroll.RowClass = "GModMenuServerGamemodeRow"
+	self.Scroll.EmptyPhrase = "servers_gamemodes.subtitle"
+	self.Scroll.BindRow = function( _, row, entry )
 
-	self.Rows = {}
+		row.OnSelect = self.OnSelect
+		row:SetData( entry, false )
+
+	end
+
 	self.SearchText = ""
 	self.OnSelect = nil
 
@@ -148,65 +157,21 @@ function PANEL:Refresh()
 	local ng = t.NewGame
 	local search = string.lower( self.SearchText )
 	local entries = GModMenu.ServerBrowser.GamemodeStats()
-	local filtered = {}
+	local filtered = entries
 
-	for id, entry in ipairs( entries ) do
-		local title = tostring( entry.title or entry.name or "" )
-		local name = tostring( entry.name or "" )
-		if ( search == "" || string.find( string.lower( title .. " " .. name ), search, 1, true ) ) then
-			table.insert( filtered, entry )
+	if ( search != "" ) then
+		filtered = {}
+		for id, entry in ipairs( entries ) do
+			if ( string.find( string.lower( entry.title .. " " .. entry.name ), search, 1, true ) ) then
+				table.insert( filtered, entry )
+			end
 		end
 	end
 
 	self:SetHeaderText( language.GetPhrase( "servers_gamemodes" ) )
 	self:SetHeaderBadge( #filtered .. " " .. language.GetPhrase( "gamemodes" ) )
 
-	local scroll = self.Scroll:GetVBar():GetScroll()
-	for id = #self.Rows, #filtered + 1, -1 do
-		self.Rows[ id ]:Remove()
-		self.Rows[ id ] = nil
-	end
-
-	if ( IsValid( self.Empty ) ) then self.Empty:SetVisible( #filtered == 0 ) end
-
-	local step = ng.MapRowHeight + ng.MapRowGap
-
-	local contentH = math.max( 1, #filtered ) * step - ng.MapRowGap
-	local rowW = self.Scroll:GetListWidth( contentH, ng.Pad )
-
-	if ( #filtered == 0 ) then
-		local empty = self.Empty
-		if ( !IsValid( empty ) ) then
-			empty = vgui.Create( "EditablePanel", self.Scroll:GetCanvas() )
-			self.Empty = empty
-			empty.Paint = function( _, w, h )
-
-				draw.SimpleText( language.GetPhrase( "servers_gamemodes.subtitle" ), t.Fonts.Control, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-			end
-		end
-		empty:SetSize( rowW, ng.MapRowHeight )
-		empty:SetPos( ng.Pad, 0 )
-		self.Scroll:GetCanvas():SetTall( ng.MapRowHeight + ng.Pad )
-	else
-		for id, entry in ipairs( filtered ) do
-			local row = self.Rows[ id ]
-			if ( !IsValid( row ) ) then
-				row = vgui.Create( "GModMenuServerGamemodeRow", self.Scroll:GetCanvas() )
-				self.Rows[ id ] = row
-			end
-			row.OnSelect = self.OnSelect
-			row:SetSize( rowW, ng.MapRowHeight )
-			row:SetPos( ng.Pad, ( id - 1 ) * step )
-			row:SetData( entry, false )
-		end
-		self.Scroll:GetCanvas():SetTall( #filtered * ng.MapRowHeight + math.max( 0, #filtered - 1 ) * ng.MapRowGap + ng.Pad )
-	end
-	self.Scroll:InvalidateLayout( true )
-	self.Scroll:PerformLayoutInternal()
-	local bar = self.Scroll:GetVBar()
-	local maxScroll = math.max( 0, self.Scroll:GetCanvas():GetTall() - self.Scroll:GetTall() )
-	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
+	self.Scroll:SetItems( filtered, ng.MapRowHeight )
 	self.Toolbar:Refresh()
 
 end
