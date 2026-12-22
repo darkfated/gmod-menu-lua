@@ -76,7 +76,9 @@ function PANEL:Init()
 	self.CodesKey = nil
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
-	self:RefreshContent()
+
+	GModMenuEvents.Listen( "ServerViewChanged", self, self.RefreshIfVisible )
+	GModMenuEvents.Listen( "ServersChanged", self, self.RefreshIfVisible )
 
 end
 

@@ -133,6 +133,12 @@ end
 function POPUP:RefreshContent()
 end
 
+function POPUP:RefreshIfVisible()
+
+	if ( self:IsVisible() ) then self:RefreshContent() end
+
+end
+
 function POPUP:Think()
 
 	if ( !self:IsVisible() ) then

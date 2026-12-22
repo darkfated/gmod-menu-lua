@@ -13,6 +13,13 @@ function PANEL:Init()
 	GModMenuContext.BindPanel( "Problems", self.Problems )
 	GModMenuContext.BindPanel( "Actions", self.Actions )
 
+	GModMenuEvents.Listen( "InGameChanged", self, self.RefreshFromStore )
+	GModMenuEvents.Listen( "GamemodeChanged", self.Menu, self.Menu.LayoutMenu )
+	GModMenuEvents.Listen( "NewsChanged", self.News, self.News.RefreshFromStore )
+	GModMenuEvents.Listen( "ProblemsChanged", self.Problems, self.Problems.Refresh )
+	GModMenuEvents.Listen( "LuaErrorRepeated", self.Problems, self.Problems.UpdateErrorCount )
+	GModMenuEvents.Listen( "LanguageChanged", self.Problems, self.Problems.Refresh )
+
 	GModMenuContext.ForEachPopup( function( popup, name )
 
 		local anchor = self.Actions:GetPopupAnchor( name )

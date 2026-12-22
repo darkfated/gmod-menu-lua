@@ -182,7 +182,8 @@ function PANEL:Init()
 	self:SetWide( GModMenuTheme.Popups.Width )
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
-	self:RefreshContent()
+
+	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 

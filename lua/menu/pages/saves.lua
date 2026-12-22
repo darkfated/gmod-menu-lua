@@ -8,6 +8,7 @@ local subCategories = {
 }
 
 local PANEL = GModMenuCreateListPage( {
+	eventPrefix = "Save",
 	navItems = {
 		{ key = "saves.local", value = "local" },
 		{ key = "saves.subscribed_ugc", value = "subscribed_ugc", subItems = subCategories },

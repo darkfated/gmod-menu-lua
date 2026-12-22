@@ -98,5 +98,4 @@ include( "pages/saves.lua" )
 
 include( "mainmenu.lua" )
 
-include( "foundation/connectivity.lua" )
 include( "foundation/bootstrap.lua" )

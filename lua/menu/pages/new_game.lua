@@ -312,6 +312,13 @@ function PANEL:Init()
 	end
 
 	GModMenuNewGameSettings.Load()
+
+	GModMenuEvents.Listen( "MapsChanged", self, self.RefreshFromStore )
+	GModMenuEvents.Listen( "MapChanged", self, self.RefreshSelection )
+	GModMenuEvents.Listen( "ServerSettingsChanged", self, self.RefreshServerSettings )
+	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshGamemode )
+	GModMenuEvents.Listen( "GamemodesChanged", self.Categories, self.Categories.RefreshGamemodes )
+
 	self:RefreshFromStore()
 
 	timer.Simple( 0.1, function()

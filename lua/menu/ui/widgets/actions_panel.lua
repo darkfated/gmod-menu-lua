@@ -134,6 +134,11 @@ function PANEL:Init()
 	self.PopupAnchors.games = self.Games
 	self.PopupAnchors.kinect = self.Kinect
 
+	GModMenuEvents.Listen( "ProblemsChanged", self, self.RefreshFromStore )
+	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshFromStore )
+	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshFromStore )
+	GModMenuEvents.Listen( "KinectChanged", self, self.RefreshFromStore )
+
 	self:RefreshFromStore()
 
 end

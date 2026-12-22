@@ -1,5 +1,6 @@
 
 local PANEL = GModMenuCreateListPage( {
+	eventPrefix = "Addon",
 	navItems = {
 		{ key = "addons.subscribed", value = "subscribed" },
 		{ key = "addons.enabled_only", value = "enabled" },

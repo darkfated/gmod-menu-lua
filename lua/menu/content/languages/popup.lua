@@ -65,7 +65,8 @@ function PANEL:Init()
 
 	self:SetWide( GModMenuTheme.Popups.Width )
 	self.Rows = {}
-	self:RefreshContent()
+	GModMenuEvents.Listen( "LanguagesChanged", self, self.RefreshIfVisible )
+	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 

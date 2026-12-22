@@ -45,6 +45,13 @@ local function CreateListPage( config )
 			config.browser.Refresh()
 		end
 
+		local prefix = config.eventPrefix
+		GModMenuEvents.Listen( prefix .. "sChanged", self, self.RefreshFromStore )
+		GModMenuEvents.Listen( prefix .. "ViewChanged", self, self.RefreshFromStore )
+		GModMenuEvents.Listen( prefix .. "SelectionChanged", self, self.RefreshSelection )
+		GModMenuEvents.Listen( prefix .. "IconChanged", self, self.RefreshIcons )
+		if ( config.refreshInGame ) then GModMenuEvents.Listen( "InGameChanged", self, self.RefreshSelection ) end
+
 		self:RefreshFromStore()
 
 	end
@@ -164,7 +171,6 @@ local function CreateListPage( config )
 			selectedItem = visible[ 1 ]
 			if ( ( selectedItem && selectedItem.id ) != selected ) then
 				config.setSelected( selectedItem && selectedItem.id )
-				return
 			end
 		end
 

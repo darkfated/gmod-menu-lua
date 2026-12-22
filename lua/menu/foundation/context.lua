@@ -52,7 +52,9 @@ end
 function Context.PrepareForNewPage()
 
 	for role in pairs( panelsByRole ) do
-		if ( role != "Popups" && !persistentRoles[ role ] ) then panelsByRole[ role ] = nil end
+		if ( role == "Popups" || persistentRoles[ role ] ) then continue end
+		GModMenuEvents.RemovePanel( panelsByRole[ role ] )
+		panelsByRole[ role ] = nil
 	end
 
 end

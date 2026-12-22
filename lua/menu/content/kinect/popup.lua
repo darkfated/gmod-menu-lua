@@ -77,7 +77,9 @@ function PANEL:Init()
 
 	self:SetWide( GModMenuTheme.Popups.KinectWidth )
 	self.OptionControls = {}
-	self:RefreshContent()
+
+	GModMenuEvents.Listen( "KinectChanged", self, self.RefreshIfVisible )
+	GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshIfVisible )
 
 end
 

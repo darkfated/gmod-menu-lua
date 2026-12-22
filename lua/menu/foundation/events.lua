@@ -2,22 +2,39 @@
 local Events = {}
 
 local PREFIX = "GModMenu."
-local listeners = {}
 
 function Events.Listen( event, identifier, callback )
 
 	event = PREFIX .. event
-	listeners[ event ] = listeners[ event ] or {}
-	listeners[ event ][ identifier ] = callback
+	if ( !isstring( identifier ) ) then
+		identifier.MenuEvents = identifier.MenuEvents or {}
+		identifier.MenuEvents[ event ] = true
+	end
+
+	-- A return value would stop hook.Call before the other listeners run.
+	hook.Add( event, identifier, function( ... )
+
+		callback( ... )
+
+	end )
+
+end
+
+function Events.RemovePanel( panel )
+
+	if ( !IsValid( panel ) || !panel.MenuEvents ) then return end
+
+	for event in pairs( panel.MenuEvents ) do
+		hook.Remove( event, panel )
+	end
+
+	panel.MenuEvents = nil
 
 end
 
 function Events.Broadcast( event, ... )
 
-	local group = listeners[ PREFIX .. event ]
-	if ( !group ) then return end
-
-	for _, callback in pairs( group ) do callback( ... ) end
+	hook.Call( PREFIX .. event, nil, ... )
 
 end
 

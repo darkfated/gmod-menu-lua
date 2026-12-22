@@ -246,4 +246,20 @@ function Backdrop.ReloadSet( gamemode )
 
 end
 
+GModMenuEvents.Listen( "GamemodeChanged", "BackdropApplyGamemode", Backdrop.ReloadSet )
+
+GModMenuEvents.Listen( "MapChanged", "BackdropPreviewMap", function( map )
+
+	if ( GModMenuPages.GetActiveName() != "newgame" ) then return end
+	if ( !Backdrop.ShowMap( map, "none" ) && Backdrop.MapName ) then Backdrop.ShowMenu( "none" ) end
+
+end )
+
+GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
+
+	if ( name == "newgame" && Backdrop.ShowMap( GModMenuStore.Map, "none" ) ) then return end
+	if ( Backdrop.MapName ) then Backdrop.ShowMenu( "none" ) end
+
+end )
+
 GModMenuBackdrop = Backdrop

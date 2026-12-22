@@ -68,7 +68,8 @@ function PANEL:Init()
 	self.Scroll = vgui.Create( "GModMenuScrollPanel", self )
 	self.Scroll.Paint = function() end
 
-	self:RefreshContent()
+	GModMenuEvents.Listen( "GamemodesChanged", self, self.RefreshIfVisible )
+	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshIfVisible )
 
 end
 

@@ -9,6 +9,8 @@ local subCategories = {
 }
 
 local PANEL = GModMenuCreateListPage( {
+	eventPrefix = "Dupe",
+	refreshInGame = true,
 	navItems = {
 		{ key = "dupes.local", value = "local" },
 		{ key = "dupes.subscribed_ugc", value = "subscribed_ugc", subItems = subCategories },

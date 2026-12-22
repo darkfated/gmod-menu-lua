@@ -45,6 +45,9 @@ function PANEL:Init()
 		GModMenuContext.BindPopup( name, popup )
 	end
 
+	GModMenuEvents.Listen( "ScreenResized", self, self.ApplyScreenSize )
+	GModMenuEvents.Listen( "PageChanged", self, self.OnPageChanged )
+
 	GModMenuPages.BindContainer( self.PageHost )
 	GModMenuPages.Show( "main" )
 
@@ -66,11 +69,13 @@ function PANEL:RestoreInput()
 
 end
 
-function PANEL:RefreshVersionBadge()
+function PANEL:OnPageChanged( name )
+
+	GModMenuContext.ForEachPopup( function( popup ) popup:Close() end )
 
 	local branch = GModMenuStore.Branch
 	local version = GModMenuStore.Version
-	local onMain = GModMenuPages.GetActiveName() == "main"
+	local onMain = name == "main"
 	local text = version
 
 	if ( branch != "" && branch != "unknown" ) then
@@ -173,6 +178,7 @@ function PANEL:ApplyScreenSize()
 
 	self:SetSize( ScrW(), ScrH() )
 	self:LayoutRoot()
+	GModMenuContext.ForEachPopup( function( popup ) popup:UpdatePosition() end )
 
 end
 
