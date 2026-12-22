@@ -89,7 +89,6 @@ function PANEL:LayoutRoot()
 
 	self.PageHost:SetPos( 0, 0 )
 	self.PageHost:SetSize( m.screenWidth, m.screenHeight )
-	GModMenuPages.LayoutActive()
 
 	self.VersionBadge:PerformLayout()
 	local right = math.max( t.Spacing.M, t.Version.Right )

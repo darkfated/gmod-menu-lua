@@ -4,7 +4,6 @@ local Pages = {}
 local registry = {}
 local container = nil
 local activePanel = nil
-local activeName = ""
 
 function Pages.Register( name, class )
 
@@ -26,14 +25,7 @@ end
 
 function Pages.GetActiveName()
 
-	return activeName
-
-end
-
-function Pages.LayoutActive()
-
-	if ( !IsValid( container ) || !IsValid( activePanel ) ) then return end
-	activePanel:ApplyFrame( 0, 0, container:GetWide(), container:GetTall() )
+	return IsValid( activePanel ) && activePanel.PageName or ""
 
 end
 
@@ -41,33 +33,27 @@ function Pages.Show( name )
 
 	local class = registry[ name ]
 	if ( !class ) then error( "GModMenuPages: unknown page " .. tostring( name ) ) end
+	if ( !IsValid( container ) ) then return end
+	if ( Pages.GetActiveName() == name && activePanel:GetParent() == container ) then return activePanel end
 
 	local focused = vgui.GetKeyboardFocus()
 	if ( IsValid( focused ) ) then focused:KillFocus() end
 
 	GModMenuContext.SetActivePopup( nil )
 
-	if ( IsValid( activePanel ) ) then
-		GModMenuEvents.RemovePanel( activePanel )
-		for _, child in ipairs( activePanel:GetChildren() ) do
-			GModMenuEvents.RemovePanel( child )
-		end
+	local previous = activePanel
+	activePanel = nil
+	if ( IsValid( previous ) ) then previous:ClosePage() end
 
-		if ( activePanel.OnPageClosed ) then activePanel:OnPageClosed() end
-		activePanel:Remove()
-	end
+	local page = vgui.Create( class, container )
+	if ( !IsValid( page ) ) then return end
 
-	activeName = name
-	activePanel = vgui.Create( class, container )
-	if ( !IsValid( activePanel ) ) then return end
+	activePanel = page
+	page.PageName = name
+	page:OpenPage()
+	GModMenuEvents.Broadcast( "PageChanged", name, page )
 
-	GModMenuEvents.Listen( "LanguageChanged", activePanel, activePanel.RefreshLocalization )
-	GModMenuEvents.Listen( "ScreenResized", activePanel, activePanel.LayoutPage )
-
-	Pages.LayoutActive()
-	GModMenuEvents.Broadcast( "PageChanged", name, activePanel )
-
-	return activePanel
+	return page
 
 end
 

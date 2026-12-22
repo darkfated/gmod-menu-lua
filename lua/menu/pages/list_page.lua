@@ -35,7 +35,11 @@ local function CreateListPage( config )
 			end
 		end
 
-		if ( config.refreshOnInit ) then
+	end
+
+	function PANEL:OnPageOpened()
+
+		if ( config.refreshOnOpen ) then
 			config.browser.Refresh()
 		end
 
@@ -45,8 +49,6 @@ local function CreateListPage( config )
 		GModMenuEvents.Listen( prefix .. "SelectionChanged", self, self.RefreshSelection )
 		GModMenuEvents.Listen( prefix .. "IconChanged", self, self.RefreshIcons )
 		if ( config.refreshInGame ) then GModMenuEvents.Listen( "InGameChanged", self, self.RefreshSelection ) end
-
-		self:RefreshFromStore()
 
 	end
 

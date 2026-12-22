@@ -242,7 +242,7 @@ vgui.Register( "GModMenuNewGameControls", CONTROLS, "EditablePanel" )
 
 local PANEL = {}
 
-function PANEL:Init()
+local function RestoreGameSelection()
 
 	local savedPlayers = tonumber( cookie.GetString( "MaxPlayers", "1" ) ) or 1
 	if ( !table.HasValue( PLAYER_COUNTS, savedPlayers ) ) then savedPlayers = 1 end
@@ -264,6 +264,10 @@ function PANEL:Init()
 			NewGame.SetMapSelection( "gm_flatgrass", "Sandbox" )
 		end
 	end
+
+end
+
+function PANEL:Init()
 
 	self.SearchText = ""
 	self.DetailOpen = false
@@ -309,6 +313,11 @@ function PANEL:Init()
 
 	end
 
+end
+
+function PANEL:OnPageOpened()
+
+	RestoreGameSelection()
 	GModMenuNewGameSettings.Load()
 
 	GModMenuEvents.Listen( "MapsChanged", self, self.RefreshFromStore )
@@ -317,11 +326,9 @@ function PANEL:Init()
 	GModMenuEvents.Listen( "GamemodeChanged", self, self.RefreshGamemode )
 	GModMenuEvents.Listen( "GamemodesChanged", self.Categories, self.Categories.RefreshGamemodes )
 
-	self:RefreshFromStore()
-
 	timer.Simple( 0.1, function()
 
-		if ( IsValid( self.Grid ) ) then self.Grid:ScrollToSelection() end
+		if ( GModMenuPages.GetActive() == self && IsValid( self.Grid ) ) then self.Grid:ScrollToSelection() end
 
 	end )
 

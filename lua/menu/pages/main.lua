@@ -66,8 +66,6 @@ function PANEL:Init()
 
 	end )
 
-	self:RefreshFromStore()
-
 end
 
 function PANEL:RefreshFromStore()
@@ -94,12 +92,6 @@ function PANEL:LayoutPage()
 	self.News:ApplyFrame( m.newsX, m.newsY, m.newsWidth, m.newsHeight )
 	self.Problems:ApplyFrame( m.problemsX, m.problemsY, m.problemsW, m.problemsH )
 	self.Actions:ApplyFrame( m.actionsX, m.actionsY, m.actionsWidth, m.actionsHeight )
-
-end
-
-function PANEL:PerformLayout()
-
-	self:LayoutPage()
 
 end
 

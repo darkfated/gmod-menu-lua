@@ -27,7 +27,7 @@ local PANEL = GModMenuCreateListPage( {
 	setDetails = function( panel, dupe ) panel:SetDupe( dupe ) end,
 	onStart = function( id ) GModMenuDupesBrowser.Deploy( id ) end,
 	onChanged = true,
-	refreshOnInit = true
+	refreshOnOpen = true
 } )
 
 vgui.Register( "GModMenuDupesPage", PANEL, "GModMenuBasePage" )

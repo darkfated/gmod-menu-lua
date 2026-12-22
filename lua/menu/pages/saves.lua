@@ -25,7 +25,7 @@ local PANEL = GModMenuCreateListPage( {
 	setDetails = function( panel, save ) panel:SetSave( save ) end,
 	onStart = function( id ) GModMenuSavesBrowser.Load( id ) end,
 	onChanged = true,
-	refreshOnInit = true
+	refreshOnOpen = true
 } )
 
 vgui.Register( "GModMenuSavesPage", PANEL, "GModMenuBasePage" )

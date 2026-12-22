@@ -1,37 +1,28 @@
 
 local PANEL = {}
 
-function PANEL:Init()
+function PANEL:OpenPage()
 
-	self.FrameX, self.FrameY, self.FrameW, self.FrameH = 0, 0, ScrW(), ScrH()
+	self:Dock( FILL )
+	if ( self.RefreshLocalization ) then
+		GModMenuEvents.Listen( "LanguageChanged", self, self.RefreshLocalization )
+	end
 
-end
-
-function PANEL:ApplyFrame( x, y, w, h )
-
-	self.FrameX, self.FrameY, self.FrameW, self.FrameH = x, y, w, h
-	self:SetPos( x, y )
-	self:SetSize( w, h )
+	if ( self.OnPageOpened ) then self:OnPageOpened() end
+	self:RefreshFromStore()
 
 end
 
-function PANEL:LayoutPage()
+function PANEL:ClosePage()
 
-end
+	self:SetVisible( false )
+	GModMenuEvents.RemovePanel( self )
+	for _, child in ipairs( self:GetChildren() ) do
+		GModMenuEvents.RemovePanel( child )
+	end
 
-function PANEL:RefreshFromStore()
-
-end
-
-function PANEL:RefreshSelection()
-
-end
-
-function PANEL:RefreshServerSettings()
-
-end
-
-function PANEL:RefreshLocalization()
+	if ( self.OnPageClosed ) then self:OnPageClosed() end
+	self:Remove()
 
 end
 

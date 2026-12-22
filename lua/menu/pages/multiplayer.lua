@@ -75,6 +75,10 @@ function PANEL:Init()
 
 	end
 
+end
+
+function PANEL:OnPageOpened()
+
 	GModMenuServerBrowser.Refresh()
 
 	GModMenuEvents.Listen( "ServersChanged", self, self.RefreshFromStore )
@@ -84,8 +88,6 @@ function PANEL:Init()
 	GModMenuEvents.Listen( "ServerPlayersChanged", self, self.RefreshPlayers )
 	GModMenuEvents.Listen( "ServersChanged", self.Connect, self.Connect.Refresh )
 	GModMenuEvents.Listen( "ServerViewChanged", self.Connect, self.Connect.Refresh )
-
-	self:RefreshFromStore()
 
 end
 
