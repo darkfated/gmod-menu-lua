@@ -3,21 +3,22 @@ GModMenu = {}
 
 include( "mount/mount.lua" )
 
-include( "foundation/events.lua" )
-include( "foundation/context.lua" )
-include( "foundation/pages.lua" )
-include( "foundation/store.lua" )
+include( "core/events.lua" )
+include( "core/context.lua" )
+include( "core/pages.lua" )
+include( "core/store.lua" )
+
 include( "content/servers/state.lua" )
 include( "content/addons/state.lua" )
 include( "content/newgame/state.lua" )
 include( "content/workshop/state.lua" )
 
-include( "foundation/theme.lua" )
-include( "foundation/layout.lua" )
-include( "foundation/assets.lua" )
-include( "foundation/details.lua" )
-include( "foundation/backdrop.lua" )
-include( "foundation/localization.lua" )
+include( "ui/theme.lua" )
+include( "ui/layout.lua" )
+include( "ui/assets.lua" )
+include( "ui/details.lua" )
+include( "ui/backdrop.lua" )
+include( "core/localization.lua" )
 
 include( "content/news/feed.lua" )
 include( "content/news/markup.lua" )
@@ -104,5 +105,3 @@ include( "pages/dupes.lua" )
 include( "pages/saves.lua" )
 
 include( "mainmenu.lua" )
-
-include( "foundation/bootstrap.lua" )
