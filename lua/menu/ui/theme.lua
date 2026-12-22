@@ -167,6 +167,8 @@ Theme.NewGame = {
 }
 
 Theme.Servers = {
+	LowPing = Color( 24, 132, 86 ),
+	Stripe = Color( 244, 247, 251 ),
 	Gap = Theme.Spacing.M * 2,
 	RowHeight = Theme.List.RowHeight,
 	ThumbSize = 24,

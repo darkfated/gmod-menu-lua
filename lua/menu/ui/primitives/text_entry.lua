@@ -73,7 +73,7 @@ function PANEL:Paint( w, h )
 		return true
 	end
 
-	local drawValue = value
+	local drawValue = self.InputStyle == "password" && string.rep( "*", utf8.len( value ) or #value ) || value
 	local textW = surface.GetTextSize( drawValue )
 	while ( textW > maxW && #drawValue > 0 ) do
 		drawValue = string.sub( drawValue, 2 )

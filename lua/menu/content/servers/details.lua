@@ -1,188 +1,256 @@
 
 local Servers = GModMenu.Store.Servers
-local ROW_PAD = 20
+local Theme = GModMenu.Theme
+local Colors = Theme.Colors
+local color_white = color_white or Colors.White
+local Fonts = Theme.Fonts
+local Style = Theme.NewGame
+local Pad = Style.Pad
+local Gap = Style.ControlGap
+local RowHeight = Theme.Popups.CompactRowHeight
+local TEXT_ALIGN_LEFT = draw.TEXT_ALIGN_LEFT
+local TEXT_ALIGN_CENTER = draw.TEXT_ALIGN_CENTER
+local TEXT_ALIGN_RIGHT = draw.TEXT_ALIGN_RIGHT
 
-local PLAYER = {}
+local function DrawColumns( w, y, name, score, time, heading )
 
-function PLAYER:Init()
+	local font = heading && Fonts.Body || Fonts.Control
+	local ink = heading && Style.Label || Style.Text
+	local scoreX = math.floor( w * 0.54 )
+	local nameW = math.max( 0, scoreX - Gap - 26 )
 
-	self:SetTall( GModMenu.Theme.Popups.CompactRowHeight )
-	self:SetMouseInputEnabled( false )
-	self.Player = nil
-
-end
-
-function PLAYER:SetPlayerData( data )
-
-	self.Player = data
-
-end
-
-function PLAYER:Paint( w, h )
-
-	local player = self.Player
-	if ( !player ) then return end
-
-	local t = GModMenu.Theme
-	local ng = t.NewGame
-	local scoreX = math.floor( w * 0.62 )
-	local timeX = w - ROW_PAD
-
-	surface.SetDrawColor( 0, 0, 0, 16 )
-	surface.DrawRect( 0, h - 1, w, 1 )
-
-	local nameW = math.max( 0, scoreX - ROW_PAD * 2 )
-	draw.SimpleText( GModMenu.Layout.TruncateText( player.name, t.Fonts.Control, nameW ), t.Fonts.Control, ROW_PAD, h / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( tostring( player.score ), t.Fonts.Control, scoreX, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-	draw.SimpleText( tostring( math.floor( player.time ) ), t.Fonts.Control, timeX, h / 2, ng.Label, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( name, font, nameW ), font, Gap, y, ink, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
+	draw.SimpleText( score, font, scoreX, y, ink, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
+	draw.SimpleText( time, Fonts.Body, w - Gap, y, Style.Label, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER )
 
 end
 
-vgui.Register( "GModMenuServerPlayerRow", PLAYER, "EditablePanel" )
+local function FormatTime( seconds )
+
+	seconds = math.max( 0, math.floor( seconds ) )
+	local minutes = math.floor( seconds / 60 )
+	if ( minutes < 60 ) then return string.format( "%02d:%02d", minutes, seconds % 60 ) end
+	return string.format( "%d:%02d:%02d", math.floor( minutes / 60 ), minutes % 60, seconds % 60 )
+
+end
 
 local PANEL = {}
 
 function PANEL:Init()
 
-	local t = GModMenu.Theme
-
 	self:SetMouseInputEnabled( true )
-	self.Server = nil
-	self.OnJoin = nil
-	self.OnFavorite = nil
-	self.FavoriteIcon = GModMenu.Assets.GetIcon( "favourite_server" )
-	self.FavoriteOffIcon = GModMenu.Assets.GetIcon( "favourite_server_del" )
+	self.Body = vgui.Create( "EditablePanel", self )
+	self.Body:Dock( FILL )
+	self.Body:DockPadding( Pad, Pad, Pad, Pad )
+	self.Body:SetVisible( false )
 
-	self.Players = vgui.Create( "GModMenuScrollPanel", self )
-	self.Players.Paint = function() end
+	self.Header = vgui.Create( "EditablePanel", self.Body )
+	self.Header:Dock( TOP )
+	self.Header:SetTall( Style.Row + RowHeight * 2 )
+	self.Header.Paint = function( _, w, h ) self:PaintHeader( w, h ) end
 
-	self.Password = vgui.Create( "GModMenuTextEntry", self )
-	self.Password:SetFont( t.Fonts.Control )
-	self.Password:SetPlaceholderText( language.GetPhrase( "password" ) )
-
-	self.Join = vgui.Create( "GModMenuButton", self )
-	self.Join:UsePrimaryStyle( true )
-	self.Join:BindLocalizationKey( "servers_join_server" )
-	self.Join:SetTall( t.NewGame.ButtonHeight )
-	self.Join.Action = function()
-
-		if ( self.OnJoin ) then self.OnJoin( self.Password:GetValue() ) end
-
-	end
-
-	self.Favorite = vgui.Create( "GModMenuButton", self )
-	self.Favorite:SetText( "" )
-	self.Favorite.Paint = function( _, w, h )
-
-		local server = self.Server
-		if ( !server ) then return end
-
-		local favIcon = server.favorite && self.FavoriteIcon || self.FavoriteOffIcon
-		if ( GModMenu.Assets.IsMaterialReady( favIcon ) ) then
-			surface.SetDrawColor( 255, 255, 255, 235 )
-			surface.SetMaterial( favIcon )
-			surface.DrawTexturedRect( 0, 0, w, h )
-		end
-
-	end
+	self.Favorite = vgui.Create( "GModMenuButton", self.Header )
+	self.Favorite:Dock( RIGHT )
+	self.Favorite:DockMargin( 0, 0, 0, RowHeight * 2 )
+	self.Favorite:SetWide( Style.Row )
+	self.Favorite:UsePopupStyle( true )
 	self.Favorite.Action = function()
 
-		if ( !self.Server || !self.OnFavorite ) then return end
-		self.OnFavorite( self.Server.address )
+		if ( self.Server && self.OnFavorite ) then self.OnFavorite( self.Server.address ) end
 
 	end
+
+	self.Address = vgui.Create( "GModMenuButton", self.Body )
+	self.Address:Dock( TOP )
+	self.Address:DockMargin( 0, Gap, 0, 0 )
+	self.Address:SetTall( RowHeight )
+	self.Address:SetTooltip( "#copy" )
+	self.Address:SetFont( Fonts.Body )
+	self.Address:SetIconMaterialAsset( GModMenu.Assets.GetMaterial( "icon16/page_copy.png" ), 16, 16, Colors.White )
+	self.Address.Action = function()
+
+		if ( self.Server ) then SetClipboardText( self.Server.address ) end
+
+	end
+
+	self.Stats = vgui.Create( "Panel", self.Body )
+	self.Stats:Dock( TOP )
+	self.Stats:SetTall( RowHeight + Pad * 2 )
+	self.Stats.Paint = function( _, w, h ) self:PaintStats( w, h ) end
+
+	self.Columns = vgui.Create( "Panel", self.Body )
+	self.Columns:Dock( TOP )
+	self.Columns:SetTall( RowHeight )
+	self.Columns.Paint = function( _, w, h )
+
+		draw.RoundedBox( Style.SmallRadius, 0, 0, w, h, Colors.Paper )
+		DrawColumns( w - self:GetBarWidth(), h / 2, language.GetPhrase( "playerlist_name" ),
+			language.GetPhrase( "playerlist_score" ), language.GetPhrase( "playerlist_time" ), true )
+
+	end
+
+	self.Join = vgui.Create( "GModMenuButton", self.Body )
+	self.Join:Dock( BOTTOM )
+	self.Join:DockMargin( 0, Gap, 0, 0 )
+	self.Join:SetTall( Style.ButtonHeight )
+	self.Join:UsePrimaryStyle( true )
+	self.Join:SetFont( Fonts.Title )
+	self.Join:BindLocalizationKey( "servers_join_server" )
+	self.Join.Action = function()
+
+		if ( self.Server && self.OnJoin ) then self.OnJoin( self.Server.pass && self.Password:GetValue() || "" ) end
+
+	end
+
+	self.Password = vgui.Create( "GModMenuTextEntry", self.Body )
+	self.Password:Dock( BOTTOM )
+	self.Password:DockMargin( 0, Gap, 0, 0 )
+	self.Password:SetInputStyle( "password" )
+	self.Password.OnEnter = self.Join.Action
+
+	self.Players = vgui.Create( "GModMenuScrollPanel", self.Body )
+	self.Players:Dock( FILL )
+	self.Players.Paint = function( _, w, h )
+
+		if ( self.Rows && #self.Rows > 0 ) then return end
+		local key = self.Rows && "empty" || "ugc.loading"
+		if ( !self.Rows && self.RequestTime && CurTime() - self.RequestTime > Theme.Servers.PollInterval ) then key = "timed_out" end
+		draw.SimpleText( language.GetPhrase( key ), Fonts.Body, w / 2, h / 2, Style.Label, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
+
+	end
+
+	-- One canvas for the whole scoreboard. Only draw rows in the viewport.
+	self.Board = vgui.Create( "Panel", self.Players:GetCanvas() )
+	self.Board:Dock( TOP )
+	self.Board:SetMouseInputEnabled( false )
+	self.Board.Paint = function( _, w ) self:PaintPlayers( w ) end
+	self:RefreshLocalization()
+
+end
+
+function PANEL:GetBarWidth()
+
+	local bar = self.Players:GetVBar()
+	return bar.Enabled && bar:GetWide() + Theme.ScrollGap || 0
+
+end
+
+function PANEL:RefreshPlayers()
+
+	local server = self.Server
+	local rows = server && Servers.PlayersAddress == server.address && Servers.Players || nil
+	if ( !rows && server && server.players == 0 ) then rows = {} end
+	self.Rows = rows
+	self.Board:SetTall( rows && #rows * RowHeight || 0 )
+	self.Players:InvalidateLayout()
 
 end
 
 function PANEL:SetServer( server )
 
-	if ( self.Server == server && self.PlayerListAddress != nil ) then return end
-
-	local address = server && server.address or ""
-	local changed = !self.Server || self.Server.address != address
+	if ( self.Server == server && self.Source == Servers.Source ) then return end
+	local previous = self.Server
+	local changed = self.Source != Servers.Source || !previous || !server || previous.address != server.address
+	self.Source = Servers.Source
 	self.Server = server
+	self.Body:SetVisible( server != nil )
 
 	if ( changed ) then
+		self.RequestTime = server && CurTime() || nil
 		self.Password:SetText( "" )
-		if ( address != "" ) then GModMenu.ServerBrowser.RequestPlayers( address ) end
+		self.Players:GetVBar():SetScroll( 0 )
+	end
+	if ( !server ) then
+		self:RefreshPlayers()
+		return
 	end
 
-	if ( IsValid( self.Favorite ) ) then self.Favorite:SetVisible( server != nil ) end
-
-	if ( changed ) then self:RefreshPlayers( true ) end
-	self:InvalidateLayout( true )
+	self.ModeIcon = GModMenu.Assets.GetGamemodeIcon( server.gamemode )
+	self.Mode = GModMenu.ServerBrowser.GetGamemodeTitle( server.gamemode )
+	self.Address:SetButtonText( server.address )
+	self.Favorite.Active = server.favorite
+	local icon = GModMenu.Assets.GetIcon( server.favorite && "favourite_server" || "favourite_server_del" )
+	self.Favorite:SetIconMaterialAsset( icon, Theme.Icons.Medium, Theme.Icons.Medium, color_white )
+	self.Favorite:SetTooltip( server.favorite && "#unfavorite_this_server" || "#favorite_this_server" )
+	self.Password:SetVisible( server.pass )
+	if ( !server.pass ) then self.Password:SetText( "" ) end
+	self.Body:InvalidateLayout()
+	self:RefreshPlayers()
+	if ( changed ) then GModMenu.ServerBrowser.RequestPlayers( server.address ) end
 
 end
 
-function PANEL:GetFavoriteBounds( w )
+function PANEL:PaintHeader( w, h )
 
-	local t = GModMenu.Theme
-	local size = t.Icons.Small
-	local inset = t.Addons.DetailsPad
-	return w - inset - size, inset, size, size
-
-end
-
-function PANEL:GetLayout( w, h )
-
-	local t = GModMenu.Theme
-	local ng = t.NewGame
-	local pad = t.Addons.DetailsPad
-	local gap = ng.ControlGap
-	local innerW = math.max( 0, w - pad * 2 )
-	local joinY = h - pad - ng.ButtonHeight
-	local passwordY = joinY - gap - ng.TextHeight
-	local listBottom = passwordY - gap
 	local server = self.Server
-	local iconSize = t.Icons.Small
-	local favX = w - pad - iconSize
-	local titleX = pad + iconSize + gap
-	local titleW = math.max( 0, favX - gap - titleX )
-	local infoRowH = ng.CaptionHeight
-	local infoH = infoRowH * 3
-	local warningH = server && ( server.version_c or 0 ) < 0 && infoRowH || 0
-	local warningGap = warningH > 0 && gap || 0
-	local chipY = pad + iconSize + gap
-	local infoY = chipY + t.Addons.ChipHeight + gap
-	local warningY = infoY + infoH + warningGap
-	local listY = infoY + infoH + warningGap + warningH + ( server && gap || 0 )
+	if ( !server ) then return end
+	local size = Theme.Icons.Gamemode
+	local x = 0
+	if ( GModMenu.Assets.IsMaterialReady( self.ModeIcon ) ) then
+		surface.SetDrawColor( color_white )
+		surface.SetMaterial( self.ModeIcon )
+		surface.DrawTexturedRect( x, ( Style.Row - size ) / 2, size, size )
+		x = x + size + Gap
+	end
 
-	return {
-		pad = pad,
-		innerW = innerW,
-		joinY = joinY,
-		passwordY = passwordY,
-		titleH = iconSize,
-		titleX = titleX,
-		titleW = titleW,
-		chipH = t.Addons.ChipHeight,
-		infoRowH = infoRowH,
-		chipY = chipY,
-		infoY = infoY,
-		warningY = warningY,
-		listY = listY,
-		listH = math.max( 0, listBottom - listY )
-	}
+	local titleW = math.max( 0, w - x - self.Favorite:GetWide() - Gap )
+	GModMenu.Layout.DrawHoverScrolledText( self.Header, server.name, Fonts.Title, x, Style.Row / 2, titleW, Style.Text, TEXT_ALIGN_CENTER )
+
+	local status = ""
+	if ( server.version_c < 0 ) then status = language.GetPhrase( "server_ver_old" ) end
+	local statusW = GModMenu.Layout.MeasureTextWidth( status, Fonts.Body )
+	local modeY = Style.Row + RowHeight / 2
+	draw.SimpleText( status, Fonts.Body, w, modeY, Theme.Addons.StatusOff, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( self.Mode, Fonts.Control, w - statusW - Gap ), Fonts.Control, 0, modeY, Style.Label, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
+
+	local label = language.GetPhrase( "server_mapname" )
+	local mapW = math.max( 0, w - GModMenu.Layout.MeasureTextWidth( label, Fonts.Body ) - Gap )
+	draw.SimpleText( label, Fonts.Body, 0, h - RowHeight / 2, Style.Label, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
+	draw.SimpleText( GModMenu.Layout.TruncateText( server.map, Fonts.Body, mapW ), Fonts.Body, w, h - RowHeight / 2, Style.Text, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER )
 
 end
 
-function PANEL:PerformLayout( w, h )
+function PANEL:PaintStats( w, h )
 
-	local ng = GModMenu.Theme.NewGame
-	local layout = self:GetLayout( w, h )
-	local favX, favY, favSize = self:GetFavoriteBounds( w )
+	local server = self.Server
+	if ( !server ) then return end
+	local ping = math.floor( server.ping )
+	local color = ping > 150 && Theme.Addons.StatusOff || Theme.Servers.LowPing
+	local pingText = ping .. " ms"
+	local count = language.GetPhrase( "server_players" ) .. "  " .. server.players .. " / " .. server.maxplayers
+	if ( GModMenu.Layout.MeasureTextWidth( count, Fonts.Control ) + Gap + GModMenu.Layout.MeasureTextWidth( pingText, Fonts.Body ) > w ) then
+		count = server.players .. " / " .. server.maxplayers
+	end
+	draw.SimpleText( count, Fonts.Control, 0, 21, Style.Text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
+	draw.SimpleText( pingText, Fonts.Body, w, 21, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER )
 
-	self.Favorite:SetPos( favX, favY )
-	self.Favorite:SetSize( favSize, favSize )
+	local fraction = math.Clamp( server.players / math.max( server.maxplayers, 1 ), 0, 1 )
+	draw.RoundedBox( 2, 0, h - Pad, w, 5, Colors.Paper )
+	if ( fraction > 0 ) then draw.RoundedBox( 2, 0, h - Pad, math.max( 4, w * fraction ), 5, Colors.Accent ) end
 
-	self.Players:SetPos( layout.pad, layout.listY )
-	self.Players:SetSize( layout.innerW, layout.listH )
+end
 
-	self.Password:SetPos( layout.pad, layout.passwordY )
-	self.Password:SetSize( layout.innerW, ng.TextHeight )
+function PANEL:PaintPlayers( w )
 
-	self.Join:SetPos( layout.pad, layout.joinY )
-	self.Join:SetSize( layout.innerW, ng.ButtonHeight )
+	if ( !self.Rows ) then return end
+	local scroll = self.Players:GetVBar():GetScroll()
+	local first = math.floor( scroll / RowHeight ) + 1
+	local last = math.ceil( ( scroll + self.Players:GetTall() ) / RowHeight )
+	for i = first, math.min( last, #self.Rows ) do
+		local player = self.Rows[ i ]
+		local y = ( i - 1 ) * RowHeight
+		if ( i % 2 == 0 ) then
+			surface.SetDrawColor( Theme.Servers.Stripe )
+			surface.DrawRect( 0, y, w, RowHeight )
+		end
+		DrawColumns( w, y + RowHeight / 2, player.name, tostring( player.score ), FormatTime( player.time ) )
+	end
+
+end
+
+function PANEL:RefreshLocalization()
+
+	self.Password:SetPlaceholderText( language.GetPhrase( "password" ) )
 
 end
 
@@ -190,142 +258,16 @@ function PANEL:ApplyFrame( x, y, w, h )
 
 	self:SetPos( x, y )
 	self:SetSize( w, h )
-	self:InvalidateLayout( true )
 
 end
 
 function PANEL:Paint( w, h )
 
-	local t = GModMenu.Theme
-	local ng = t.NewGame
-	local layout = self:GetLayout( w, h )
-	local pad = layout.pad
-
-	draw.RoundedBox( ng.PanelRadius, 0, ng.SmallRadius, w, h - ng.SmallRadius, ng.Shadow )
-	draw.RoundedBox( ng.PanelRadius, 0, 0, w, h, ng.Panel )
-
-	local server = self.Server
-	if ( !server ) then
-		draw.SimpleText( language.GetPhrase( "join_a_server" ), t.Fonts.Title, w / 2, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-		return
-	end
-
-	local iconSize = t.Icons.Small
-	local icon = GModMenu.Assets.GetGamemodeIcon( server.gamemode )
-	local iconY = pad + math.floor( ( layout.titleH - iconSize ) / 2 )
-	if ( GModMenu.Assets.IsMaterialReady( icon ) ) then
-		surface.SetDrawColor( 255, 255, 255, 255 )
-		surface.SetMaterial( icon )
-		surface.DrawTexturedRect( pad, iconY, iconSize, iconSize )
-	end
-
-	draw.SimpleText( GModMenu.Layout.TruncateText( server.name, t.Fonts.Title, layout.titleW ), t.Fonts.Title, layout.titleX, pad + layout.titleH / 2, ng.Text, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-
-	local chipFont = t.Fonts.Control
-	local chipH = layout.chipH
-	local chipY = layout.chipY
-	local status = math.floor( server.ping ) .. " ms"
-	local statusFill = t.Addons.StatusOn
-	if ( server.ping > 150 ) then statusFill = Color( 228, 156, 86, 210 ) end
-	if ( server.ping > 300 || ( server.version_c or 0 ) < 0 ) then statusFill = t.Addons.StatusOff end
-
-	local playersText = server.players .. " / " .. server.maxplayers
-	local playersW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( playersText, chipFont ) + ng.HeaderInset )
-	local statusW = GModMenu.Layout.SnapEven( GModMenu.Layout.MeasureTextWidth( status, chipFont ) + ng.HeaderInset )
-	local playersX = w - pad - playersW
-	local statusX = playersX - ng.ControlGap - statusW
-
-	draw.RoundedBox( ng.SmallRadius, statusX, chipY, statusW, chipH, statusFill )
-	draw.SimpleText( status, chipFont, statusX + statusW / 2, chipY + chipH / 2, t.Colors.White, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-	draw.RoundedBox( ng.SmallRadius, playersX, chipY, playersW, chipH, ng.Category )
-	draw.SimpleText( playersText, chipFont, playersX + playersW / 2, chipY + chipH / 2, ng.Text, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-
-	local info = {
-		{ label = "IP", value = server.address or "" },
-		{ label = "Gamemode", value = server.gamemode or "" },
-		{ label = language.GetPhrase( "server_mapname" ), value = server.map or "" }
-	}
-
-	for id, row in ipairs( info ) do
-		local ry = layout.infoY + ( id - 1 ) * layout.infoRowH
-		local label = row.label .. ":"
-		local valueW = math.max( 0, w - pad * 2 - GModMenu.Layout.MeasureTextWidth( label .. " ", ng.ControlFont ) - ng.ControlGap )
-		draw.SimpleText( label, ng.ControlFont, pad, ry + layout.infoRowH / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( GModMenu.Layout.TruncateText( row.value, ng.ControlFont, valueW ), ng.ControlFont, w - pad, ry + layout.infoRowH / 2, ng.Text, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-	end
-
-	if ( ( server.version_c or 0 ) < 0 ) then
-		draw.SimpleText( language.GetPhrase( "server_ver_old" ), t.Fonts.Body, pad, layout.warningY + layout.infoRowH / 2, t.Colors.Severity2, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-	end
-
-end
-
-function PANEL:RefreshPlayers( force )
-
-	local server = self.Server
-	local address = server && server.address or ""
-	local rows = Servers.PlayersAddress == address && Servers.Players || {}
-	local signature = address .. "|" .. tostring( #rows )
-	for id = 1, #rows do
-		local row = rows[ id ]
-		signature = signature .. "|" .. tostring( row.name ) .. "|" .. tostring( row.score ) .. "|" .. tostring( row.time )
-	end
-	if ( !force && self.PlayerSignature == signature ) then return end
-
-	local scroll = self.Players:GetVBar():GetScroll()
-	self.Players:Clear()
-
-	self.PlayerSignature = signature
-	self.PlayerListAddress = address
-
-	if ( address == "" || Servers.PlayersAddress != address ) then
-		self.Players:GetCanvas():SetTall( 0 )
-		self.Players:InvalidateLayout( true )
-		self.Players:GetVBar():SetScroll( 0 )
-		return
-	end
-
-	local t = GModMenu.Theme
-	local ng = t.NewGame
-	local rowH = t.Popups.CompactRowHeight
-
-	local header = vgui.Create( "EditablePanel", self.Players:GetCanvas() )
-	header:Dock( TOP )
-	header:DockMargin( 0, 0, 0, ng.ControlSubGap )
-	header:SetTall( rowH )
-	header.Paint = function( _, w, h )
-
-		local scoreX = math.floor( w * 0.62 )
-		draw.RoundedBox( ng.SmallRadius, 0, 0, w, h, Color( 255, 255, 255, 12 ) )
-		draw.SimpleText( language.GetPhrase( "playerlist_name" ), t.Fonts.Body, ROW_PAD, h / 2, ng.Label, draw.TEXT_ALIGN_LEFT, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( language.GetPhrase( "playerlist_score" ), t.Fonts.Body, scoreX, h / 2, ng.Label, draw.TEXT_ALIGN_CENTER, draw.TEXT_ALIGN_CENTER )
-		draw.SimpleText( language.GetPhrase( "playerlist_time" ), t.Fonts.Body, w - ROW_PAD, h / 2, ng.Label, draw.TEXT_ALIGN_RIGHT, draw.TEXT_ALIGN_CENTER )
-
-	end
-
-	for id, data in ipairs( rows ) do
-		local row = vgui.Create( "GModMenuServerPlayerRow", self.Players:GetCanvas() )
-		row:Dock( TOP )
-		row:DockMargin( 0, 0, 0, id < #rows && ng.ControlSubGap || 0 )
-		row:SetTall( rowH )
-		row:SetPlayerData( data )
-	end
-
-	self.Players:InvalidateLayout( true )
-	self.Players:PerformLayoutInternal()
-
-	local bar = self.Players:GetVBar()
-	local maxScroll = math.max( 0, self.Players:GetCanvas():GetTall() - self.Players:GetTall() )
-	bar:SetScroll( math.Clamp( scroll, 0, maxScroll ) )
-
-end
-
-
-
-function PANEL:RefreshLocalization()
-
-	self.Password:SetPlaceholderText( language.GetPhrase( "password" ) )
-	self:RefreshPlayers( true )
+	draw.RoundedBox( Style.PanelRadius, 0, Style.SmallRadius, w, h - Style.SmallRadius, Style.Shadow )
+	draw.RoundedBox( Style.PanelRadius, 0, 0, w, h, Style.Panel )
+	if ( self.Server ) then return end
+	local key = Servers.Refreshing && "ugc.loading" || "join_a_server"
+	draw.SimpleText( language.GetPhrase( key ), Fonts.Title, w / 2, h / 2, Style.Label, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER )
 
 end
 
