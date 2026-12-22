@@ -1,4 +1,6 @@
 
+local Servers = GModMenuStore.Servers
+
 local SORT_OPTIONS = {
 	{ value = "rank", text = "server_ranking" },
 	{ value = "ping", text = "server_ping" },
@@ -31,7 +33,7 @@ function PANEL:Init()
 		if ( self.OnSearch ) then
 			self.OnSearch( value )
 		else
-			GModMenuStore.SetServerSearch( value )
+			Servers.SetSearch( value )
 		end
 
 	end
@@ -55,7 +57,7 @@ function PANEL:Init()
 	self.Sort:SetOptions( SORT_OPTIONS )
 	self.Sort.OnSelect = function( value )
 
-		GModMenuStore.SetServerSort( value )
+		Servers.SetSort( value )
 
 	end
 
@@ -206,7 +208,7 @@ end
 
 function PANEL:Refresh()
 
-	self.Sort:SetSelected( GModMenuStore.ServerSort )
+	self.Sort:SetSelected( Servers.Sort )
 	local refreshing = GModMenuServerBrowser.IsRefreshing()
 	self.RefreshButton:SetButtonText( language.GetPhrase( refreshing && "servers_stoprefresh" || "servers_refresh" ) )
 

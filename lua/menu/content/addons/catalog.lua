@@ -1,4 +1,6 @@
 
+local Addons = GModMenuStore.Addons
+
 local TILE = {}
 
 function TILE:Init()
@@ -124,7 +126,7 @@ end
 
 function PANEL:CategoryTitleKey()
 
-	local category = GModMenuStore.AddonCategory
+	local category = Addons.Category
 	if ( category == "enabled" ) then return "addons.enabled_only" end
 	if ( category == "disabled" ) then return "addons.disabled_only" end
 	if ( category == "ugc" ) then return "addons.downloaded_ugc" end
@@ -181,7 +183,7 @@ function PANEL:Refresh()
 		local tile = vgui.Create( "GModMenuAddonTile", self.Scroll:GetCanvas() )
 		tile:SetSize( tileW, tileH )
 		tile:SetPos( grid.x + col * grid.stepX, row * grid.stepY )
-		tile:SetAddon( addon, addon.id == GModMenuStore.AddonSelected )
+		tile:SetAddon( addon, addon.id == Addons.Selected )
 		tile.OnSelect = function( selectedId )
 
 			self.OnSelect( selectedId )
@@ -202,7 +204,7 @@ end
 function PANEL:RefreshSelection()
 
 	for id, tile in ipairs( self.Tiles ) do
-		if ( IsValid( tile ) && tile.Addon ) then tile.Selected = tile.Addon.id == GModMenuStore.AddonSelected end
+		if ( IsValid( tile ) && tile.Addon ) then tile.Selected = tile.Addon.id == Addons.Selected end
 	end
 
 end

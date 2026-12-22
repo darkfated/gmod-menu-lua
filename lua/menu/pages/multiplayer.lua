@@ -1,4 +1,6 @@
 
+local Servers = GModMenuStore.Servers
+
 local PANEL = {}
 
 function PANEL:Init()
@@ -29,8 +31,8 @@ function PANEL:Init()
 
 		if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
 			self:CloseDetails()
-		elseif ( GModMenuStore.ServerGamemode != "" ) then
-			GModMenuStore.SetServerGamemode( "" )
+		elseif ( Servers.Gamemode != "" ) then
+			Servers.SetGamemode( "" )
 		else
 			GModMenuPages.Show( "main" )
 		end
@@ -51,13 +53,13 @@ function PANEL:Init()
 
 	self.Catalog.OnSelect = function( name )
 
-		GModMenuStore.SetServerGamemode( name )
+		Servers.SetGamemode( name )
 
 	end
 
 	self.List.OnSelect = function( address )
 
-		GModMenuStore.SetSelectedServer( address )
+		Servers.SetSelected( address )
 		self:OpenDetails()
 
 	end
@@ -74,7 +76,7 @@ function PANEL:Init()
 	self.Details.OnFavorite = self.List.OnFavorite
 	self.Details.OnJoin = function( password )
 
-		GModMenuServerBrowser.Join( GModMenuStore.ServerSelected, password )
+		GModMenuServerBrowser.Join( Servers.Selected, password )
 
 	end
 
@@ -123,7 +125,7 @@ function PANEL:RefreshBackButton()
 
 	if ( GModMenuLayout.IsNarrowDetails() && self.DetailOpen ) then
 		self.Rail:SetBackText( "Back to List" )
-	elseif ( GModMenuStore.ServerGamemode != "" ) then
+	elseif ( Servers.Gamemode != "" ) then
 		self.Rail:SetBackText( "Return to gamemodes" )
 	else
 		self.Rail:BindBackLocalizationKey( "back_to_main_menu" )
@@ -133,9 +135,9 @@ end
 
 function PANEL:RefreshFromStore()
 
-	local gamemode = GModMenuStore.ServerGamemode
+	local gamemode = Servers.Gamemode
 	local inCatalog = gamemode == ""
-	local mode = inCatalog && ( "catalog:" .. tostring( GModMenuStore.ServerSource ) ) || ( "list:" .. tostring( GModMenuStore.ServerSource ) .. ":" .. tostring( gamemode ) )
+	local mode = inCatalog && ( "catalog:" .. tostring( Servers.Source ) ) || ( "list:" .. tostring( Servers.Source ) .. ":" .. tostring( gamemode ) )
 	if ( mode != self.LastMode ) then
 		self.DetailOpen = false
 		self.Catalog:CloseMenus()
@@ -143,7 +145,7 @@ function PANEL:RefreshFromStore()
 	end
 	self.LastMode = mode
 
-	self.Rail:SetActive( GModMenuStore.ServerSource )
+	self.Rail:SetActive( Servers.Source )
 	self:RefreshBackButton()
 
 	self.Catalog:SetVisible( inCatalog )
@@ -157,11 +159,11 @@ function PANEL:RefreshFromStore()
 		return
 	end
 
-	local server = GModMenuStore.FindServer( GModMenuStore.ServerSelected )
+	local server = Servers.Find( Servers.Selected )
 	if ( !server ) then
 		local visible = GModMenuServerBrowser.GetVisibleServers()
 		server = visible[ 1 ]
-		if ( server ) then GModMenuStore.SetSelectedServer( server.address ) end
+		if ( server ) then Servers.SetSelected( server.address ) end
 	end
 
 	self.Details:SetServer( server )
@@ -171,15 +173,15 @@ end
 
 function PANEL:RefreshSelection()
 
-	if ( GModMenuStore.ServerGamemode == "" ) then return end
+	if ( Servers.Gamemode == "" ) then return end
 	self.List:RefreshSelection()
-	self.Details:SetServer( GModMenuStore.FindServer( GModMenuStore.ServerSelected ) )
+	self.Details:SetServer( Servers.Find( Servers.Selected ) )
 
 end
 
 function PANEL:RefreshPlayers()
 
-	if ( GModMenuStore.ServerGamemode == "" ) then return end
+	if ( Servers.Gamemode == "" ) then return end
 	self.Details:RefreshPlayers()
 
 end
@@ -197,7 +199,7 @@ function PANEL:LayoutPage()
 	local gm = GModMenuLayout.GetContentMetrics()
 	local narrow = GModMenuLayout.IsNarrowDetails()
 	local detailOpen = narrow && self.DetailOpen
-	local inCatalog = GModMenuStore.ServerGamemode == ""
+	local inCatalog = Servers.Gamemode == ""
 
 	self.Rail:ApplyFrame( gm.railX, gm.railY, gm.railW, gm.railH )
 

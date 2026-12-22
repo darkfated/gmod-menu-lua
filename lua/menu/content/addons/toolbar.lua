@@ -105,7 +105,7 @@ end
 
 function PANEL:Refresh()
 
-	self.Sort:SetSelected( GModMenuStore.AddonSort )
+	self.Sort:SetSelected( GModMenuStore.Addons.Sort )
 
 end
 

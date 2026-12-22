@@ -1,3 +1,5 @@
+
+local Servers = GModMenuStore.Servers
 local ROW_PAD = 20
 
 local PLAYER = {}
@@ -260,7 +262,7 @@ function PANEL:RefreshPlayers( force )
 
 	local server = self.Server
 	local address = server && server.address or ""
-	local rows = GModMenuStore.ServerPlayersAddress == address && GModMenuStore.ServerPlayers || {}
+	local rows = Servers.PlayersAddress == address && Servers.Players || {}
 	local signature = address .. "|" .. tostring( #rows )
 	for id = 1, #rows do
 		local row = rows[ id ]
@@ -274,7 +276,7 @@ function PANEL:RefreshPlayers( force )
 	self.PlayerSignature = signature
 	self.PlayerListAddress = address
 
-	if ( address == "" || GModMenuStore.ServerPlayersAddress != address ) then
+	if ( address == "" || Servers.PlayersAddress != address ) then
 		self.Players:GetCanvas():SetTall( 0 )
 		self.Players:InvalidateLayout( true )
 		self.Players:GetVBar():SetScroll( 0 )

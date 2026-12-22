@@ -1,4 +1,6 @@
 
+local Servers = GModMenuStore.Servers
+
 local PANEL = {}
 
 local SORT_OPTIONS = {
@@ -25,10 +27,10 @@ function PANEL:Init()
 
 	self.Sort = vgui.Create( "GModMenuDropdown", self )
 	self.Sort:SetOptions( SORT_OPTIONS )
-	self.Sort:SetSelected( GModMenuStore.ServerGamemodeSort or "players" )
+	self.Sort:SetSelected( Servers.GamemodeSort or "players" )
 	self.Sort.OnSelect = function( value )
 
-		GModMenuStore.SetServerGamemodeSort( value )
+		Servers.SetGamemodeSort( value )
 
 	end
 

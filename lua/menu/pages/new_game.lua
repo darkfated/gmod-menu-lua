@@ -1,4 +1,6 @@
 
+local NewGame = GModMenuStore.NewGame
+
 local PLAYER_COUNTS = { 1, 2, 4, 8, 16, 32, 64, 128 }
 
 local CONTROLS = {}
@@ -18,7 +20,7 @@ function CONTROLS:Init()
 	self.Players:SetOptions( playerOptions )
 	self.Players.OnSelect = function( value )
 
-		GModMenuStore.SetMaxPlayers( value )
+		NewGame.SetMaxPlayers( value )
 		self:RefreshOptions()
 
 	end
@@ -30,7 +32,7 @@ function CONTROLS:Init()
 	self.Start:SetTall( ng.ButtonHeight )
 	self.Start.Action = function()
 
-		GModMenuNewGameSettings.Apply( GModMenuStore.MaxPlayers, GModMenuStore.Map )
+		GModMenuNewGameSettings.Apply( NewGame.MaxPlayers, NewGame.Map )
 
 	end
 
@@ -76,7 +78,7 @@ end
 
 function CONTROLS:RefreshPlayers()
 
-	self.Players:SetSelected( GModMenuStore.MaxPlayers )
+	self.Players:SetSelected( NewGame.MaxPlayers )
 
 end
 
@@ -162,33 +164,33 @@ function CONTROLS:RefreshOptions()
 
 	self:ClearOptions()
 
-	local data = GModMenuStore.ServerSettings
+	local data = NewGame.Settings
 
-	if ( GModMenuStore.MaxPlayers > 1 ) then
-		self:AddEntry( "server_name", function() return GModMenuStore.ServerSettings.hostname end, function( value )
+	if ( NewGame.MaxPlayers > 1 ) then
+		self:AddEntry( "server_name", function() return NewGame.Settings.hostname end, function( value )
 
 			GModMenuNewGameSettings.SetField( "hostname", value )
 
 		end, "text" )
-		self:AddToggle( "lan_server", function() return GModMenuStore.ServerSettings.sv_lan end, function( value )
+		self:AddToggle( "lan_server", function() return NewGame.Settings.sv_lan end, function( value )
 
 			GModMenuNewGameSettings.SetField( "sv_lan", value )
 			if ( value ) then GModMenuNewGameSettings.SetField( "p2p_enabled", false ) end
 			self:RefreshOptions()
 
 		end )
-		self:AddToggle( "p2p_server", function() return GModMenuStore.ServerSettings.p2p_enabled end, function( value )
+		self:AddToggle( "p2p_server", function() return NewGame.Settings.p2p_enabled end, function( value )
 
 			GModMenuNewGameSettings.SetField( "p2p_enabled", value )
 			if ( value ) then GModMenuNewGameSettings.SetField( "sv_lan", false ) end
 			self:RefreshOptions()
 
 		end )
-		self:AddToggle( "p2p_server_friendsonly", function() return GModMenuStore.ServerSettings.p2p_friendsonly end, function( value )
+		self:AddToggle( "p2p_server_friendsonly", function() return NewGame.Settings.p2p_friendsonly end, function( value )
 
 			GModMenuNewGameSettings.SetField( "p2p_friendsonly", value )
 
-		end, GModMenuStore.ServerSettings.p2p_enabled, GModMenuTheme.NewGame.ControlSubIndent )
+		end, NewGame.Settings.p2p_enabled, GModMenuTheme.NewGame.ControlSubIndent )
 	end
 
 	local keys = {}
@@ -201,12 +203,12 @@ function CONTROLS:RefreshOptions()
 
 	for id, key in ipairs( keys ) do
 		local option = data.settings[ key ]
-		if ( GModMenuStore.MaxPlayers <= 1 && !option.singleplayer ) then continue end
+		if ( NewGame.MaxPlayers <= 1 && !option.singleplayer ) then continue end
 		local optionKey = key
 		if ( option.type == "CheckBox" ) then
 			self:AddToggle( option.text, function()
 
-				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
+				local current = NewGame.Settings.settings[ optionKey ]
 				return current.value == "1"
 
 			end, function( value )
@@ -217,7 +219,7 @@ function CONTROLS:RefreshOptions()
 		else
 			self:AddEntry( option.text, function()
 
-				local current = GModMenuStore.ServerSettings.settings[ optionKey ]
+				local current = NewGame.Settings.settings[ optionKey ]
 				return current.value
 
 			end, function( value )
@@ -244,22 +246,22 @@ function PANEL:Init()
 
 	local savedPlayers = tonumber( cookie.GetString( "MaxPlayers", "1" ) ) or 1
 	if ( !table.HasValue( PLAYER_COUNTS, savedPlayers ) ) then savedPlayers = 1 end
-	GModMenuStore.SetMaxPlayers( savedPlayers )
+	NewGame.SetMaxPlayers( savedPlayers )
 
 	local map, category
 	if ( GModMenuMapCatalog.HasLastMap() ) then
 		map, category = GModMenuMapCatalog.LoadLastMap()
 	end
 
-	if ( map && GModMenuStore.Maps[ category ] ) then
-		GModMenuStore.SetMapSelection( map, category )
+	if ( map && NewGame.Maps[ category ] ) then
+		NewGame.SetMapSelection( map, category )
 	else
-		local favourites = table.Copy( GModMenuStore.Maps.Favourites or {} )
+		local favourites = table.Copy( NewGame.Maps.Favourites or {} )
 		table.sort( favourites )
 		if ( #favourites > 0 ) then
-			GModMenuStore.SetMapSelection( favourites[ 1 ], "Favourites" )
+			NewGame.SetMapSelection( favourites[ 1 ], "Favourites" )
 		else
-			GModMenuStore.SetMapSelection( "gm_flatgrass", "Sandbox" )
+			NewGame.SetMapSelection( "gm_flatgrass", "Sandbox" )
 		end
 	end
 
@@ -289,7 +291,7 @@ function PANEL:Init()
 
 		self.DetailOpen = false
 		self:RefreshBackButton()
-		self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
+		self.Grid:SetCategory( NewGame.MapCategory, self.SearchText )
 		self:InvalidateLayout( true )
 
 	end
@@ -297,7 +299,7 @@ function PANEL:Init()
 
 		self.SearchText = text
 		self.Categories:RefreshCounts( self.SearchText )
-		self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
+		self.Grid:SetCategory( NewGame.MapCategory, self.SearchText )
 
 	end
 	self.Grid.OnStart = function()
@@ -361,7 +363,7 @@ function PANEL:RefreshFromStore()
 	self:RefreshBackButton()
 	self.Categories:Refresh()
 	self.Categories:RefreshGamemodes()
-	self.Grid:SetCategory( GModMenuStore.MapCategory, self.SearchText )
+	self.Grid:SetCategory( NewGame.MapCategory, self.SearchText )
 	self.Controls:RefreshPlayers()
 	self.Controls:RefreshOptions()
 

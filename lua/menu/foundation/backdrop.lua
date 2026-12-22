@@ -257,7 +257,7 @@ end )
 
 GModMenuEvents.Listen( "PageChanged", "BackdropApplyPage", function( name )
 
-	if ( name == "newgame" && Backdrop.ShowMap( GModMenuStore.Map, "none" ) ) then return end
+	if ( name == "newgame" && Backdrop.ShowMap( GModMenuStore.NewGame.Map, "none" ) ) then return end
 	if ( Backdrop.MapName ) then Backdrop.ShowMenu( "none" ) end
 
 end )

@@ -1,4 +1,6 @@
 
+local Addons = GModMenuStore.Addons
+
 local PANEL = GModMenuCreateListPage( {
 	eventPrefix = "Addon",
 	navItems = {
@@ -14,10 +16,10 @@ local PANEL = GModMenuCreateListPage( {
 	detailsRole = "AddonDetails",
 	browser = GModMenuAddonsBrowser,
 	getVisible = GModMenuAddonsBrowser.GetVisible,
-	getCategory = function() return GModMenuStore.AddonCategory end,
+	getCategory = function() return Addons.Category end,
 	setCategory = GModMenuAddonsBrowser.SetCategory,
-	getSelected = function() return GModMenuStore.AddonSelected end,
-	setSelected = GModMenuStore.SetSelectedAddon,
+	getSelected = function() return Addons.Selected end,
+	setSelected = Addons.SetSelected,
 	setDetails = function( panel, addon ) panel:SetAddon( addon ) end
 } )
 

@@ -1,9 +1,11 @@
 
+local NewGame = GModMenuStore.NewGame
+
 local Settings = {}
 
 local function CopySettings()
 
-	local source = GModMenuStore.ServerSettings
+	local source = NewGame.Settings
 	local data = table.Copy( source )
 	data.settings = {}
 
@@ -53,7 +55,7 @@ function Settings.Load()
 		end
 	end
 
-	GModMenuStore.SetServerSettings( data )
+	NewGame.SetSettings( data )
 
 end
 
@@ -61,7 +63,7 @@ function Settings.SetField( key, value )
 
 	local data = CopySettings()
 	data[ key ] = value
-	GModMenuStore.SetServerSettings( data, true )
+	NewGame.SetSettings( data, true )
 
 end
 
@@ -70,16 +72,16 @@ function Settings.SetOption( key, value )
 	local data = CopySettings()
 	if ( !data.settings[ key ] ) then return end
 	data.settings[ key ].value = value
-	GModMenuStore.SetServerSettings( data, true )
+	NewGame.SetSettings( data, true )
 
 end
 
 function Settings.Apply( maxPlayers, map )
 
-	local data = table.Copy( GModMenuStore.ServerSettings )
+	local data = table.Copy( NewGame.Settings )
 	local players = math.max( 1, math.floor( maxPlayers or 1 ) )
 
-	GModMenuMapCatalog.SaveLastMap( map, GModMenuStore.MapCategory )
+	GModMenuMapCatalog.SaveLastMap( map, NewGame.MapCategory )
 	hook.Run( "StartGame" )
 	RunConsoleCommand( "progress_enable" )
 	RunConsoleCommand( "disconnect" )

@@ -1,4 +1,6 @@
 
+local Addons = GModMenuStore.Addons
+
 local Browser = {}
 
 Browser.Pending = {}
@@ -65,7 +67,7 @@ local function QueueAddonsRefresh()
 	timer.Create( "GModMenuAddonsRefresh", 0.15, 1, function()
 
 		refreshQueued = false
-		GModMenuEvents.Broadcast( "AddonsChanged", GModMenuStore.Addons )
+		GModMenuEvents.Broadcast( "AddonsChanged", Addons.List )
 
 	end )
 
@@ -227,9 +229,9 @@ function Browser.Refresh()
 		if ( !active[ id ] ) then Browser.Pending[ id ] = nil end
 	end
 
-	GModMenuStore.SetAddons( list )
-	if ( GModMenuStore.AddonSelected && !Browser.Find( GModMenuStore.AddonSelected ) ) then
-		GModMenuStore.SetSelectedAddon( nil )
+	Addons.SetList( list )
+	if ( Addons.Selected && !Browser.Find( Addons.Selected ) ) then
+		Addons.SetSelected( nil )
 	end
 
 end
@@ -237,7 +239,7 @@ end
 function Browser.Find( id )
 
 	if ( !id ) then return end
-	for index, addon in ipairs( GModMenuStore.Addons ) do
+	for index, addon in ipairs( Addons.List ) do
 		if ( addon.id == id ) then return addon end
 	end
 
@@ -245,11 +247,11 @@ end
 
 function Browser.GetVisible()
 
-	local category = GModMenuStore.AddonCategory
-	local search = string.lower( string.Trim( GModMenuStore.AddonSearch or "" ) )
+	local category = Addons.Category
+	local search = string.lower( string.Trim( Addons.Search or "" ) )
 	local result = {}
 
-	for index, addon in ipairs( GModMenuStore.Addons ) do
+	for index, addon in ipairs( Addons.List ) do
 		if ( category == "enabled" && !addon.mounted ) then continue end
 		if ( category == "disabled" && addon.mounted ) then continue end
 		if ( category == "ugc" && addon.source != "ugc" ) then continue end
@@ -258,7 +260,7 @@ function Browser.GetVisible()
 		table.insert( result, addon )
 	end
 
-	local sort = GModMenuStore.AddonSort
+	local sort = Addons.Sort
 	table.sort( result, function( a, b )
 
 		if ( sort == "name" ) then return string.lower( a.title ) < string.lower( b.title ) end
@@ -274,19 +276,19 @@ end
 
 function Browser.SetCategory( value )
 
-	GModMenuStore.SetAddonCategory( value )
+	Addons.SetCategory( value )
 
 end
 
 function Browser.SetSearch( value )
 
-	GModMenuStore.SetAddonSearch( value )
+	Addons.SetSearch( value )
 
 end
 
 function Browser.SetSort( value )
 
-	GModMenuStore.SetAddonSort( value )
+	Addons.SetSort( value )
 
 end
 

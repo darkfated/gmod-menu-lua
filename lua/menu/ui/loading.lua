@@ -1,4 +1,6 @@
 
+local NewGame = GModMenuStore.NewGame
+
 local Loading = {}
 
 local PANEL = {}
@@ -433,10 +435,10 @@ end
 
 function Loading.Prepare( mapName, maxPlayers )
 
-	local hostname = GModMenuStore.ServerSettings.hostname
+	local hostname = NewGame.Settings.hostname
 	if ( hostname == "" ) then hostname = "Garry's Mod" end
 
-	local players = maxPlayers or GModMenuStore.MaxPlayers
+	local players = maxPlayers or NewGame.MaxPlayers
 	local panel = GetPanel()
 	GModMenuBackdrop.SetAnimationOwner( "loading" )
 	panel:ClearURL()
@@ -456,7 +458,7 @@ end
 
 hook.Add( "StartGame", "GModMenuLoadingPrepare", function()
 
-	Loading.Prepare( GModMenuStore.Map, GModMenuStore.MaxPlayers )
+	Loading.Prepare( NewGame.Map, NewGame.MaxPlayers )
 
 end )
 

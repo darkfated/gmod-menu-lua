@@ -1,7 +1,7 @@
 
 function GetMapList()
 
-	return GModMenuStore.Maps
+	return GModMenuStore.NewGame.Maps
 
 end
 

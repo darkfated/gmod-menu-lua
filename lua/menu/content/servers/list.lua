@@ -1,4 +1,6 @@
 
+local Servers = GModMenuStore.Servers
+
 local ROW = {}
 
 local function RankLevel( rank )
@@ -297,7 +299,7 @@ function PANEL:Refresh()
 	local ng = t.NewGame
 	local list = GModMenuServerBrowser.GetVisibleServers()
 
-	local gm = GModMenuStore.ServerGamemode or ""
+	local gm = Servers.Gamemode or ""
 	local title = gm
 	local icon = nil
 	if ( gm == "" || gm == "__unknown__" ) then
@@ -347,7 +349,7 @@ function PANEL:Refresh()
 		local row = vgui.Create( "GModMenuServerRow", self.Scroll:GetCanvas() )
 		row:SetSize( rowW, t.Servers.RowHeight )
 		row:SetPos( ng.Pad, ( id - 1 ) * step )
-		row:SetServer( server, server.address == GModMenuStore.ServerSelected )
+		row:SetServer( server, server.address == Servers.Selected )
 		row.OnSelect = function( address )
 
 			if ( self.OnSelect ) then self.OnSelect( address ) end
@@ -377,7 +379,7 @@ end
 
 function PANEL:RefreshSelection()
 
-	local address = GModMenuStore.ServerSelected
+	local address = Servers.Selected
 	for id, row in ipairs( self.Rows ) do
 		if ( IsValid( row ) && row.Server ) then row.Selected = row.Server.address == address end
 	end

@@ -1,4 +1,6 @@
 
+local Servers = GModMenuStore.Servers
+
 local NUMBER = {}
 
 function NUMBER:Init()
@@ -154,7 +156,7 @@ local PANEL = {}
 
 local function UpdateFilter( key, value )
 
-	local filters = table.Copy( GModMenuStore.ServerFilters )
+	local filters = table.Copy( Servers.Filters )
 	filters[ key ] = value
 
 	if ( key == "PlayerMin" && filters.PlayerMax > 0 && filters.PlayerMin > filters.PlayerMax ) then
@@ -163,17 +165,17 @@ local function UpdateFilter( key, value )
 		filters.PlayerMin = filters.PlayerMax
 	end
 
-	GModMenuStore.SetServerFilters( filters )
+	Servers.SetFilters( filters )
 	return filters
 
 end
 
 local function UpdateFlag( flag, value )
 
-	local filters = table.Copy( GModMenuStore.ServerFilters )
+	local filters = table.Copy( Servers.Filters )
 	filters.Flags = table.Copy( filters.Flags )
 	filters.Flags[ flag ] = value
-	GModMenuStore.SetServerFilters( filters )
+	Servers.SetFilters( filters )
 
 end
 
@@ -190,7 +192,7 @@ end
 function PANEL:RefreshContent()
 
 	local t = GModMenuTheme
-	local filters = GModMenuStore.ServerFilters
+	local filters = Servers.Filters
 	local numbers = {
 		{ key = "PlayerMin", text = language.GetPhrase( "svfltr_ply_limit" ) .. " min" },
 		{ key = "PlayerMax", text = language.GetPhrase( "svfltr_ply_limit" ) .. " max" },
@@ -228,7 +230,7 @@ function PANEL:RefreshContent()
 		row:SetValue( filters[ data.key ] )
 		row.OnValue = function( value )
 
-			local previous = GModMenuStore.ServerFilters
+			local previous = Servers.Filters
 			local updated = UpdateFilter( data.key, tonumber( value ) or 0 )
 			if ( data.key == "PlayerMin" && updated.PlayerMax != previous.PlayerMax ) then
 				rows.PlayerMax:SetValue( updated.PlayerMax )

@@ -1,4 +1,6 @@
 
+local NewGame = GModMenuStore.NewGame
+
 local ROW = {}
 
 local function DrawThumbnail( row, x, y, size )
@@ -170,7 +172,7 @@ end
 
 function PANEL:SelectMap( name )
 
-	GModMenuStore.SetMapSelection( name, self.Category )
+	NewGame.SetMapSelection( name, self.Category )
 
 end
 
@@ -191,11 +193,11 @@ function PANEL:Refresh()
 	self.Scroll:Clear()
 	self.Cards = {}
 
-	local list = table.Copy( GModMenuStore.Maps[ self.Category ] or {} )
+	local list = table.Copy( NewGame.Maps[ self.Category ] or {} )
 	table.sort( list )
 
 	local favorites = {}
-	for id, name in ipairs( GModMenuStore.Maps.Favourites or {} ) do favorites[ name ] = true end
+	for id, name in ipairs( NewGame.Maps.Favourites or {} ) do favorites[ name ] = true end
 
 	local filtered = {}
 	for id, name in ipairs( list ) do
@@ -249,7 +251,7 @@ function PANEL:Refresh()
 		card:SetPos( grid.x + col * grid.stepX, pad + row * stepY )
 		card:SetMapName( name )
 		card.Favorite = favorites[ name ] == true
-		card.Selected = name == string.Trim( GModMenuStore.Map )
+		card.Selected = name == string.Trim( NewGame.Map )
 		card.Grid = self
 		self.Cards[ id ] = card
 	end
@@ -263,7 +265,7 @@ end
 function PANEL:RefreshSelection()
 
 	for id, card in ipairs( self.Cards ) do
-		card.Selected = card.MapName == string.Trim( GModMenuStore.Map )
+		card.Selected = card.MapName == string.Trim( NewGame.Map )
 	end
 
 end

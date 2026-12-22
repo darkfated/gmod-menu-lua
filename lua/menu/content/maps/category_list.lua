@@ -1,4 +1,6 @@
 
+local NewGame = GModMenuStore.NewGame
+
 local function GamemodeOptions()
 
 	local options = {}
@@ -86,7 +88,7 @@ end
 function PANEL:CountMaps( category )
 
 	local count = 0
-	for id, name in ipairs( GModMenuStore.Maps[ category ] or {} ) do
+	for id, name in ipairs( NewGame.Maps[ category ] or {} ) do
 		if ( GModMenuMapCatalog.MatchesSearch( name, self.SearchText ) ) then count = count + 1 end
 	end
 	return count
@@ -99,7 +101,7 @@ function PANEL:Refresh()
 
 	self.Nav:ClearItems()
 
-	for category in pairs( GModMenuStore.Maps ) do
+	for category in pairs( NewGame.Maps ) do
 		if ( self:CountMaps( category ) > 0 ) then table.insert( names, category ) end
 	end
 
@@ -112,13 +114,13 @@ function PANEL:Refresh()
 	for id, name in ipairs( names ) do
 		local item = self.Nav:AddItem( nil, name, function()
 
-			GModMenuStore.SetMapSelection( GModMenuStore.Map, name )
+			NewGame.SetMapSelection( NewGame.Map, name )
 			if ( self.OnSelect ) then self.OnSelect( name ) end
 
 		end )
 		item:SetText( CategoryName( name ) )
 		item:SetCount( self:CountMaps( name ) )
-		item:SetActive( name == GModMenuStore.MapCategory )
+		item:SetActive( name == NewGame.MapCategory )
 	end
 
 	self.Nav:LayoutItems()
@@ -127,7 +129,7 @@ end
 
 function PANEL:RefreshActive()
 
-	self.Nav:SetActive( GModMenuStore.MapCategory )
+	self.Nav:SetActive( NewGame.MapCategory )
 
 end
 
